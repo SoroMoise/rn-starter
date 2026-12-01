@@ -1,4 +1,3 @@
-import { ThemedText } from '@/components/ui/ThemedText'
 import type { ReactNode } from 'react'
 import { View, type ViewProps } from 'react-native'
 
@@ -22,14 +21,6 @@ export function SectionContent({
       {...props}>
       {children}
     </View>
-  )
-}
-
-export function SectionHeader({ children }: { children: string }) {
-  return (
-    <ThemedText variant="sectionHeader" color="muted" className="mb-2 ml-1">
-      {children}
-    </ThemedText>
   )
 }
 

@@ -1,4 +1,4 @@
-import { Section, SectionContent, SectionHeader } from '@/components/settings/SettingsSection'
+import { Section, SectionContent } from '@/components/settings/SettingsSection'
 import { SettingsRow } from '@/components/ui/SettingsRow'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { useSettingsStore } from '@/stores/settingsStore'
@@ -17,7 +17,6 @@ export function DisplaySection({ onOpenLanguagePicker }: DisplaySectionProps) {
 
   return (
     <Section>
-      <SectionHeader>{t('settings.display')}</SectionHeader>
       <SectionContent>
         <SettingsRow
           icon="language"

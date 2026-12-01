@@ -1,9 +1,4 @@
-import {
-  Divider,
-  Section,
-  SectionContent,
-  SectionHeader,
-} from '@/components/settings/SettingsSection'
+import { Divider, Section, SectionContent } from '@/components/settings/SettingsSection'
 import { LEGAL_URLS } from '@/constants/legal'
 import { analyticsService } from '@/services/api/analyticsService'
 import { consentService } from '@/services/api/consentService'
@@ -96,7 +91,6 @@ export function LegalSupportSection() {
 
   return (
     <Section>
-      <SectionHeader>{t('settings.legalAndSupport')}</SectionHeader>
       <SectionContent>
         {legalSupportItems.map((item, index) => (
           <Fragment key={item.id}>

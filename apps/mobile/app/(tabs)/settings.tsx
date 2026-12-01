@@ -4,7 +4,7 @@ import { BillingIssueBanner } from '@/components/settings/BillingIssueBanner'
 import { DisplaySection } from '@/components/settings/DisplaySection'
 import { LegalSupportSection } from '@/components/settings/LegalSupportSection'
 import { PremiumBanner } from '@/components/settings/PremiumBanner'
-import { Section, SectionContent, SectionHeader } from '@/components/settings/SettingsSection'
+import { Section, SectionContent } from '@/components/settings/SettingsSection'
 import { ScreenContainer } from '@/components/ui/ScreenContainer'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { ADMOB_SETTINGS_BANNER_ID, AD_BANNER_SETTINGS_ENABLED } from '@/constants/admob'
@@ -104,7 +104,6 @@ export default function SettingsScreen() {
         <BillingIssueBanner />
 
         <Section>
-          <SectionHeader>{t('settings.appearance')}</SectionHeader>
           <SlidingSelector
             options={themeOptions}
             value={theme}
@@ -120,7 +119,6 @@ export default function SettingsScreen() {
         <LegalSupportSection />
 
         <Section className="mb-0">
-          <SectionHeader>{t('settings.about')}</SectionHeader>
           <SectionContent overflowHidden={false}>
             <TouchableOpacity
               onPress={() => void openExternalLink({ url: APP_WEBSITE_URL })}

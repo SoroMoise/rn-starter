@@ -1,5 +1,5 @@
 import { RewardedAdButton } from '@/components/ads/RewardedAdButton'
-import { Section, SectionContent, SectionHeader } from '@/components/settings/SettingsSection'
+import { Section, SectionContent } from '@/components/settings/SettingsSection'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { ADMOB_REWARDED_ID, AD_REWARDED_ENABLED } from '@/constants/admob'
 import { useCanServeAd } from '@/hooks/useCanServeAd'
@@ -13,7 +13,6 @@ export function AdFreeSection() {
 
   return (
     <Section>
-      <SectionHeader>{t('settings.ads')}</SectionHeader>
       <SectionContent className="p-4">
         <ThemedText variant="body" weight="medium" className="mb-1">
           {t('settings.removeAds')}

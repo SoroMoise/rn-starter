@@ -91,9 +91,16 @@ export default () => {
               minSdkVersion: 26,
               enableProguardInReleaseBuilds: true,
               enableShrinkResourcesInReleaseBuilds: true,
-              // expo-notifications 0.32 ships this rule without consumerProguardFiles, so R8 strips
+              // expo-notifications 0.32 ships its rule without consumerProguardFiles, so R8 strips
               // NotificationContent's writeObject and every scheduled notification fails on its Uri.
-              extraProguardRules: '-keep class expo.modules.notifications.** { *; }',
+              // expo-blur finds a blur's react-native-screens Screen by class name and captures that
+              // Screen only: renamed by R8, it captured the whole window, stack included, and drew
+              // a pushed screen's enter fade off the hardware path, leaving it black until the back
+              // key (react-native-screens#4930).
+              extraProguardRules: [
+                '-keep class expo.modules.notifications.** { *; }',
+                '-keepnames class com.swmansion.rnscreens.Screen',
+              ].join('\n'),
             },
           },
         ],

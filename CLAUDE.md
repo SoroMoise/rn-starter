@@ -98,13 +98,13 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 
 ## Layout and styling
 
-- **One surface owns the bottom inset**: on a tab the tab bar (`useTabBarPadding()`); a stack route adds `insets.bottom` itself; sheets add none.
+- **One surface owns the bottom inset**: on a tab the floating tab bar (`useTabBarPadding()`, its clearance from `tabBarClearance`); a stack route adds `insets.bottom` itself; sheets add none.
 - **A large screen gets a centred column (`UI_CONFIG.MAX_CONTENT_WIDTH`), never a second one**; nothing in it is sized from the window width; never `Dimensions.get()` at module scope.
 - **A rem is 15 dp** (`inlineRem: 15`); don't change it without a device check.
 - **A style that can be a class is one** (else the size ignores the rem); px only for touch targets, borders and JS positions. **Never wrap an animated component in `cssInterop`.**
 - **Read the colour scheme with `useThemedColor()`, never `settings.theme`** (it stores `'auto'`).
 - **Brand colours are roles, never hues** (`constants/palette.js`). Text: 700+ in light, never 500; no text under 4.5:1.
-- **Silent traps:** state variants (`active:`) go on the `Pressable` itself; a `Pressable` never takes a `style` function; a horizontal `ScrollView` in a column takes `flexGrow: 0`; a `BlurView` needs `experimentalBlurMethod="dimezisBlurView"`; a view sized from its content's measurement ignores a report within a pixel of its height; no `KeyboardAvoidingView` in a `Modal` (`ModalDialog` pads itself).
+- **Silent traps:** state variants (`active:`) go on the `Pressable` itself; a `Pressable` never takes a `style` function; a horizontal `ScrollView` in a column takes `flexGrow: 0`; a `BlurView` needs `experimentalBlurMethod="dimezisBlurView"` and a react-native-screens `Screen` above it, which expo-blur finds by class name (R8 keeps that name, `app.config.js`): one beside the navigator draws the whole window, stack included, and leaves a pushed screen black, so it takes `"none"`; a view sized from its content's measurement ignores a report within a pixel of its height; no `KeyboardAvoidingView` in a `Modal` (`ModalDialog` pads itself).
 - **Metro doesn't tree-shake**: run `pnpm --filter mobile analyze` around a dependency change; `date-fns` per function.
 
 ## Accessibility

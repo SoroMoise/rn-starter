@@ -22,7 +22,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import RNRestart from 'react-native-restart'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { tabBarHeight } from './PremiumTabBar'
+import { tabBarClearance } from './PremiumTabBar'
 
 const COUNTDOWN_SECONDS = 15
 const TAB_BAR_CLEARANCE = 50
@@ -148,7 +148,7 @@ export function RTLRestartBanner() {
   if (!rtlRestartNeeded || !RTL_RESTART_BANNER_ENABLED) return null
 
   const bottom = isOnboardingCompleted
-    ? insets.bottom + tabBarHeight(fontScale) + TAB_BAR_CLEARANCE
+    ? tabBarClearance({ fontScale, bottomInset: insets.bottom }) + TAB_BAR_CLEARANCE
     : insets.bottom + ONBOARDING_CLEARANCE
 
   return (
@@ -157,11 +157,13 @@ export function RTLRestartBanner() {
         className="rounded-3xl"
         style={[styles.shadowLayer, { shadowColor: primary, shadowOpacity: isDark ? 0.45 : 0.22 }]}>
         <View className="overflow-hidden rounded-3xl border border-[#b8b3b3]/40 dark:border-[#b4b4b4]/40">
+          {/* Mounted beside the navigator, outside any Screen: a captured blur would draw the
+              whole window, stack included, and leave a screen pushed meanwhile black. */}
           <BlurView
             intensity={85}
             blurReductionFactor={10}
             tint={isDark ? 'dark' : 'light'}
-            experimentalBlurMethod="dimezisBlurView">
+            experimentalBlurMethod="none">
             <View className="absolute inset-0 bg-[#f0f7ff]/[0.55] dark:bg-[#0a1223]/[0.65]" />
 
             <View className="p-4">

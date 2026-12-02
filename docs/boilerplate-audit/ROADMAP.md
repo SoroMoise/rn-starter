@@ -390,7 +390,8 @@ trust lines, the legal note, the links, so it cannot describe the plan different
 **`PRO_BENEFITS` names only what the starter gates, which is its ads.** Every other line the two old
 lists sold (reminders, priority support, push notifications, "every premium feature", a widget)
 had nothing behind it, and a benefit written into the template is one every derived app ships on
-day one. An app adds a benefit in the change that adds its gate.
+day one. An app adds a benefit in the change that adds its gate, with the headline the paywall
+leads with when a source that meets that gate opens it (`PAYWALL_FOCUS`).
 
 **No example onboarding step ships.** `OnboardingStepLayout` has no caller until an app adds a step
 (an app's notification ask is the natural first one): a demo step would be a screen every app

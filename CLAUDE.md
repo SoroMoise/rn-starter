@@ -90,7 +90,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 - **The purchase's own answer is the answer**: no `ENTITLEMENT_PREMIUM` is `purchase_failed`. Failures are classified by code; only the unknown is a non-fatal.
 - **Entitlement and prices are two independent calls**, never one `try` around `Promise.all`.
 - **`usePremium()` changes only when what it holds does**: an unchanged offering keeps its identity (`isSameOffering`), as does an unchanged billing issue; `isLoadingPrices` rises only while no plan is loaded; the paywall's visibility is its own context (`usePaywallVisible()`). Otherwise every return to the app re-renders every reader.
-- **`PRO_BENEFITS` names only limits the free tier enforces.** Interpolate a limit as `limit`, never `count`.
+- **`PRO_BENEFITS` names only limits the free tier enforces.** Interpolate a limit as `limit`, never `count`. A source that meets one maps to its key in `PAYWALL_FOCUS`: the paywall it opens says that limit in its hero (the benefit's `headlineI18nKey`) and lists it first.
 - **`applyCustomerInfo` is the single place a CustomerInfo becomes the tier**; `unverifiedIsPremium()` only seeds it before the store answers or when it can't be reached; the grace period is Play's.
 
 ## App rating

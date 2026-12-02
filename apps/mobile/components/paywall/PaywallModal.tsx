@@ -12,7 +12,7 @@ import { PriceRetryNotice } from '@/components/paywall/PriceRetryNotice'
 import { ThemedText } from '@/components/ui/ThemedText'
 import Colors from '@/constants/Colors'
 import { UI_CONFIG } from '@/constants/config'
-import type { PaywallSource } from '@/constants/purchases'
+import { paywallLead, type PaywallSource } from '@/constants/purchases'
 import { usePaywallPlans } from '@/hooks/usePaywallPlans'
 import { usePremium } from '@/hooks/usePremium'
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout'
@@ -66,6 +66,8 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
   const heroHeight = isLargeScreen
     ? Math.min(PAYWALL_HERO_HEIGHT, screenHeight * HERO_MAX_VIEWPORT_RATIO)
     : PAYWALL_HERO_HEIGHT
+
+  const lead = paywallLead(source)
 
   const paywallOpenTimeRef = useRef<number>(0)
   const [isLifetimeOfferVisible, setLifetimeOfferVisible] = useState(false)
@@ -145,14 +147,16 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
           showsVerticalScrollIndicator={false}>
           <View className="mb-2" style={styles.hero}>
             <PaywallHero
-              title={t('paywall.title')}
-              subtitle={t('paywall.subtitle')}
+              title={lead ? t(`${lead.headlineI18nKey}.title`, lead.params) : t('paywall.title')}
+              subtitle={
+                lead ? t(`${lead.headlineI18nKey}.subtitle`, lead.params) : t('paywall.subtitle')
+              }
               height={heroHeight}
             />
           </View>
 
           <View className="my-4">
-            <PaywallPerks />
+            <PaywallPerks focus={lead?.key ?? null} />
           </View>
 
           {!hasPrices ? (

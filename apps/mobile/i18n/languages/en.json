@@ -156,6 +156,12 @@
   "paywall": {
     "title": "RN Starter Pro",
     "subtitle": "Unlock every feature",
+    "headline": {
+      "noAds": {
+        "title": "Go ad-free for good",
+        "subtitle": "No banners, no ads between actions and no videos to watch: Pro removes every ad."
+      }
+    },
     "planMonthly": "Monthly",
     "planAnnual": "Annual",
     "savingsBadge": "-{{percent}}%",

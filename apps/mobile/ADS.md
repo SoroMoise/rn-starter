@@ -140,8 +140,8 @@ the button names the reward before anything plays (`settings.watchAdButton`).
   through `recordAction`. It buys no ads and nothing else: it opens no premium feature.
 - `RewardedAdService.show({ placement, onRewarded })` resolves `earned`, `dismissed` or `failed`.
   Only `dismissed` (a video closed before its reward) is followed by the contextual paywall
-  (`rewarded_ad_dismissed`, 800 ms later). A video watched in full is never followed by a sale, and
-  a failure is not a refusal.
+  (`rewarded_ad_dismissed`, 800 ms later), which leads with no ads (`PAYWALL_FOCUS`). A video
+  watched in full is never followed by a sale, and a failure is not a refusal.
 - Readiness is checked before the video starts: nothing loaded ⇒ "Ad not available", not an offer
   that cannot be honoured. A video that failed to open shows the error alert; if it opens after
   all and is watched in full, the window is still granted.
@@ -335,7 +335,8 @@ with no AdMob account involved and no risk to the publisher account:
 4. Settings → Ads → watch the test video to the end → the banner disappears and the button shows
    the time left; no paywall follows. Once the window has run out, start another video and close it
    early → the contextual paywall may follow 0.8 s later (from the second session, past ten
-   actions, with an offer loaded); never after a video watched in full.
+   actions, with an offer loaded), its hero and first perk on no ads; never after a video watched
+   in full.
 5. Subscribe (sandbox) mid-session → both banners go, the interstitial never shows again, and
    Home's premium CTA disappears.
 

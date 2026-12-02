@@ -38,13 +38,35 @@ export const ONBOARDING_EXIT_INTENT_ORIGIN: PurchaseOrigin = {
   surface: 'onboarding_exit_intent',
 }
 
+export type ProBenefitKey = 'noAds'
+
 export type ProBenefit = {
-  key: string
+  key: ProBenefitKey
   i18nKey: string
+  headlineI18nKey: string
   icon: ComponentProps<typeof Ionicons>['name']
   params?: Record<string, number>
 }
 
 export const PRO_BENEFITS: readonly ProBenefit[] = [
-  { key: 'noAds', i18nKey: 'paywall.benefit.noAds', icon: 'ban-outline' },
+  {
+    key: 'noAds',
+    i18nKey: 'paywall.benefit.noAds',
+    headlineI18nKey: 'paywall.headline.noAds',
+    icon: 'ban-outline',
+  },
 ]
+
+export const PAYWALL_FOCUS: Partial<Record<PaywallSource, ProBenefitKey>> = {
+  contextual_rewarded_ad_dismissed: 'noAds',
+}
+
+export function paywallLead(source: PaywallSource): ProBenefit | null {
+  const focus = PAYWALL_FOCUS[source]
+  return PRO_BENEFITS.find((benefit) => benefit.key === focus) ?? null
+}
+
+export function benefitsLedBy(focus: ProBenefitKey | null): readonly ProBenefit[] {
+  const lead = PRO_BENEFITS.find((benefit) => benefit.key === focus)
+  return lead ? [lead, ...PRO_BENEFITS.filter((benefit) => benefit !== lead)] : PRO_BENEFITS
+}

@@ -1,13 +1,8 @@
+import { TRIAL_REMINDER, type TrialPeriod } from '@/constants/purchases'
+
 const DAY_MS = 24 * 60 * 60 * 1000
 
-const TRIAL_REMINDER = {
-  longTrialDays: 5,
-  longTrialLeadDays: 2,
-  shortTrialDays: 3,
-  shortTrialLeadDays: 1,
-} as const
-
-export type TrialPeriod = { startedAtMs: number; endsAtMs: number }
+export const TRIAL_REMINDER_GROUP = 'trial_ending'
 
 const leadDaysFor = (trialDays: number): number | null => {
   if (trialDays >= TRIAL_REMINDER.longTrialDays) return TRIAL_REMINDER.longTrialLeadDays
@@ -19,3 +14,25 @@ export const trialReminderAt = ({ startedAtMs, endsAtMs }: TrialPeriod): number 
   const leadDays = leadDaysFor(Math.round((endsAtMs - startedAtMs) / DAY_MS))
   return leadDays === null ? null : endsAtMs - leadDays * DAY_MS
 }
+
+export const shouldOfferTrialReminder = ({
+  reminderAt,
+  isAskable,
+  isPaywallVisible,
+  isOverlayUp,
+  wasOffered,
+  now,
+}: {
+  reminderAt: number | null
+  isAskable: boolean
+  isPaywallVisible: boolean
+  isOverlayUp: boolean
+  wasOffered: boolean
+  now: number
+}): boolean =>
+  reminderAt !== null &&
+  reminderAt > now &&
+  isAskable &&
+  !isPaywallVisible &&
+  !isOverlayUp &&
+  !wasOffered

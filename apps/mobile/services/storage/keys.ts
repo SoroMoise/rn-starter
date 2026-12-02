@@ -25,6 +25,8 @@ export const KEYS = {
 
   APP_UPDATE_OFFERED_VERSION: '@app_update_offered_version',
 
+  TRIAL_REMINDER_OFFERED_FOR: '@trial_reminder_offered_for',
+
   USER_SETTINGS: 'user_settings',
   ONBOARDING_SEEN: 'onboarding_seen',
 } as const

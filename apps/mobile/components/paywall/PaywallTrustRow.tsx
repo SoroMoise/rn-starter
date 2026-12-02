@@ -1,14 +1,13 @@
 import { ThemedText } from '@/components/ui/ThemedText'
+import { STORE_NAME } from '@/constants/purchases'
 import { useThemedColor } from '@/hooks/useThemedColor'
 import type { OfferingPlan } from '@/utils/offerings'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Platform, View } from 'react-native'
+import { View } from 'react-native'
 
 type TrustItem = { icon: ComponentProps<typeof Ionicons>['name']; text: string }
-
-const STORE_NAME = Platform.OS === 'ios' ? 'App Store' : 'Google Play'
 
 export function PaywallTrustRow({ plan }: { plan: OfferingPlan | null }) {
   const { t } = useTranslation()

@@ -233,7 +233,19 @@
   },
   "notifications": {
     "channelName": "Reminders",
-    "channelDescription": "Scheduled local reminders"
+    "channelDescription": "Scheduled local reminders",
+    "trialEnding": {
+      "title": "Your Pro trial ends on {{date}}",
+      "body": "Pro then renews automatically. To stop it, cancel before that date in your {{store}} subscriptions."
+    }
+  },
+  "notifySheet": {
+    "turnOn": "Turn on notifications",
+    "notNow": "Not now"
+  },
+  "trialReminderSheet": {
+    "title": "Get a reminder before your trial ends",
+    "body": "A notification on {{date}}, before any charge, so you can decide to keep Pro or cancel. Your phone asks for your permission next."
   },
   "licences": {
     "title": "Open-source licences",

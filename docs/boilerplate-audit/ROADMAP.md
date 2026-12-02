@@ -407,6 +407,16 @@ readback ship as ready helpers, and a missing grant is loud: the scheduler refus
 `blockedPermissions` (lot 11) never lists `POST_NOTIFICATIONS`, nor `RECEIVE_BOOT_COMPLETED`,
 which expo-notifications declares to re-arm scheduled triggers after a reboot.
 
+**The one notification the starter sends is a reminder before a free trial ends (decided 2026-12-02,
+amending the decision above).** Ported from Noise Remover, where it passed its device checks. A
+trial is what every derived app sells, its end is a date the user must act on, and a paywall can
+show the reminder as a step of its timeline only once something sends it (§9, the frieze). It
+follows the rule above: the store's own answer says a trial is running (`periodType`, `willRenew`,
+the entitlement's dates; never the offer), the scheduler never asks, and the ask is a sheet that
+says what the reminder buys, once per trial, after the paywall has closed and only while Android
+can still show its dialog. Everything else stays ready for the app's first feature; the channel is
+created by the first scheduling, never at launch, so an app that schedules nothing lists none.
+
 **Sound and vibration belong to the channel, not to a setting.** A channel's sound is frozen at
 creation and survives a delete-and-recreate under the same id (§11), so an in-app toggle needs a new
 channel id per change, the old one deleted and every trigger scheduled again. The starter offers

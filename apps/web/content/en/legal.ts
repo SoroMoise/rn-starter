@@ -52,6 +52,7 @@ export const enLegal: LegalContent = {
           'Counters the app uses to pace itself: how many times you opened it, how many actions you completed, when it was installed, and when an offer or a rating prompt was last shown.',
           'The settings last received from Firebase Remote Config, so the app applies them without waiting for the network.',
           'On Android, the version number of the last update Google Play offered inside the app, so that each version is offered once.',
+          'If you start a free trial, the date it ends once the app has offered to remind you of it, so that the offer is made once per trial.',
           'An encrypted copy of your Pro status and its expiry date, so Pro keeps working offline.',
           'The end of an ad-free period earned by watching a rewarded video.',
         ],
@@ -86,6 +87,7 @@ export const enLegal: LegalContent = {
         title: 'Notifications',
         paragraphs: [
           'If the app offers reminders and you allow notifications, they are scheduled on your device by the app itself: nothing is sent to a server to deliver them. The app asks for the permission from the screen where you turn a reminder on, never at launch, and you can withdraw it at any time in your device’s settings.',
+          'If you start a free trial of Pro and allow notifications, the app reminds you before the trial ends: one notification, scheduled on your device for one or two days before the date your store would first charge you, and cancelled once you cancel the trial or it ends. Without the permission, the app offers the reminder once per trial, in a sheet that says what it is for, and asks for the permission only if you accept.',
         ],
       },
       {

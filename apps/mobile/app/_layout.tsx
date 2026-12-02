@@ -1,7 +1,9 @@
 import { useThemeColor } from '@/components/Themed'
 import { AppUpdateCard } from '@/components/layout/AppUpdateCard'
+import { NotificationTapHost } from '@/components/layout/NotificationTapHost'
 import { RatingAskHost } from '@/components/layout/RatingAskHost'
 import { TelemetryEffects } from '@/components/layout/TelemetryEffects'
+import { TrialReminderHost } from '@/components/layout/TrialReminderHost'
 import { RTLRestartBanner } from '@/components/ui/RTLRestartBanner'
 import { usePremium } from '@/hooks/usePremium'
 import '@/i18n/service'
@@ -121,6 +123,8 @@ function AppContent() {
   return (
     <>
       <RootStack />
+      <NotificationTapHost />
+      <TrialReminderHost />
       <AppUpdateCard />
       {isSessionStarted && <RatingAskHost />}
     </>

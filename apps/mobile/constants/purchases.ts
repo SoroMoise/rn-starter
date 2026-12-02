@@ -13,6 +13,18 @@ export const ENTITLEMENT_PREMIUM = 'premium'
 
 export const ONBOARDING_PLACEMENT = 'onboarding_paywall'
 
+export const STORE_NAME = Platform.OS === 'ios' ? 'App Store' : 'Google Play'
+
+export type TrialPeriod = { startedAtMs: number; endsAtMs: number }
+
+export const TRIAL_REMINDER = {
+  longTrialDays: 5,
+  longTrialLeadDays: 2,
+  shortTrialDays: 3,
+  shortTrialLeadDays: 1,
+  askSettleMs: 800,
+} as const
+
 export type PurchaseSurface =
   | 'paywall'
   | 'lifetime_offer'

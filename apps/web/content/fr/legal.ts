@@ -52,6 +52,7 @@ export const frLegal: LegalContent = {
           'Des compteurs qui servent à doser l’application : combien de fois vous l’avez ouverte, combien d’actions vous avez menées à bien, sa date d’installation, et la dernière fois qu’une offre ou une demande d’avis s’est affichée.',
           'Les derniers réglages reçus de Firebase Remote Config, pour que l’application les applique sans attendre le réseau.',
           'Sur Android, le numéro de la dernière version que Google Play a proposée depuis l’application, pour ne proposer chaque version qu’une fois.',
+          'Si vous commencez un essai gratuit, sa date de fin une fois que l’application vous a proposé de vous le rappeler, pour ne faire cette proposition qu’une fois par essai.',
           'Une copie chiffrée de votre statut Pro et de sa date d’expiration, pour que Pro fonctionne hors connexion.',
           'La fin d’une période sans publicité obtenue en regardant une vidéo récompensée.',
         ],
@@ -86,6 +87,7 @@ export const frLegal: LegalContent = {
         title: 'Notifications',
         paragraphs: [
           'Si l’application propose des rappels et que vous autorisez les notifications, ceux-ci sont programmés sur votre appareil par l’application elle-même : rien n’est envoyé à un serveur pour les délivrer. L’application demande l’autorisation depuis l’écran où vous activez un rappel, jamais au lancement, et vous pouvez la retirer à tout moment dans les réglages de l’appareil.',
+          'Si vous commencez un essai gratuit de Pro et autorisez les notifications, l’application vous prévient avant la fin de l’essai : une seule notification, programmée sur votre appareil un ou deux jours avant la date à laquelle votre boutique vous facturerait pour la première fois, et annulée dès que vous résiliez l’essai ou qu’il se termine. Sans l’autorisation, l’application vous propose ce rappel une fois par essai, dans un panneau qui dit à quoi il sert, et ne demande l’autorisation que si vous l’acceptez.',
         ],
       },
       {

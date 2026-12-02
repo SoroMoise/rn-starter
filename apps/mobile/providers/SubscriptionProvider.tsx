@@ -4,6 +4,7 @@ import {
   ONBOARDING_PLACEMENT,
   type PaywallSource,
   type PurchaseOrigin,
+  type TrialPeriod,
 } from '@/constants/purchases'
 import { PaywallVisibilityContext } from '@/contexts/PaywallVisibilityContext'
 import {
@@ -79,6 +80,34 @@ function readBillingIssue(customerInfo: CustomerInfo): BillingIssue | null {
   return { accessEndsAtMs: entitlement.expirationDateMillis }
 }
 
+const TRIAL_PERIOD_TYPE = 'TRIAL'
+
+function readTrial(customerInfo: CustomerInfo): TrialPeriod | null {
+  const entitlement = customerInfo.entitlements.active[ENTITLEMENT_PREMIUM]
+  if (entitlement?.periodType !== TRIAL_PERIOD_TYPE || !entitlement.willRenew) return null
+  if (entitlement.expirationDateMillis == null) return null
+  return {
+    startedAtMs: entitlement.latestPurchaseDateMillis,
+    endsAtMs: entitlement.expirationDateMillis,
+  }
+}
+
+function isSameTrial({
+  current,
+  next,
+}: {
+  current: TrialPeriod | null | undefined
+  next: TrialPeriod | null
+}): boolean {
+  return (
+    current === next ||
+    (!!current &&
+      !!next &&
+      current.startedAtMs === next.startedAtMs &&
+      current.endsAtMs === next.endsAtMs)
+  )
+}
+
 function isSameOffering({
   current,
   next,
@@ -113,6 +142,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
 
   const [isPremium, setIsPremium] = useState(cachedIsPremium)
   const [billingIssue, setBillingIssue] = useState<BillingIssue | null>(null)
+  const [trial, setTrial] = useState<TrialPeriod | null | undefined>(undefined)
   const [managementUrl, setManagementUrl] = useState<string | null>(null)
   const [isInitialized, setIsInitialized] = useState(false)
   const [isLoadingPurchase, setIsLoadingPurchase] = useState(false)
@@ -148,6 +178,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       if (TIER_OVERRIDE) {
         setIsPremium(TIER_OVERRIDE.isPremium)
         setBillingIssue(null)
+        setTrial(null)
         setManagementUrl(null)
         setActiveSubscription(null)
         analyticsService.updateContext({ isPremium: TIER_OVERRIDE.isPremium })
@@ -168,6 +199,8 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       setBillingIssue((current) =>
         current?.accessEndsAtMs === issue?.accessEndsAtMs ? current : issue
       )
+      const nextTrial = readTrial(customerInfo)
+      setTrial((current) => (isSameTrial({ current, next: nextTrial }) ? current : nextTrial))
       setManagementUrl(purchaseService.managementUrl({ customerInfo }))
       setActiveSubscription(plan)
       analyticsService.updateContext({ isPremium: isActive })
@@ -430,6 +463,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       isInitialized,
       isLoadingPurchase,
       billingIssue,
+      trial,
       managementUrl,
       activeSubscription,
       plans,
@@ -449,6 +483,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       isInitialized,
       isLoadingPurchase,
       billingIssue,
+      trial,
       managementUrl,
       activeSubscription,
       plans,

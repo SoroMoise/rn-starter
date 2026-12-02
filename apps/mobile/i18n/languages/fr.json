@@ -233,7 +233,19 @@
   },
   "notifications": {
     "channelName": "Rappels",
-    "channelDescription": "Rappels locaux programmés"
+    "channelDescription": "Rappels locaux programmés",
+    "trialEnding": {
+      "title": "Votre essai Pro se termine le {{date}}",
+      "body": "Ensuite, Pro se renouvelle automatiquement. Pour l'éviter, résiliez avant cette date dans vos abonnements {{store}}."
+    }
+  },
+  "notifySheet": {
+    "turnOn": "Activer les notifications",
+    "notNow": "Plus tard"
+  },
+  "trialReminderSheet": {
+    "title": "Recevez un rappel avant la fin de votre essai",
+    "body": "Nous vous prévenons le {{date}}, avant tout paiement : vous pourrez garder Pro ou résilier. Votre téléphone vous demande ensuite votre autorisation."
   },
   "licences": {
     "title": "Licences open source",

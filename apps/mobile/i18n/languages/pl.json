@@ -60,15 +60,12 @@
   "settings": {
     "title": "Ustawienia",
     "subtitle": "Dostosuj wygląd i preferencje",
-    "appearance": "Wygląd",
     "themeLight": "Jasny",
     "themeDark": "Ciemny",
     "themeAuto": "Systemowy",
-    "display": "Ekran",
     "language": "Język",
     "selectLanguage": "Wybierz język",
     "searchLanguage": "Szukaj języka…",
-    "ads": "Reklamy",
     "goPremium": "Przejdź na Pro",
     "premiumActive": "Jesteś członkiem Pro",
     "premiumActiveUntil": "Ważne do {{date}}",
@@ -84,9 +81,7 @@
     "adRewardMessage": "{{duration}} bez ani jednej reklamy, od teraz. Ciesz się!",
     "adErrorTitle": "Błąd",
     "adErrorMessage": "Nie udało się wczytać reklamy. Spróbuj ponownie za kilka minut.",
-    "about": "O aplikacji",
     "version": "Wersja",
-    "legalAndSupport": "Informacje prawne i pomoc",
     "privacyPolicy": "Polityka prywatności",
     "termsOfService": "Regulamin",
     "openSourceLicences": "Licencje open source",
@@ -104,10 +99,7 @@
     },
     "premium": {
       "headline": "Zyskaj więcej z Pro",
-      "timelineHeader": "Jak działa Twój okres próbny",
-      "ctaSkip": "Kontynuuj za darmo",
-      "dayUnlock": "Dzień 0: Pro odblokowane od razu",
-      "dayBilling": "Dzień {{day}}: początek płatności, możesz anulować w dowolnej chwili"
+      "ctaSkip": "Kontynuuj za darmo"
     },
     "exitIntent": {
       "title": "Chwila, wypróbuj Pro za darmo",

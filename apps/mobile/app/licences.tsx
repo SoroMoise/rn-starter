@@ -46,8 +46,8 @@ export default function LicencesScreen() {
       }
       if (item.kind === 'androidPending') {
         return (
-          <View className="mb-3 rounded-2xl bg-white p-4 dark:bg-gray-800">
-            <ThemedText variant="label" weight="normal" color="dimmed">
+          <View className="mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface-dark">
+            <ThemedText variant="label" weight="normal" color="secondary">
               {t('licences.androidPending')}
             </ThemedText>
           </View>
@@ -75,7 +75,7 @@ export default function LicencesScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
           className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl active:opacity-60">
-          <DirectionalIcon name="chevron-back" size={24} color={colors.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={colors.ink} />
         </Pressable>
         <ThemedText variant="heading" accessibilityRole="header" className="flex-1 pe-3">
           {t('licences.title')}

@@ -77,7 +77,7 @@ export default function HomeScreen() {
           from={{ opacity: 0, translateY: 20 }}
           animate={{ opacity: 1, translateY: 0 }}
           transition={{ type: 'timing', duration: 400, delay: 120 }}>
-          <View className="mb-4 rounded-2xl bg-white px-5 py-4 dark:bg-gray-800">
+          <View className="mb-4 rounded-2xl bg-surface-light px-5 py-4 dark:bg-surface-dark">
             <ThemedText variant="sectionHeader" color="muted" className="mb-3">
               {t('home.features.title')}
             </ThemedText>
@@ -86,7 +86,7 @@ export default function HomeScreen() {
                 key={feat.key}
                 className={`flex-row items-center gap-3 py-2.5${
                   index < FEATURE_ITEMS.length - 1
-                    ? ' border-b border-gray-100 dark:border-gray-700'
+                    ? ' border-b border-line-light dark:border-line-dark'
                     : ''
                 }`}>
                 <View className="h-9 w-9 items-center justify-center rounded-xl bg-accent-50 dark:bg-accent-900/30">
@@ -135,7 +135,7 @@ export default function HomeScreen() {
               onPress={() => void recordAction()}
               accessibilityRole="button"
               accessibilityLabel={t('home.demoAction.label')}
-              className="mt-4 flex-row items-center justify-center gap-2 rounded-2xl border border-gray-200 py-3.5 active:opacity-70 dark:border-gray-700">
+              className="mt-4 flex-row items-center justify-center gap-2 rounded-2xl border border-line-light py-3.5 active:opacity-70 dark:border-line-dark">
               <Ionicons name="sparkles-outline" size={18} color={UI_COLORS.accent[500]} />
               <ThemedText variant="label" weight="semibold">
                 {t('home.demoAction.label')}

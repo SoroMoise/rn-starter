@@ -60,15 +60,12 @@
   "settings": {
     "title": "Inställningar",
     "subtitle": "Anpassa utseende och preferenser",
-    "appearance": "Utseende",
     "themeLight": "Ljust",
     "themeDark": "Mörkt",
     "themeAuto": "System",
-    "display": "Visning",
     "language": "Språk",
     "selectLanguage": "Välj språk",
     "searchLanguage": "Sök språk…",
-    "ads": "Annonser",
     "goPremium": "Uppgradera till Pro",
     "premiumActive": "Du är Pro-medlem",
     "premiumActiveUntil": "Aktiv till {{date}}",
@@ -84,9 +81,7 @@
     "adRewardMessage": "{{duration}} utan en enda annons, från och med nu. Njut!",
     "adErrorTitle": "Fel",
     "adErrorMessage": "Annonsen kunde inte laddas. Försök igen om några minuter.",
-    "about": "Om appen",
     "version": "Version",
-    "legalAndSupport": "Juridik och support",
     "privacyPolicy": "Integritetspolicy",
     "termsOfService": "Användarvillkor",
     "openSourceLicences": "Licenser för öppen källkod",
@@ -104,10 +99,7 @@
     },
     "premium": {
       "headline": "Kom längre med Pro",
-      "timelineHeader": "Så fungerar din provperiod",
-      "ctaSkip": "Fortsätt gratis",
-      "dayUnlock": "Dag 0: Pro upplåst direkt",
-      "dayBilling": "Dag {{day}}: betalningen startar, avsluta när du vill"
+      "ctaSkip": "Fortsätt gratis"
     },
     "exitIntent": {
       "title": "Vänta – testa Pro gratis",

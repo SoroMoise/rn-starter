@@ -1,5 +1,5 @@
-import type { PaywallSource, PurchaseOrigin } from '@/constants/purchases'
-import type { OfferingPlan, PlanPeriod } from '@/utils/offerings'
+import type { PaywallSource, PurchaseOrigin, TrialPeriod } from '@/constants/purchases'
+import type { OfferingPlan, PaywallOffer, PlanPeriod } from '@/utils/offerings'
 import { createContext } from 'react'
 
 export type BillingIssue = { accessEndsAtMs: number }
@@ -9,12 +9,13 @@ export type SubscriptionContextValue = {
   isInitialized: boolean
   isLoadingPurchase: boolean
   billingIssue: BillingIssue | null
+  trial: TrialPeriod | null | undefined
   managementUrl: string | null
-  isPaywallVisible: boolean
   activeSubscription: PlanPeriod | null
   plans: OfferingPlan[]
   defaultPlan: OfferingPlan | null
   lifetimeOffer: OfferingPlan | null
+  onboardingOffer: PaywallOffer
   hasPrices: boolean
   isLoadingPrices: boolean
   retryPrices: () => Promise<void>
@@ -29,12 +30,13 @@ const initial: SubscriptionContextValue = {
   isInitialized: false,
   isLoadingPurchase: false,
   billingIssue: null,
+  trial: undefined,
   managementUrl: null,
-  isPaywallVisible: false,
   activeSubscription: null,
   plans: [],
   defaultPlan: null,
   lifetimeOffer: null,
+  onboardingOffer: { plans: [], defaultPlan: null, lifetimeOffer: null },
   hasPrices: false,
   isLoadingPrices: false,
   retryPrices: async () => {},

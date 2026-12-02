@@ -1,3 +1,4 @@
+import { add } from 'date-fns/add'
 import {
   PACKAGE_TYPE,
   PRODUCT_CATEGORY,
@@ -69,6 +70,26 @@ function readFreeTrial(pkg: PurchasesPackage): { hasTrial: boolean; trialDays: n
   return { hasTrial: true, trialDays: days && days > 0 ? days : null }
 }
 
+const DURATION_BY_UNIT: Record<string, 'days' | 'weeks' | 'months' | 'years'> = {
+  DAY: 'days',
+  WEEK: 'weeks',
+  MONTH: 'months',
+  YEAR: 'years',
+}
+
+export function trialEndsAt({
+  plan,
+  startedAtMs,
+}: {
+  plan: OfferingPlan
+  startedAtMs: number
+}): number | null {
+  const intro = plan.hasTrial ? plan.pkg.product.introPrice : null
+  const unit = intro ? DURATION_BY_UNIT[intro.periodUnit?.toUpperCase()] : undefined
+  if (!intro || !unit || intro.periodNumberOfUnits <= 0) return null
+  return add(startedAtMs, { [unit]: intro.periodNumberOfUnits }).getTime()
+}
+
 export function buildOfferingPlans(offering: PurchasesOffering | null): OfferingPlan[] {
   return (offering?.availablePackages ?? []).map((pkg) => {
     const oneTime = isOneTimePurchase(pkg)
@@ -119,6 +140,18 @@ export function pickLifetimeOffer({
   if (offering?.metadata?.[LIFETIME_PLACEMENT_KEY] === 'inline') return null
   if (!defaultPlan || defaultPlan.period === 'lifetime') return null
   return plans.find((plan) => plan.period === 'lifetime') ?? null
+}
+
+export type PaywallOffer = {
+  plans: OfferingPlan[]
+  defaultPlan: OfferingPlan | null
+  lifetimeOffer: OfferingPlan | null
+}
+
+export function buildPaywallOffer(offering: PurchasesOffering | null): PaywallOffer {
+  const plans = buildOfferingPlans(offering)
+  const defaultPlan = pickDefaultPlan({ offering, plans })
+  return { plans, defaultPlan, lifetimeOffer: pickLifetimeOffer({ offering, plans, defaultPlan }) }
 }
 
 export function findSavingsReference(plans: OfferingPlan[]): OfferingPlan | null {

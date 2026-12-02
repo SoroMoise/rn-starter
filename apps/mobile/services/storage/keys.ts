@@ -1,5 +1,6 @@
 export const KEYS = {
   AD_FREE_UNTIL: '@ad_free_until',
+  FREE_TIER: '@free_tier',
   SUBSCRIPTION_EXPIRES_AT: '@subscription_expires_at',
   SUBSCRIPTION_IS_LIFETIME: '@subscription_is_lifetime',
 
@@ -10,6 +11,8 @@ export const KEYS = {
 
   REVIEW_REQUEST_COUNT: '@review_request_count',
   REVIEW_LAST_REQUEST_AT: '@review_last_request_at',
+  REVIEW_UNSEEN_COUNT: '@review_unseen_count',
+  REVIEW_LAST_UNSEEN_AT: '@review_last_unseen_at',
   REVIEW_REQUEST_ARMED: '@review_request_armed',
   HAS_RATED_APP: '@has_rated_app',
   RATING_DECLINED_FOREVER: '@rating_declined_forever',
@@ -21,6 +24,8 @@ export const KEYS = {
   ENGAGEMENT_ACTION_COUNT: '@engagement_action_count',
 
   APP_UPDATE_OFFERED_VERSION: '@app_update_offered_version',
+
+  TRIAL_REMINDER_OFFERED_FOR: '@trial_reminder_offered_for',
 
   USER_SETTINGS: 'user_settings',
   ONBOARDING_SEEN: 'onboarding_seen',

@@ -1,8 +1,5 @@
 import { crashlyticsService } from '@/services/api/crashlyticsService'
-import {
-  NOTIFICATION_CHANNEL_ID,
-  ensureNotificationChannels,
-} from '@/services/notifications/channels'
+import { NOTIFICATION_CHANNEL_ID, ensureReminderChannel } from '@/services/notifications/channels'
 import { notificationService } from '@/services/notifications/setup'
 import * as Notifications from 'expo-notifications'
 import { Platform } from 'react-native'
@@ -13,7 +10,7 @@ export interface DailyReminder {
   minute: number
 }
 
-export type DailyReminderSyncOutcome = 'scheduled' | 'cleared' | 'permission_missing' | 'failed'
+export type ReminderSyncOutcome = 'scheduled' | 'cleared' | 'permission_missing' | 'failed'
 
 interface SyncParams {
   group: string
@@ -22,7 +19,7 @@ interface SyncParams {
   content: { title: string; body: string }
 }
 
-async function cancelGroup(group: string): Promise<void> {
+export async function cancelReminderGroup(group: string): Promise<void> {
   const scheduled = await Notifications.getAllScheduledNotificationsAsync()
   await Promise.all(
     scheduled
@@ -31,7 +28,7 @@ async function cancelGroup(group: string): Promise<void> {
   )
 }
 
-function reportMissingPermission(group: string): void {
+export function reportMissingPermission(group: string): void {
   crashlyticsService.log(`notifications: "${group}" reminders not scheduled, permission missing`)
   if (__DEV__) {
     console.warn(
@@ -50,7 +47,7 @@ const isValidTime = ({ hour, minute }: DailyReminder): boolean =>
   minute >= 0 &&
   minute <= 59
 
-async function sync({ group, reminders, content }: SyncParams): Promise<DailyReminderSyncOutcome> {
+async function sync({ group, reminders, content }: SyncParams): Promise<ReminderSyncOutcome> {
   const invalid = reminders.find((reminder) => !isValidTime(reminder))
   if (invalid) {
     throw new RangeError(
@@ -58,7 +55,7 @@ async function sync({ group, reminders, content }: SyncParams): Promise<DailyRem
     )
   }
 
-  await cancelGroup(group)
+  await cancelReminderGroup(group)
   if (reminders.length === 0) return 'cleared'
 
   const permission = await notificationService.readPermission()
@@ -67,7 +64,7 @@ async function sync({ group, reminders, content }: SyncParams): Promise<DailyRem
     return 'permission_missing'
   }
 
-  await ensureNotificationChannels()
+  await ensureReminderChannel()
 
   await Promise.all(
     reminders.map((reminder) =>
@@ -92,10 +89,10 @@ async function sync({ group, reminders, content }: SyncParams): Promise<DailyRem
 
 let queue: Promise<unknown> = Promise.resolve()
 
-export function syncDailyReminders(params: SyncParams): Promise<DailyReminderSyncOutcome> {
+export function syncDailyReminders(params: SyncParams): Promise<ReminderSyncOutcome> {
   const run = queue
     .then(() => sync(params))
-    .catch((error: unknown): DailyReminderSyncOutcome => {
+    .catch((error: unknown): ReminderSyncOutcome => {
       void crashlyticsService.recordError(error, {
         source: 'syncDailyReminders',
         group: params.group,

@@ -1,5 +1,6 @@
 import { PaywallLegalLinks } from '@/components/paywall/PaywallLegalLinks'
 import { PaywallPerks } from '@/components/paywall/PaywallPerks'
+import { PaywallTrialTimeline } from '@/components/paywall/PaywallTrialTimeline'
 import { PaywallTrustRow } from '@/components/paywall/PaywallTrustRow'
 import { PriceRetryNotice } from '@/components/paywall/PriceRetryNotice'
 import { DirectionalIcon } from '@/components/ui/DirectionalIcon'
@@ -12,7 +13,6 @@ import { usePremium } from '@/hooks/usePremium'
 import { triggerLight } from '@/utils/haptics'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useThemedColor } from '@hooks/useThemedColor'
-import { LinearGradient } from 'expo-linear-gradient'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, ScrollView, View } from 'react-native'
@@ -28,18 +28,9 @@ export function PremiumValueStep({ onTriggerSkip }: PremiumValueStepProps) {
   const { t } = useTranslation()
   const isDark = useThemedColor()
   const insets = useSafeAreaInsets()
-  const { isLoadingPrices } = usePremium()
+  const { isLoadingPrices, onboardingOffer } = usePremium()
   const { selectedPlan, ctaLabel, legalNote, isLoadingPurchase, purchaseSelected } =
-    usePaywallPlans(ONBOARDING_PREMIUM_ORIGIN)
-
-  const trialDays = selectedPlan?.hasTrial ? (selectedPlan.trialDays ?? null) : null
-  const timeline =
-    trialDays === null
-      ? []
-      : [
-          { dot: UI_COLORS.accent[500], icon: 'lock-open' as const, key: 'dayUnlock', day: 0 },
-          { dot: '#6b7280', icon: 'card' as const, key: 'dayBilling', day: trialDays },
-        ]
+    usePaywallPlans({ ...ONBOARDING_PREMIUM_ORIGIN, offer: onboardingOffer })
 
   const handleStart = useCallback(() => {
     triggerLight()
@@ -48,12 +39,6 @@ export function PremiumValueStep({ onTriggerSkip }: PremiumValueStepProps) {
 
   return (
     <View className="flex-1">
-      <LinearGradient
-        colors={isDark ? GRADIENTS.onboardingStepDark : GRADIENTS.onboardingStepLight}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        className="absolute inset-0"
-      />
       <ScrollView
         contentContainerClassName="grow"
         contentContainerStyle={{
@@ -78,27 +63,7 @@ export function PremiumValueStep({ onTriggerSkip }: PremiumValueStepProps) {
           <PaywallPerks />
         </View>
 
-        {timeline.length > 0 && (
-          <View className={OFFER_PANEL_CLASS}>
-            <ThemedText variant="caption" color="muted" className="mb-3 uppercase">
-              {t('onboarding.premium.timelineHeader')}
-            </ThemedText>
-            {timeline.map((row, index) => (
-              <View
-                key={row.key}
-                className={`flex-row items-center gap-3 ${index >= timeline.length - 1 ? 'mb-0' : 'mb-2'}`}>
-                <View
-                  className="h-6 w-6 items-center justify-center rounded-full"
-                  style={{ backgroundColor: row.dot }}>
-                  <Ionicons name={row.icon} size={12} color="#ffffff" />
-                </View>
-                <ThemedText variant="label" color="muted" className="flex-1">
-                  {t(`onboarding.premium.${row.key}`, { day: row.day })}
-                </ThemedText>
-              </View>
-            ))}
-          </View>
-        )}
+        <PaywallTrialTimeline plan={selectedPlan} className="mt-6" />
 
         <View className="mt-auto pt-5">
           {selectedPlan ? (
@@ -143,7 +108,7 @@ export function PremiumValueStep({ onTriggerSkip }: PremiumValueStepProps) {
             disabled={isLoadingPurchase}
             className="mt-4 items-center py-2"
             accessibilityRole="button">
-            <ThemedText variant="body" weight="semibold" color="dimmed" className="underline">
+            <ThemedText variant="body" weight="semibold" color="secondary" className="underline">
               {t('onboarding.premium.ctaSkip')}
             </ThemedText>
           </Pressable>

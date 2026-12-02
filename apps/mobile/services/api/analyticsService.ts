@@ -6,6 +6,7 @@ import type { OnboardingStepKind } from '@/types'
 import type { PlanPeriod } from '@/utils/offerings'
 import type { FlexibleUpdateResult } from 'in-app-updates'
 import { crashlyticsService } from '@/services/api/crashlyticsService'
+import { engagementService } from '@/services/api/engagementService'
 import {
   logEvent as analyticsLogEvent,
   logScreenView as analyticsLogScreenView,
@@ -13,6 +14,7 @@ import {
   setUserId as setAnalyticsUserId,
   setUserProperty as setAnalyticsUserProperty,
 } from '@react-native-firebase/analytics'
+import { isTestLab } from 'app-environment'
 import Constants from 'expo-constants'
 
 let _analytics: ReturnType<typeof getAnalytics> | null = null
@@ -20,11 +22,40 @@ const analytics = () => (_analytics ??= getAnalytics())
 
 type EventParams = Record<string, string | number | boolean>
 
+type SessionParams = {
+  session_count: number
+  days_since_install: number
+}
+
+const SESSION_STAMPED_EVENTS = [
+  'onboarding_completed',
+  'action_performed',
+  'paywall_shown',
+  'paywall_dismissed',
+  'purchase_started',
+  'purchase_pending',
+  'purchase_cancelled',
+  'purchase_failed',
+  'purchase_completed',
+] as const
+
+type SessionStampedEvent = (typeof SESSION_STAMPED_EVENTS)[number]
+
+const isSessionStamped = (name: string): name is SessionStampedEvent =>
+  (SESSION_STAMPED_EVENTS as readonly string[]).includes(name)
+
+const sessionParams = (): SessionParams => {
+  const { sessionCount, daysSinceInstall } = engagementService.currentSession()
+  return { session_count: sessionCount, days_since_install: daysSinceInstall }
+}
+
 type AppContext = {
   platform: string
   appVersion: string
   isPremium: boolean
 }
+
+export type PaywallExit = 'close_button' | 'back' | 'swipe' | 'lifetime_declined'
 
 export type AnalyticsEventMap = {
   app_session_started: {
@@ -44,7 +75,7 @@ export type AnalyticsEventMap = {
     step_name: OnboardingStepKind
     time_on_previous_step_s?: number
   }
-  onboarding_completed: { duration_s: number }
+  onboarding_completed: { duration_s: number } & SessionParams
   onboarding_back_pressed: { from_step: number; from_step_name: OnboardingStepKind }
   onboarding_exit_intent_shown: {
     time_on_pitch_s: number
@@ -59,7 +90,7 @@ export type AnalyticsEventMap = {
     outcome: 'skip' | 'continue'
   }
 
-  action_performed: { total_actions: number }
+  action_performed: { total_actions: number } & SessionParams
 
   settings_theme_changed: { theme: string; previous_theme: string }
   settings_language_changed: { language_code: string; previous_language: string }
@@ -104,20 +135,20 @@ export type AnalyticsEventMap = {
   paywall_shown: {
     source: PaywallSource
     offering_id: string
-    session_count: number
     paywall_count: number
     has_trial_offer: boolean
     total_actions: number
     default_plan?: PlanPeriod
     default_price?: number
     currency?: string
-  }
+  } & SessionParams
   paywall_dismissed: {
     source: PaywallSource
+    how: PaywallExit
     time_on_paywall_s: number
     selected_plan: PlanPeriod | 'none'
     lifetime_offer_shown: boolean
-  }
+  } & SessionParams
   paywall_lifetime_offer_shown: {
     source: PaywallSource
     product_id: string
@@ -136,13 +167,14 @@ export type AnalyticsEventMap = {
     surface: PurchaseSurface
     product_id: string
     offering_id: string
-  }
+    has_trial: boolean
+  } & SessionParams
   purchase_pending: {
     plan: PlanPeriod
     source: PaywallSource
     surface: PurchaseSurface
     product_id: string
-  }
+  } & SessionParams
   purchase_completed: {
     plan: PlanPeriod
     source: PaywallSource
@@ -151,19 +183,24 @@ export type AnalyticsEventMap = {
     offering_id: string
     revenue: number
     currency: string
-    session_count: number
-    days_since_install: number
     paywall_count: number
     total_actions: number
     trial_started: boolean
-  }
+    sandbox: boolean
+  } & SessionParams
   purchase_failed: {
     plan: PlanPeriod
     source: PaywallSource
     surface: PurchaseSurface
     error_code: string
-  }
-  purchase_cancelled: { plan: PlanPeriod; source: PaywallSource; surface: PurchaseSurface }
+  } & SessionParams
+  purchase_cancelled: {
+    plan: PlanPeriod
+    source: PaywallSource
+    surface: PurchaseSurface
+    has_trial: boolean
+    time_in_store_s: number
+  } & SessionParams
   restore_purchases_completed: {
     outcome: 'restored' | 'already_premium' | 'nothing_found'
     source: PaywallSource
@@ -175,18 +212,24 @@ export type AnalyticsEventMap = {
   subscription_synced: { is_premium: boolean; plan: string }
 }
 
+type TrackParams<K extends keyof AnalyticsEventMap> = K extends SessionStampedEvent
+  ? Omit<AnalyticsEventMap[K], keyof SessionParams>
+  : AnalyticsEventMap[K]
+
 export const analyticsService = {
   _context: null as AppContext | null,
 
-  track<K extends keyof AnalyticsEventMap>(name: K, params?: AnalyticsEventMap[K]): void {
+  track<K extends keyof AnalyticsEventMap>(name: K, params?: TrackParams<K>): void {
+    const logged = isSessionStamped(name) ? { ...params, ...sessionParams() } : params
+
     if (__DEV__) {
-      console.log(`__DEV__ [Analytics] ${name}`, params ?? '')
+      console.log(`__DEV__ [Analytics] ${name}`, logged ?? '')
 
       return
     }
 
     try {
-      void analyticsLogEvent(analytics(), name, params as EventParams | undefined)
+      void analyticsLogEvent(analytics(), name, logged as EventParams | undefined)
       crashlyticsService.log(`[Analytics] ${name}`)
     } catch {}
   },
@@ -225,6 +268,10 @@ export const analyticsService = {
     if (patch.isPremium !== undefined) {
       void this.setUserProperty({ name: 'is_premium', value: String(patch.isPremium) })
     }
+  },
+
+  markTestLab(): void {
+    if (isTestLab) void this.setUserProperty({ name: 'test_lab', value: 'true' })
   },
 
   async setUserProperty({ name, value }: { name: string; value: string | null }): Promise<void> {

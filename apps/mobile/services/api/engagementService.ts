@@ -6,6 +6,8 @@ export type SessionContext = {
   daysSinceInstall: number
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
 let _sessionContext: SessionContext | null = null
 
 export const engagementService = {
@@ -21,7 +23,7 @@ export const engagementService = {
     const sessionCount = engagementStorage.getSessionCount() + 1
     engagementStorage.setSessionCount(sessionCount)
 
-    const daysSinceInstall = Math.floor((now - installDate) / (24 * 60 * 60 * 1000))
+    const daysSinceInstall = Math.floor((now - installDate) / DAY_MS)
 
     _sessionContext = { installDate, sessionCount, daysSinceInstall }
     return _sessionContext
@@ -29,6 +31,15 @@ export const engagementService = {
 
   getSessionContext(): SessionContext | null {
     return _sessionContext
+  },
+
+  currentSession(): { sessionCount: number; daysSinceInstall: number } {
+    const now = Date.now()
+    const installDate = engagementStorage.getInstallDate() ?? now
+    return {
+      sessionCount: _sessionContext?.sessionCount ?? engagementStorage.getSessionCount() + 1,
+      daysSinceInstall: Math.max(0, Math.floor((now - installDate) / DAY_MS)),
+    }
   },
 
   async getPaywallContext(): Promise<{ paywallCount: number }> {

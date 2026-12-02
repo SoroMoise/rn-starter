@@ -10,7 +10,7 @@ export default function TabLayout() {
       tabBar={(props) => <PremiumTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: colors.screenBackground },
+        sceneStyle: { backgroundColor: colors.screen },
       }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="settings" options={{ lazy: true }} />

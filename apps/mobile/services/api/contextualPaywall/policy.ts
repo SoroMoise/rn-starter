@@ -2,6 +2,8 @@ import { CONTEXTUAL_PAYWALL_CONFIG } from '@/constants/contextualPaywall'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+export type ContextualPaywallTuning = Record<'minActions' | 'cooldownDays' | 'lifetimeCap', number>
+
 export type ContextualPaywallState = {
   isPremium: boolean
   isOnboardingCompleted: boolean
@@ -11,6 +13,7 @@ export type ContextualPaywallState = {
   lastContextualPaywallAt: number
   shownThisSession: boolean
   hadFriction: boolean
+  tuning: ContextualPaywallTuning
   now: number
 }
 
@@ -19,7 +22,7 @@ export type ContextualPaywallDecision = { show: true } | { show: false; reason: 
 export function evaluateContextualPaywall(
   state: ContextualPaywallState
 ): ContextualPaywallDecision {
-  const c = CONTEXTUAL_PAYWALL_CONFIG
+  const c = { ...CONTEXTUAL_PAYWALL_CONFIG, ...state.tuning }
 
   if (state.isPremium) return { show: false, reason: 'premium' }
   if (!state.isOnboardingCompleted) return { show: false, reason: 'onboarding_incomplete' }

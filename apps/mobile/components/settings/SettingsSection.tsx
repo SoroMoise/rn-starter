@@ -1,4 +1,3 @@
-import { ThemedText } from '@/components/ui/ThemedText'
 import type { ReactNode } from 'react'
 import { View, type ViewProps } from 'react-native'
 
@@ -18,21 +17,13 @@ export function SectionContent({
 }: SectionContentProps) {
   return (
     <View
-      className={`${overflowHidden ? 'overflow-hidden' : ''} rounded-2xl bg-white dark:bg-gray-800 ${className ?? ''}`}
+      className={`${overflowHidden ? 'overflow-hidden' : ''} rounded-2xl bg-surface-light dark:bg-surface-dark ${className ?? ''}`}
       {...props}>
       {children}
     </View>
   )
 }
 
-export function SectionHeader({ children }: { children: string }) {
-  return (
-    <ThemedText variant="sectionHeader" color="muted" className="mb-2 ml-1">
-      {children}
-    </ThemedText>
-  )
-}
-
 export function Divider() {
-  return <View className="mx-4 h-px bg-gray-100 dark:bg-gray-700" />
+  return <View className="mx-4 h-px bg-line-light dark:bg-line-dark" />
 }

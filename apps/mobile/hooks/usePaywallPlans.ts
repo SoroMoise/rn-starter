@@ -2,7 +2,7 @@ import type { PurchaseOrigin } from '@/constants/purchases'
 import { usePremium } from '@/hooks/usePremium'
 import i18n from '@/i18n/service'
 import { analyticsService } from '@/services/api/analyticsService'
-import { findSavingsReference, type OfferingPlan } from '@/utils/offerings'
+import { findSavingsReference, type OfferingPlan, type PaywallOffer } from '@/utils/offerings'
 import { computePricePerMonth, computeSavingsPercent, formatPrice } from '@/utils/pricing'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { TFunction } from 'i18next'
@@ -48,7 +48,7 @@ export function planCtaLabel({ plan, t }: { plan: OfferingPlan; t: TFunction }):
   }
 }
 
-function planPrice({ plan, t }: { plan: OfferingPlan; t: TFunction }): string {
+export function planPrice({ plan, t }: { plan: OfferingPlan; t: TFunction }): string {
   const price = plan.pkg.product.priceString
   switch (plan.period) {
     case 'weekly':
@@ -79,10 +79,16 @@ export function planLegalNote({ plan, t }: { plan: OfferingPlan; t: TFunction })
   return t('paywall.legalNoteRecurring', { price })
 }
 
-export function usePaywallPlans({ source, surface }: PurchaseOrigin) {
+export function usePaywallPlans({
+  source,
+  surface,
+  offer,
+}: PurchaseOrigin & { offer?: PaywallOffer }) {
   const { t } = useTranslation()
-  const { plans, defaultPlan, lifetimeOffer, hasPrices, isLoadingPurchase, purchasePlan } =
-    usePremium()
+  const premium = usePremium()
+  const { plans, defaultPlan, lifetimeOffer } = offer ?? premium
+  const { isLoadingPurchase, purchasePlan } = premium
+  const hasPrices = plans.length > 0
 
   const listedPlans = useMemo(
     () => (lifetimeOffer ? plans.filter((plan) => plan.id !== lifetimeOffer.id) : plans),

@@ -147,12 +147,12 @@ outside the audit: Settings' Pro banner sold "Premium features · Priority suppo
 exists (§14).
 
 The off-audit fixes are the five things §8 to §10 found along the way and left out, bar the
-onboarding's large-screen cap (a design pass) and bg-remover's `slotOf` (another repository). §8
-blamed Expo Go for the configure that throws: react-native-purchases 10 runs in browser mode there
-(`shouldUseBrowserMode`), so what reaches that catch is a build without the native module, or a key
-that is not a string. Whoever stubs `@revenuecat/purchases-js-hybrid-mappings` in lot 11 should
-know that browser mode is what the stub removes, harmless while MMKV, Firebase and AdMob already
-keep the app out of Expo Go.
+onboarding's large-screen cap (a design pass, ported later from noise-remover, §4) and bg-remover's
+`slotOf` (another repository). §8 blamed Expo Go for the configure that throws:
+react-native-purchases 10 runs in browser mode there (`shouldUseBrowserMode`), so what reaches that
+catch is a build without the native module, or a key that is not a string. Whoever stubs
+`@revenuecat/purchases-js-hybrid-mappings` in lot 11 should know that browser mode is what the stub
+removes, harmless while MMKV, Firebase and AdMob already keep the app out of Expo Go.
 
 The 84 "later" items were judged useful but never blocking. Until 2026-09-26 none was scheduled;
 the 42 then open became planned work, lots 14 to 22 (lot 19's three deferred to the Firebase
@@ -305,8 +305,9 @@ The licences registry shipped ahead of the lot, otherwise than this plan propose
 ported from noise-remover, `app/licences.tsx` opened from Settings, over a list that
 `scripts/generate-licences.mjs` writes from what the build holds: the bundle's source map, the
 autolinked packages, the C/C++ React Native and MMKV compile in, vendored `third_party/` libraries,
-embedded fonts and, with `--android`, Gradle's release classpath, and that `build:aab`,
-`build:install` and the release workflow regenerate (CLAUDE.md, Brand and legal). There is no `apps/web`
+embedded fonts and, with `--android`, Gradle's release classpath, and that `build:aab` and
+`build:install` regenerate, as does the release workflow once a file it is generated from changes
+(CLAUDE.md, Brand and legal). There is no `apps/web`
 page and no `/licenses` path contract: a page on the site would hand an old build a list it does not
 match, and a list kept by hand lies without failing. Hono, the Worker's, is not in the bundle and
 never enters it.
@@ -343,8 +344,12 @@ default, so that anchor starts on the right (§10).
 
 **The column caps content, not chrome.** `ScreenContainer`'s column holds what a screen draws; the
 tab bar and the bottom sheets span the window, and a native modal with content of its own caps
-itself (`PaywallModal`, `ModalDialog`). The onboarding is not capped yet: a design pass, not a
-structural one.
+itself (`PaywallModal`, `ModalDialog`). The onboarding, ported from noise-remover, caps its own
+column the same way; its progress row, back button and pinned buttons belong to the step under
+them and sit inside. `OnboardingScreen` draws the gradient on the whole window behind it, and a
+step draws no background of its own, which in a column would leave the window's sides bare. Its
+pager clips at the column, or the neighbour steps it mounts ahead would show beside it, so a swipe
+in a tablet's margins does nothing.
 
 **The persist flush is documented, not shipped as a helper.** No starter store has a `merge` that
 changes what was on disk; a helper would have no caller, and the four lines are in CLAUDE.md.
@@ -383,13 +388,14 @@ what an app porting the change onto a released build owes its users instead.
 **The onboarding sells the default plan; choosing a plan is the paywall's job.** The audit had two
 items on the premium step: bg-remover's, which lists every plan like its paywall, and deep-focus's,
 one CTA over the offering's default plan with the trial frieze. The step keeps the second and
-shares everything else with the paywall: `usePaywallPlans`, the perks, the trust lines, the legal
-note, the links, so it cannot describe the plan differently.
+shares everything else with the paywall: `usePaywallPlans`, the perks, the trial's timeline, the
+trust lines, the legal note, the links, so it cannot describe the plan differently.
 
 **`PRO_BENEFITS` names only what the starter gates, which is its ads.** Every other line the two old
 lists sold (reminders, priority support, push notifications, "every premium feature", a widget)
 had nothing behind it, and a benefit written into the template is one every derived app ships on
-day one. An app adds a benefit in the change that adds its gate.
+day one. An app adds a benefit in the change that adds its gate, with the headline the paywall
+leads with when a source that meets that gate opens it (`PAYWALL_FOCUS`).
 
 **No example onboarding step ships.** `OnboardingStepLayout` has no caller until an app adds a step
 (an app's notification ask is the natural first one): a demo step would be a screen every app
@@ -404,6 +410,16 @@ error), when the fix is only ever the ask. So the permission stays declared, the
 readback ship as ready helpers, and a missing grant is loud: the scheduler refuses, and says so.
 `blockedPermissions` (lot 11) never lists `POST_NOTIFICATIONS`, nor `RECEIVE_BOOT_COMPLETED`,
 which expo-notifications declares to re-arm scheduled triggers after a reboot.
+
+**The one notification the starter sends is a reminder before a free trial ends (decided 2026-12-02,
+amending the decision above).** Ported from Noise Remover, where it passed its device checks. A
+trial is what every derived app sells, its end is a date the user must act on, and a paywall can
+show the reminder as a step of its timeline only once something sends it (§9, the frieze). It
+follows the rule above: the store's own answer says a trial is running (`periodType`, `willRenew`,
+the entitlement's dates; never the offer), the scheduler never asks, and the ask is a sheet that
+says what the reminder buys, once per trial, after the paywall has closed and only while Android
+can still show its dialog. Everything else stays ready for the app's first feature; the channel is
+created by the first scheduling, never at launch, so an app that schedules nothing lists none.
 
 **Sound and vibration belong to the channel, not to a setting.** A channel's sound is frozen at
 creation and survives a delete-and-recreate under the same id (§11), so an in-app toggle needs a new
@@ -795,8 +811,8 @@ above the navigation bar (`ReactRootView`: `ime.bottom − systemBars.bottom`) w
 dialog window spans under it, so a dialog at its height cap can reach under the keyboard by up to a
 navigation bar (not verifiable without a device); `withRetry` throws a new `Error` carrying only the
 message, so a caller cannot read the status it gave up on; the onboarding is not capped on large
-screens; `ModalBottomSheet`'s close button has no accessibility label (the later a11y pass); and
-bg-remover's `slotOf`, above.
+screens (it is since, §4); `ModalBottomSheet`'s close button has no accessibility label (the later
+a11y pass); and bg-remover's `slotOf`, above.
 
 ---
 

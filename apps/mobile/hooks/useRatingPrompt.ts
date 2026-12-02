@@ -3,6 +3,7 @@ import { getIsOnline } from '@/hooks/useNetworkStatus'
 import { analyticsService } from '@/services/api/analyticsService'
 import { crashlyticsService } from '@/services/api/crashlyticsService'
 import { isNativeReviewAvailable, requestNativeReview } from '@/services/api/ratingService'
+import { remoteTuning } from '@/services/api/remoteTuning'
 import { evaluateReviewRequest, type ReviewRequestDecision } from '@/services/api/reviewPolicy'
 import { promoCoordinator } from '@/services/promo/promoCoordinator'
 import { sessionSignals } from '@/services/promo/sessionSignals'
@@ -30,6 +31,8 @@ export function useRatingPrompt() {
           optedOut: reviewStorage.isOptedOut(),
           requestCount: reviewStorage.getRequestCount(),
           lastRequestAt: reviewStorage.getLastRequestAt(),
+          unseenCount: reviewStorage.getUnseenCount(),
+          lastUnseenAt: reviewStorage.getLastUnseenAt(),
           daysSinceInstall,
           sessionCount,
           totalActions,
@@ -37,6 +40,7 @@ export function useRatingPrompt() {
           canPresentAutoPromo: promoCoordinator.canPresentAutoPromo(),
           hadFriction: sessionSignals.hadFriction(),
           isOnline: getIsOnline(),
+          tuning: remoteTuning.review(),
           now,
         })
 
@@ -59,13 +63,19 @@ export function useRatingPrompt() {
         }
 
         promoCoordinator.markAutoPromoShown()
-        reviewStorage.recordRequest({ index: decision.requestIndex, at: now })
         reviewStorage.setArmed(false)
         analyticsService.track('rating_ask_shown', {
           ...context,
           request_index: decision.requestIndex,
         })
-        await requestNativeReview()
+        const result = await requestNativeReview()
+        if (result === 'displayed') {
+          reviewStorage.recordRequest({ index: decision.requestIndex, at: now })
+          return decision
+        }
+        promoCoordinator.releaseAutoPromo()
+        if (result === 'app_backgrounded') reviewStorage.setArmed(true)
+        else reviewStorage.recordUnseen({ at: now })
         return decision
       } catch (err) {
         crashlyticsService.recordError(err, { source: 'useRatingPrompt.maybeAskForRating' })

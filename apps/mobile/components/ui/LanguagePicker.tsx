@@ -1,7 +1,8 @@
+import { useThemeColor } from '@/components/Themed'
 import { ThemedText } from '@/components/ui/ThemedText'
 import type { Language } from '@/types'
 import { LANGUAGES, type LanguageConfig } from '@constants/languages'
-import { useThemedColor } from '@hooks/useThemedColor'
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { triggerLight, triggerSelection, triggerSuccess } from '@utils/haptics'
 import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +11,12 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { ModalBottomSheet, ModalBottomSheetFlatList } from './ModalBottomSheet'
+
+const searchable = (value: string): string =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
 
 interface LanguagePickerProps {
   visible: boolean
@@ -25,18 +32,18 @@ export function LanguagePicker({
   selectedLanguage,
 }: LanguagePickerProps) {
   const { t } = useTranslation()
-  const isDark = useThemedColor()
+  const colors = useThemeColor()
   const [searchQuery, setSearchQuery] = useState('')
   const [isSearchFocused, setIsSearchFocused] = useState(false)
 
   const filteredLanguages = useMemo(() => {
-    const query = searchQuery.toLowerCase()
+    const query = searchable(searchQuery.trim())
 
     if (query) {
       return LANGUAGES.filter(
         (language) =>
-          language.code.toLowerCase().includes(query) ||
-          language.nativeName.toLowerCase().includes(query)
+          searchable(language.code).includes(query) ||
+          searchable(language.nativeName).includes(query)
       )
     }
 
@@ -101,10 +108,10 @@ export function LanguagePicker({
             className={`mb-2 flex-row items-center justify-between rounded-2xl px-3 py-2 shadow-sm ${
               isSelected
                 ? 'bg-accent-50 shadow-accent-100 dark:bg-accent-900/30 dark:shadow-none'
-                : 'bg-white shadow-gray-200 dark:bg-gray-800 dark:shadow-none'
+                : 'bg-surface-light shadow-line-light dark:bg-surface-dark dark:shadow-none'
             } active:scale-[0.98]`}>
             <View className="flex-1 flex-row items-center gap-4">
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-gray-50 dark:bg-gray-700/50">
+              <View className="h-10 w-10 items-center justify-center rounded-full bg-fill-light/50 dark:bg-fill-dark/50">
                 <ThemedText color="inherit" className="text-2xl">
                   {item.flag}
                 </ThemedText>
@@ -122,9 +129,12 @@ export function LanguagePicker({
 
             {isSelected && (
               <View className="h-8 w-8 items-center justify-center rounded-full bg-accent-600">
-                <ThemedText variant="heading" color="inverse">
-                  ✓
-                </ThemedText>
+                <Ionicons
+                  name="checkmark"
+                  size={20}
+                  color="#ffffff"
+                  importantForAccessibility="no"
+                />
               </View>
             )}
           </Pressable>
@@ -134,15 +144,6 @@ export function LanguagePicker({
     [selectedLanguage, handleItemPress]
   )
 
-  const getItemLayout = useCallback(
-    (_: unknown, index: number) => ({
-      length: 76,
-      offset: 76 * index,
-      index,
-    }),
-    []
-  )
-
   return (
     <ModalBottomSheet visible={visible} onClose={handleClose} title={t('settings.selectLanguage')}>
       <SafeAreaView edges={['bottom']} className="flex-1">
@@ -150,8 +151,8 @@ export function LanguagePicker({
           <Animated.View
             className={`flex-row items-center rounded-2xl px-4 py-2 ${
               isSearchFocused
-                ? 'border-2 border-accent-500 bg-white shadow-md shadow-accent-200 dark:bg-gray-800 dark:shadow-accent-900/50'
-                : 'border-2 border-transparent bg-white shadow-sm shadow-gray-200 dark:bg-gray-800 dark:shadow-gray-900'
+                ? 'border-2 border-accent-500 bg-surface-light shadow-md shadow-accent-200 dark:bg-surface-dark dark:shadow-accent-900/50'
+                : 'border-2 border-transparent bg-surface-light shadow-sm shadow-line-light dark:bg-surface-dark dark:shadow-screen-dark'
             }`}
             style={{
               shadowOffset: { width: 0, height: 2 },
@@ -159,9 +160,7 @@ export function LanguagePicker({
               shadowRadius: isSearchFocused ? 8 : 4,
               elevation: isSearchFocused ? 4 : 2,
             }}>
-            <ThemedText color="inherit" className="mr-2 text-xl" importantForAccessibility="no">
-              🔍
-            </ThemedText>
+            <Ionicons name="search" size={20} color={colors.muted} importantForAccessibility="no" />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -169,8 +168,8 @@ export function LanguagePicker({
               onBlur={handleSearchBlur}
               placeholder={t('settings.searchLanguage')}
               accessibilityLabel={t('common.search')}
-              placeholderTextColor={isDark ? '#9ca3af' : '#6b7280'}
-              className="flex-1 py-2 text-base text-gray-900 dark:text-white"
+              placeholderTextColor={colors.muted}
+              className="ms-2 flex-1 py-2 text-base text-ink-light dark:text-ink-dark"
               autoCapitalize="none"
               autoCorrect={false}
             />
@@ -180,16 +179,14 @@ export function LanguagePicker({
                   onPress={clearSearch}
                   accessibilityRole="button"
                   accessibilityLabel={t('common.clear')}
-                  className="h-8 w-8 items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700"
+                  className="h-8 w-8 items-center justify-center rounded-full bg-fill-light dark:bg-fill-dark"
                   activeOpacity={0.7}>
-                  <ThemedText
-                    variant="label"
-                    color="inherit"
-                    weight="normal"
+                  <Ionicons
+                    name="close"
+                    size={18}
+                    color={colors.secondary}
                     importantForAccessibility="no"
-                    className="text-gray-600 dark:text-gray-300">
-                    ✕
-                  </ThemedText>
+                  />
                 </TouchableOpacity>
               </Animated.View>
             )}
@@ -200,7 +197,6 @@ export function LanguagePicker({
           data={filteredLanguages}
           renderItem={renderItem}
           keyExtractor={(item) => item.code}
-          getItemLayout={getItemLayout}
           contentContainerStyle={{ paddingBottom: 20, marginTop: 10 }}
           initialNumToRender={15}
           maxToRenderPerBatch={20}

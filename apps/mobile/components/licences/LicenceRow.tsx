@@ -1,6 +1,6 @@
 import { Divider } from '@/components/settings/SettingsSection'
+import { useThemeColor } from '@/components/Themed'
 import { ThemedText } from '@/components/ui/ThemedText'
-import { UI_COLORS } from '@/constants/uiColors'
 import type { LicenceEntry, LicenceTextOrigin } from '@/types'
 import { openExternalLink } from '@/utils/linking'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -48,12 +48,13 @@ export const LicenceRow = memo(function LicenceRow({
   onToggle,
 }: LicenceRowProps) {
   const { t } = useTranslation()
+  const colors = useThemeColor()
   const subtitle = [entry.version, entry.licence].filter(Boolean).join(' · ')
   const originKey = ORIGIN_KEYS[entry.textOrigin]
 
   return (
     <View
-      className={`bg-white dark:bg-gray-800 ${isFirst ? 'rounded-t-2xl' : ''} ${isLast ? 'mb-3 rounded-b-2xl' : ''}`}>
+      className={`bg-surface-light dark:bg-surface-dark ${isFirst ? 'rounded-t-2xl' : ''} ${isLast ? 'mb-3 rounded-b-2xl' : ''}`}>
       {isFirst ? null : <Divider />}
       <Pressable
         onPress={() => onToggle(entry.id)}
@@ -72,7 +73,7 @@ export const LicenceRow = memo(function LicenceRow({
         <Ionicons
           name={isExpanded ? 'chevron-up' : 'chevron-down'}
           size={16}
-          color={UI_COLORS.chevron}
+          color={colors.faint}
           importantForAccessibility="no"
         />
       </Pressable>
@@ -80,7 +81,12 @@ export const LicenceRow = memo(function LicenceRow({
       {isExpanded ? (
         <View className="px-4 pb-4">
           {entry.notes.map((note) => (
-            <ThemedText key={note} variant="label" weight="normal" color="dimmed" className="mb-2">
+            <ThemedText
+              key={note}
+              variant="label"
+              weight="normal"
+              color="secondary"
+              className="mb-2">
               {note}
             </ThemedText>
           ))}
@@ -90,7 +96,7 @@ export const LicenceRow = memo(function LicenceRow({
             </ThemedText>
           ) : null}
           {text ? (
-            <View className="mt-1 rounded-xl bg-gray-50 p-3 dark:bg-gray-900">
+            <View className="mt-1 rounded-xl bg-screen-light p-3 dark:bg-screen-dark">
               <ThemedText variant="caption" selectable style={MONOSPACE}>
                 {text}
               </ThemedText>

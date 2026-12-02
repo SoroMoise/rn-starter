@@ -4,7 +4,7 @@ import { BillingIssueBanner } from '@/components/settings/BillingIssueBanner'
 import { DisplaySection } from '@/components/settings/DisplaySection'
 import { LegalSupportSection } from '@/components/settings/LegalSupportSection'
 import { PremiumBanner } from '@/components/settings/PremiumBanner'
-import { Section, SectionContent, SectionHeader } from '@/components/settings/SettingsSection'
+import { Section, SectionContent } from '@/components/settings/SettingsSection'
 import { ScreenContainer } from '@/components/ui/ScreenContainer'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { ADMOB_SETTINGS_BANNER_ID, AD_BANNER_SETTINGS_ENABLED } from '@/constants/admob'
@@ -14,12 +14,11 @@ import { loadLanguage } from '@/i18n/service'
 import { useToast } from '@/providers/ToastProvider'
 import { analyticsService } from '@/services/api/analyticsService'
 import { useSettingsStore } from '@/stores/settingsStore'
-import type { Language, ThemeMode, ThemeOption } from '@/types'
+import type { Language } from '@/types'
 import { openExternalLink } from '@/utils/linking'
 import { isRTLLanguage } from '@/utils/rtl'
 import { LanguagePicker } from '@components/ui/LanguagePicker'
 import { ScreenHeading } from '@components/ui/ScreenHeading'
-import { SlidingSelector } from '@components/ui/SlidingSelector'
 import { RTL_RESTART_BANNER_ENABLED, UI_CONFIG } from '@constants/config'
 import { APP_WEBSITE_URL } from '@constants/legal'
 import { useTabBarPadding } from '@hooks/useTabBarPadding'
@@ -30,9 +29,7 @@ import { ScrollView, TouchableOpacity } from 'react-native'
 
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation()
-  const theme = useSettingsStore((s) => s.settings.theme)
   const language = useSettingsStore((s) => s.settings.language)
-  const updateSetting = useSettingsStore((s) => s.updateSetting)
   const setLanguage = useSettingsStore((s) => s.setLanguage)
   const { showToast } = useToast()
 
@@ -52,11 +49,6 @@ export default function SettingsScreen() {
     }
   }, [language, i18n])
 
-  const handleThemeChange = (next: ThemeMode) => {
-    analyticsService.track('settings_theme_changed', { theme: next, previous_theme: theme })
-    updateSetting('theme', next)
-  }
-
   const handleLanguageChange = (next: Language) => {
     analyticsService.track('settings_language_changed', {
       language_code: next,
@@ -73,17 +65,6 @@ export default function SettingsScreen() {
       showToast({ message: targetT('settings.languageChanged'), type: 'success' })
     }
   }
-
-  const themeOptions: ThemeOption[] = [
-    { value: 'light', label: t('settings.themeLight'), icon: 'sunny-outline', activeIcon: 'sunny' },
-    { value: 'dark', label: t('settings.themeDark'), icon: 'moon-outline', activeIcon: 'moon' },
-    {
-      value: 'auto',
-      label: t('settings.themeAuto'),
-      icon: 'phone-portrait-outline',
-      activeIcon: 'phone-portrait',
-    },
-  ]
 
   return (
     <ScreenContainer>
@@ -103,16 +84,6 @@ export default function SettingsScreen() {
         <PremiumBanner />
         <BillingIssueBanner />
 
-        <Section>
-          <SectionHeader>{t('settings.appearance')}</SectionHeader>
-          <SlidingSelector
-            options={themeOptions}
-            value={theme}
-            onChange={handleThemeChange}
-            variant="accent"
-          />
-        </Section>
-
         <DisplaySection onOpenLanguagePicker={() => setShowLanguagePicker(true)} />
 
         <AdFreeSection />
@@ -120,7 +91,6 @@ export default function SettingsScreen() {
         <LegalSupportSection />
 
         <Section className="mb-0">
-          <SectionHeader>{t('settings.about')}</SectionHeader>
           <SectionContent overflowHidden={false}>
             <TouchableOpacity
               onPress={() => void openExternalLink({ url: APP_WEBSITE_URL })}

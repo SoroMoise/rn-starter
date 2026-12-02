@@ -60,15 +60,12 @@
   "settings": {
     "title": "Settings",
     "subtitle": "Customize appearance and preferences",
-    "appearance": "Appearance",
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeAuto": "System",
-    "display": "Display",
     "language": "Language",
     "selectLanguage": "Select language",
     "searchLanguage": "Search languages…",
-    "ads": "Ads",
     "goPremium": "Upgrade to Pro",
     "premiumActive": "You're a Pro member",
     "premiumActiveUntil": "Active until {{date}}",
@@ -84,9 +81,7 @@
     "adRewardMessage": "{{duration}} without a single ad, starting now. Enjoy!",
     "adErrorTitle": "Error",
     "adErrorMessage": "The ad couldn't load. Try again in a few minutes.",
-    "about": "About",
     "version": "Version",
-    "legalAndSupport": "Legal & support",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
     "openSourceLicences": "Open-source licences",
@@ -104,10 +99,7 @@
     },
     "premium": {
       "headline": "Go further with Pro",
-      "timelineHeader": "How your trial works",
-      "ctaSkip": "Continue for free",
-      "dayUnlock": "Day 0: Pro unlocked instantly",
-      "dayBilling": "Day {{day}}: billing starts, cancel anytime"
+      "ctaSkip": "Continue for free"
     },
     "exitIntent": {
       "title": "Hold on, try Pro free",
@@ -158,12 +150,19 @@
       "title": "Update ready",
       "body": "Restart the app to finish installing the new version.",
       "restart": "Restart",
-      "later": "Later"
+      "later": "Later",
+      "openHint": "Shows the details, with the option to install later"
     }
   },
   "paywall": {
     "title": "RN Starter Pro",
     "subtitle": "Unlock every feature",
+    "headline": {
+      "noAds": {
+        "title": "Go ad-free for good",
+        "subtitle": "No banners, no ads between actions and no videos to watch: Pro removes every ad."
+      }
+    },
     "planMonthly": "Monthly",
     "planAnnual": "Annual",
     "savingsBadge": "-{{percent}}%",
@@ -209,10 +208,16 @@
     "priceEveryMonths": "{{price}} every {{months}} months",
     "legalNoteTrial": "Free for {{days}} days, then {{price}}. Renews automatically until you cancel.",
     "legalNoteTrialNoDays": "Free trial, then {{price}}. Renews automatically until you cancel.",
-    "trustStore": "Payment secured by {{store}}",
-    "trustTrial": "Nothing to pay during the free trial",
-    "trustCancel": "Cancel anytime, no commitment",
-    "trustOneTime": "One payment, no subscription",
+    "trustStore": "Paid through {{store}}",
+    "trustTrial": "Nothing to pay during the trial",
+    "trustCancel": "Cancel anytime",
+    "trustOneTime": "One-time payment",
+    "timeline": {
+      "today": "Today",
+      "todayBody": "Every Pro feature unlocked. Nothing to pay.",
+      "reminderBody": "We'll remind you before your trial ends, if notifications are on.",
+      "chargeBody": "Your trial ends. Billing starts at {{price}}, unless you cancel first."
+    },
     "lifetimeOffer": {
       "title": "Not into subscriptions?",
       "body": "Pay once and keep Pro for good, along with every Pro feature we add later. Nothing to renew, nothing to cancel.",
@@ -229,7 +234,19 @@
   },
   "notifications": {
     "channelName": "Reminders",
-    "channelDescription": "Scheduled local reminders"
+    "channelDescription": "Scheduled local reminders",
+    "trialEnding": {
+      "title": "Your Pro trial ends on {{date}}",
+      "body": "Pro then renews automatically. To stop it, cancel before that date in your {{store}} subscriptions."
+    }
+  },
+  "notifySheet": {
+    "turnOn": "Turn on notifications",
+    "notNow": "Not now"
+  },
+  "trialReminderSheet": {
+    "title": "Get a reminder before your trial ends",
+    "body": "A notification on {{date}}, before any charge, so you can decide to keep Pro or cancel. Your phone asks for your permission next."
   },
   "licences": {
     "title": "Open-source licences",

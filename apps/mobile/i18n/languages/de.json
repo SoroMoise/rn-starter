@@ -60,15 +60,12 @@
   "settings": {
     "title": "Einstellungen",
     "subtitle": "Erscheinungsbild und Einstellungen anpassen",
-    "appearance": "Erscheinungsbild",
     "themeLight": "Hell",
     "themeDark": "Dunkel",
     "themeAuto": "System",
-    "display": "Anzeige",
     "language": "Sprache",
     "selectLanguage": "Sprache auswählen",
     "searchLanguage": "Sprachen suchen…",
-    "ads": "Werbung",
     "goPremium": "Auf Pro upgraden",
     "premiumActive": "Du bist Pro-Mitglied",
     "premiumActiveUntil": "Aktiv bis {{date}}",
@@ -84,9 +81,7 @@
     "adRewardMessage": "{{duration}} ohne eine einzige Werbung, ab sofort. Viel Spaß!",
     "adErrorTitle": "Fehler",
     "adErrorMessage": "Die Werbung konnte nicht geladen werden. Versuch es in ein paar Minuten noch einmal.",
-    "about": "Info",
     "version": "Version",
-    "legalAndSupport": "Rechtliches & Support",
     "privacyPolicy": "Datenschutzerklärung",
     "termsOfService": "Nutzungsbedingungen",
     "openSourceLicences": "Open-Source-Lizenzen",
@@ -104,10 +99,7 @@
     },
     "premium": {
       "headline": "Mit Pro geht mehr",
-      "timelineHeader": "So läuft deine Testphase",
-      "ctaSkip": "Kostenlos weitermachen",
-      "dayUnlock": "Tag 0 – Pro sofort freigeschaltet",
-      "dayBilling": "Tag {{day}} – Abrechnung startet, jederzeit kündbar"
+      "ctaSkip": "Kostenlos weitermachen"
     },
     "exitIntent": {
       "title": "Moment – teste Pro gratis",

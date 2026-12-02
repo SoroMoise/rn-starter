@@ -1,3 +1,4 @@
+import { useThemeColor } from '@/components/Themed'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { UI_COLORS } from '@/constants/uiColors'
 import { triggerError, triggerSuccess, triggerWarning } from '@/utils/haptics'
@@ -29,6 +30,7 @@ const SPRING_CONFIG = { damping: 25, stiffness: 300 }
 
 export function Toast({ message, type = 'success', visible, onHide, duration = 3000 }: ToastProps) {
   const insets = useSafeAreaInsets()
+  const colors = useThemeColor()
   const { width: screenWidth } = useWindowDimensions()
 
   const translateY = useSharedValue(100)
@@ -153,7 +155,7 @@ export function Toast({ message, type = 'success', visible, onHide, duration = 3
       case 'warning':
         return { name: 'warning', color: '#d97706' }
       case 'info':
-        return { name: 'information-circle', color: UI_COLORS.accent[500] }
+        return { name: 'information-circle', color: colors.primary }
       default:
         return { name: 'checkmark-circle', color: UI_COLORS.success[600] }
     }
@@ -169,7 +171,7 @@ export function Toast({ message, type = 'success', visible, onHide, duration = 3
         <View
           accessible
           accessibilityRole="alert"
-          className="flex-row items-center rounded-2xl border border-gray-200 bg-white/95 px-5 py-4 shadow-2xl dark:border-gray-700 dark:bg-gray-800/95"
+          className="flex-row items-center rounded-2xl border border-line-light bg-surface-light/95 px-5 py-4 shadow-2xl dark:border-line-dark dark:bg-surface-dark/95"
           style={{
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 8 },

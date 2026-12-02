@@ -1,3 +1,4 @@
+import { useThemeColor } from '@/components/Themed'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { RTL_RESTART_BANNER_ENABLED } from '@/constants/config'
 import { UI_COLORS } from '@/constants/uiColors'
@@ -22,7 +23,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import RNRestart from 'react-native-restart'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { tabBarHeight } from './PremiumTabBar'
+import { tabBarClearance } from './PremiumTabBar'
 
 const COUNTDOWN_SECONDS = 15
 const TAB_BAR_CLEARANCE = 50
@@ -55,7 +56,7 @@ export function RTLRestartBanner() {
   const restartScale = useSharedValue(1)
   const dismissScale = useSharedValue(1)
 
-  const primary = isDark ? UI_COLORS.accent[400] : UI_COLORS.accent[500]
+  const { primary } = useThemeColor()
 
   const startProgressAnim = useCallback(
     (containerWidth: number, startedAt: number) => {
@@ -148,7 +149,7 @@ export function RTLRestartBanner() {
   if (!rtlRestartNeeded || !RTL_RESTART_BANNER_ENABLED) return null
 
   const bottom = isOnboardingCompleted
-    ? insets.bottom + tabBarHeight(fontScale) + TAB_BAR_CLEARANCE
+    ? tabBarClearance({ fontScale, bottomInset: insets.bottom }) + TAB_BAR_CLEARANCE
     : insets.bottom + ONBOARDING_CLEARANCE
 
   return (
@@ -157,11 +158,13 @@ export function RTLRestartBanner() {
         className="rounded-3xl"
         style={[styles.shadowLayer, { shadowColor: primary, shadowOpacity: isDark ? 0.45 : 0.22 }]}>
         <View className="overflow-hidden rounded-3xl border border-[#b8b3b3]/40 dark:border-[#b4b4b4]/40">
+          {/* Mounted beside the navigator, outside any Screen: a captured blur would draw the
+              whole window, stack included, and leave a screen pushed meanwhile black. */}
           <BlurView
             intensity={85}
             blurReductionFactor={10}
             tint={isDark ? 'dark' : 'light'}
-            experimentalBlurMethod="dimezisBlurView">
+            experimentalBlurMethod="none">
             <View className="absolute inset-0 bg-[#f0f7ff]/[0.55] dark:bg-[#0a1223]/[0.65]" />
 
             <View className="p-4">
@@ -209,6 +212,7 @@ export function RTLRestartBanner() {
                   accessibilityRole="button"
                   onPressIn={() => pressIn(restartScale)}
                   onPressOut={() => pressOut(restartScale)}
+                  className="min-h-[44px] flex-1 items-center justify-center rounded-[0.875rem] border py-[0.6875rem]"
                   style={[
                     styles.btnPrimary,
                     {
@@ -229,8 +233,8 @@ export function RTLRestartBanner() {
                   accessibilityRole="button"
                   onPressIn={() => pressIn(dismissScale)}
                   onPressOut={() => pressOut(dismissScale)}
+                  className="min-h-[44px] flex-1 items-center justify-center rounded-[0.875rem] border py-[0.6875rem]"
                   style={[
-                    styles.btnSecondary,
                     {
                       backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
                       borderColor: isDark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.1)',
@@ -257,20 +261,8 @@ const styles = StyleSheet.create({
     elevation: 14,
   },
   btnPrimary: {
-    flex: 1,
-    borderRadius: 14,
-    paddingVertical: 11,
-    alignItems: 'center',
-    borderWidth: 1,
     shadowOffset: { width: 0, height: 4 },
     shadowRadius: 10,
     elevation: 4,
-  },
-  btnSecondary: {
-    flex: 1,
-    borderRadius: 14,
-    paddingVertical: 11,
-    alignItems: 'center',
-    borderWidth: 1,
   },
 })

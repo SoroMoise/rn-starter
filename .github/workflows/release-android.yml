@@ -83,6 +83,18 @@ jobs:
             touch /tmp/free-disk-done
           ' > /tmp/free-disk.log 2>&1 &
 
+      # Only the build compiles, minutes later. In front of every step, apt cost 9 to 32 s:
+      # it reads its database on the disk the cleanup above is emptying. Set up ccache waits.
+      - name: Install ccache (in the background)
+        run: |
+          nohup bash -c '
+            if ! command -v ccache > /dev/null; then
+              sudo apt-get install -y -qq --no-install-recommends ccache \
+                || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ccache; }
+            fi
+            touch /tmp/ccache-install-done
+          ' > /tmp/ccache-install.log 2>&1 &
+
       - name: Checkout
         uses: actions/checkout@v5
         with:
@@ -127,14 +139,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
+      # The runner image carries the SDK and its command-line tools; android-actions/setup-android
+      # downloaded newer tools on every run (11 to 15 s) for these same calls.
       - name: Ensure required SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-36" "platforms;android-35" "build-tools;36.0.0"
+        run: |
+          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager" ]; then
+            echo "::error::The runner image has no sdkmanager at $sdkmanager: put android-actions/setup-android back before this step."
+            exit 1
+          fi
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          yes | "$sdkmanager" --licenses > /dev/null
+          "$sdkmanager" "platform-tools" "platforms;android-36" "platforms;android-35" "build-tools;36.0.0"
 
       - name: Restore the compiler cache
         id: ccache_restore
@@ -145,15 +166,6 @@ jobs:
           restore-keys: |
             ccache-android-${{ hashFiles('pnpm-lock.yaml') }}-
             ccache-android-
-
-      - name: Set up ccache
-        run: |
-          if ! command -v ccache > /dev/null; then
-            sudo apt-get install -y -qq --no-install-recommends ccache \
-              || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ccache; }
-          fi
-          ccache --version | head -1
-          ccache --zero-stats > /dev/null
 
       - name: Set up pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
@@ -215,7 +227,7 @@ jobs:
           MOBILE_DOTENV: ${{ secrets.MOBILE_DOTENV }}
         run: printf '%s' "$MOBILE_DOTENV" > .env
 
-      - name: Refuse development overrides
+      - name: Check the release environment
         working-directory: apps/mobile
         run: node scripts/check-release-env.js
 
@@ -284,13 +296,100 @@ jobs:
           [ -f /tmp/free-disk-done ] || [ "$(free_gb)" -ge 20 ] || echo "::warning::Under 20 GB free after 3 minutes of cleanup; building anyway."
           df -h / | tail -1
 
+      - name: Set up ccache
+        run: |
+          for _ in $(seq 1 90); do
+            [ -f /tmp/ccache-install-done ] && break
+            sleep 2
+          done
+          if ! command -v ccache > /dev/null; then
+            cat /tmp/ccache-install.log
+            echo "::error::ccache could not be installed (its log is above)."
+            exit 1
+          fi
+          ccache --version | head -1
+          ccache --zero-stats > /dev/null
+
+      # Expo keeps Metro's cache on CI (it drops --reset-cache when CI is set): the release bundle
+      # took 8 to 10 s warm, the licences export about 30 s cold. Saved once per lockfile: the
+      # app's own files changed since are a small part of the modules.
+      - name: Locate Metro's cache
+        id: metro_cache
+        working-directory: apps/mobile
+        run: echo "dir=$(node -p "require('path').join(require('os').tmpdir(), 'metro-cache')")" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Metro's cache
+        id: metro_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.metro_cache.outputs.dir }}
+          key: metro-android-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/babel.config.js', 'apps/mobile/metro.config.js') }}
+
+      # The list is generated again only when a file it is generated from changed (LIST_INPUTS in
+      # the generator); otherwise the last release's list is reused. The key ends in the run id so
+      # a list generated again after the build (below) replaces the one it corrects.
+      - name: Digest the licences list's inputs
+        id: licences_inputs
+        run: echo "digest=$(node scripts/generate-licences.mjs --inputs-digest)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the licences list
+        id: licences_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: apps/mobile/constants/licences.generated.json
+          key: licences-${{ steps.licences_inputs.outputs.digest }}-${{ github.run_id }}
+          restore-keys: |
+            licences-${{ steps.licences_inputs.outputs.digest }}-
+
       - name: Generate the open-source licences list
+        if: steps.licences_restore.outputs.cache-matched-key == ''
         working-directory: apps/mobile
         run: node ../../scripts/generate-licences.mjs --android
 
       - name: Build release bundle (AAB)
         working-directory: apps/mobile/android
         run: ./gradlew :app:bundleRelease
+
+      - name: Save Metro's cache
+        if: steps.metro_restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.metro_cache.outputs.dir }}
+          key: ${{ steps.metro_restore.outputs.cache-primary-key }}
+
+      # The app's imports are not among the digested inputs: a package the bundle starts shipping
+      # without a lockfile change (a first import of an installed package) is caught here, against
+      # the source map of the bundle this build wrote. The list is then generated from that map,
+      # keeping its Android section (the digest covers what decides it), and the bundle rebuilt
+      # around it. A package the bundle stops shipping stays listed until the inputs change.
+      - name: Check the licences list names every package of the bundle
+        id: licences_check
+        working-directory: apps/mobile
+        run: |
+          map="$PWD/android/app/build/intermediates/sourcemaps/react/release/index.android.bundle.packager.map"
+          status=0
+          node ../../scripts/generate-licences.mjs --check-bundle "$map" || status=$?
+          [ "$status" -eq 0 ] && exit 0
+          [ "$status" -eq 3 ] || exit "$status"
+          echo "::warning::The bundle ships packages the licences list does not name: generating the list from this bundle and rebuilding it."
+          node ../../scripts/generate-licences.mjs --sourcemap "$map"
+          (cd android && ./gradlew :app:bundleRelease)
+          node ../../scripts/generate-licences.mjs --check-bundle "$map"
+          echo "regenerated=true" >> "$GITHUB_OUTPUT"
+
+      - name: Save the licences list
+        if: steps.licences_restore.outputs.cache-matched-key == '' || steps.licences_check.outputs.regenerated == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: apps/mobile/constants/licences.generated.json
+          key: licences-${{ steps.licences_inputs.outputs.digest }}-${{ github.run_id }}
+
+      # Play refuses a bundle holding a 64-bit native library linked for 4 KB pages, and a 16 KB
+      # device cannot load one. Prebuilt packages ship libraries too, so the finished bundle is the
+      # one place that covers them all. It runs before the first publish attempt, so a refused
+      # bundle is never uploaded, nor kept as an artifact Play would refuse by hand as well.
+      - name: Check the native libraries are 16 KB aligned
+        run: bash scripts/check-16kb-alignment.sh apps/mobile/android/app/build/outputs/bundle/release/app-release.aab
 
       # Saved whatever the outcome: a publish that fails must not cost the next run
       # its compiled objects, and a build that fails has still compiled some.
@@ -301,12 +400,17 @@ jobs:
           path: ${{ env.CCACHE_DIR }}
           key: ${{ steps.ccache_restore.outputs.cache-primary-key }}
 
-      - name: Report disk usage
+      # R8 is the longest part of the build: whether the runner swapped (pswpout, pages swapped out
+      # since it started) decides between tuning Gradle's memory (withGradleMemory) and more cores.
+      - name: Report disk and memory usage
         if: always()
         run: |
           df -h /
           ccache --show-stats || true
           du -sh ~/.gradle apps/mobile/android/app/build node_modules 2>/dev/null || true
+          echo "$(nproc) processors"
+          free -m
+          grep -E '^pswp(in|out) ' /proc/vmstat
 
       - name: Publish to Play Store (internal track)
         id: publish_attempt_1
@@ -403,3 +507,39 @@ jobs:
           git commit -m "chore(release): v$NEW_VERSION [skip ci]"
           git push origin HEAD:main \
             || { git fetch origin main && git rebase origin/main && git push origin HEAD:main; }
+
+      # The tag sits on the bump commit pushed above, so a release that never reached Play, or
+      # whose bump was refused, gets neither tag nor GitHub release. A release by hand has no PR
+      # and carries the version alone. Each is skipped when it already exists.
+      - name: Tag the release and publish it on GitHub
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_VERSION: ${{ steps.version.outputs.version }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          PR_TITLE: ${{ inputs.pr_title }}
+        run: |
+          tag="v$NEW_VERSION"
+          title="$(printf '%s' "${PR_TITLE:-}" | tr -d '\r\n' | sed 's/  */ /g; s/^ //; s/ $//')"
+          if [ -n "$title" ]; then
+            release_title="$tag: $title"
+          else
+            release_title="$tag"
+          fi
+          if [ -n "$PR_NUMBER" ]; then
+            notes="Released from #$PR_NUMBER."
+          else
+            notes="Released by hand."
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null 2>&1; then
+            echo "Tag $tag already exists, left as is"
+          else
+            git tag -a "$tag" -m "$release_title"
+            git push origin "$tag"
+          fi
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "GitHub release $tag already exists, left as is"
+          else
+            gh release create "$tag" --verify-tag --title "$release_title" --notes "$notes"
+          fi
+          echo "GitHub release: $release_title" >> "$GITHUB_STEP_SUMMARY"

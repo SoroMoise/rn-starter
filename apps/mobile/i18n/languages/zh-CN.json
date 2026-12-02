@@ -60,15 +60,12 @@
   "settings": {
     "title": "设置",
     "subtitle": "自定义外观与偏好设置",
-    "appearance": "外观",
     "themeLight": "浅色",
     "themeDark": "深色",
     "themeAuto": "跟随系统",
-    "display": "显示",
     "language": "语言",
     "selectLanguage": "选择语言",
     "searchLanguage": "搜索语言…",
-    "ads": "广告",
     "goPremium": "升级到 Pro",
     "premiumActive": "您是 Pro 会员",
     "premiumActiveUntil": "有效期至 {{date}}",
@@ -84,9 +81,7 @@
     "adRewardMessage": "从现在开始，{{duration}}内不会再出现任何广告。尽情享受！",
     "adErrorTitle": "错误",
     "adErrorMessage": "广告无法加载。几分钟后再试一次。",
-    "about": "关于",
     "version": "版本",
-    "legalAndSupport": "法律与支持",
     "privacyPolicy": "隐私政策",
     "termsOfService": "服务条款",
     "openSourceLicences": "开源许可证",
@@ -104,10 +99,7 @@
     },
     "premium": {
       "headline": "Pro 带您更进一步",
-      "timelineHeader": "试用流程",
-      "ctaSkip": "继续使用免费版",
-      "dayUnlock": "第 0 天：Pro 立即解锁",
-      "dayBilling": "第 {{day}} 天：开始扣费，随时可取消"
+      "ctaSkip": "继续使用免费版"
     },
     "exitIntent": {
       "title": "等一下，免费试用 Pro",

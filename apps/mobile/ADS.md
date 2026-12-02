@@ -2,8 +2,8 @@
 
 Everything the app shows as an ad: where each surface lives, which AdMob unit it uses, how often it
 fires, and what it must never do. `CLAUDE.md` summarises this; **this file
-is the reference**: keep it in sync with `constants/admob.ts` in the same change as any surface,
-unit or frequency.
+is the reference**: keep it in sync with `constants/admob.ts` and `services/api/remoteTuning.ts` in
+the same change as any surface, unit or frequency.
 
 Ads exist for free users only. A subscription (`isPremium`), the rewarded ad-free window
 (`isAdFreeActive`), an unresolved UMP consent and a Firebase Test Lab device each suppress every
@@ -45,10 +45,20 @@ are testable without a real unit.
    plugin block) with the app's own: the SDK crashes at launch without one, which is why the
    template ships the sample ones rather than nothing. The release workflow refuses to publish
    while the Android one is still Google's, and warns while every Android unit is still pending.
-2. Create one unit per placement in the AdMob console and paste each into `constants/admob.ts`.
+   The app id is the AdMob app **linked to the Play listing** (AdMob, *Apps › App settings › Add
+   app store details*): the units of an AdMob app with no store listing only get limited serving
+   and are not matched to the site's `app-ads.txt`.
+2. Put the publisher id of those app ids in `apps/web/public/app-ads.txt`, in place of
+   `pub-[AdMob publisher id]`: `pub-` and the 16 digits between `ca-app-pub-` and `~` (AdMob shows
+   the whole line under *Apps › View all apps › app-ads.txt*). AdMob reads `/app-ads.txt` at the root
+   of the developer website the Play listing names to verify that the app's inventory is yours:
+   the site serves it once live. Where that website is a subdomain (`app.example.com`), publish the
+   same file at the root of the parent domain too, which AdMob may read instead. An app with no ads
+   deletes the file.
+3. Create one unit per placement in the AdMob console and paste each into `constants/admob.ts`.
    A placement with no unit stays `UNIT_PENDING`; never lend it another placement's unit.
-3. Update the inventory above.
-4. An app whose audience a health or other sensitive condition defines sets `AD_NON_PERSONALIZED_ONLY`
+4. Update the inventory above.
+5. An app whose audience a health or other sensitive condition defines sets `AD_NON_PERSONALIZED_ONLY`
    to `true`, adds the `apps/mobile/firebase.json` CLAUDE.md names (Monetization) and rewrites the
    site's privacy policy to match (§9).
 
@@ -74,12 +84,15 @@ recordAction({ allowPromos, allowInterstitial })
 
 `shouldShowInterstitialAd()` says yes only when all of these hold:
 
-- the format is enabled and the user is not a subscriber;
+- the format is enabled (`AD_INTERSTITIAL_ENABLED`, and `ads_interstitial_enabled` not off) and
+  the user is not a subscriber;
 - the session's automatic interruption is unspent and no other surface is up (`promoCoordinator`);
 - consent allows requests, and an ad is loaded;
-- at least `INITIAL_EXECUTIONS_THRESHOLD` (4) actions since the last ad during the first
-  `INTERSTITIAL_RAMP_UP_DAYS` (7) days after install, `PROGRESSIVE_EXECUTIONS_THRESHOLD` (2) after;
-- at least `MIN_INTERVAL_MS` (90 s) since the last ad.
+- at least `INTERSTITIAL_CADENCE.initialThreshold` (4) actions since the last ad during the first
+  `rampUpDays` (7) days after install, `progressiveThreshold` (2) after;
+- at least `minIntervalMs` (90 s) since the last ad.
+
+Each figure can be replaced from Firebase Remote Config, within bounds (§5).
 
 With one interruption per session, the thresholds decide how far into a session its interruption
 can come, and the interval only matters across a quick relaunch.
@@ -88,9 +101,10 @@ Rules that follow, and that the code enforces:
 
 - **One automatic interruption per session, all types included.** The contextual paywall, the
   interstitial and the rating ask share one budget; a session that had its contextual paywall
-  gets no interstitial, and the other way round. A paywall the user opens spends nothing. The
-  order is paywall, then interstitial, then rating, which an action only arms; the ask is raised
-  when the user comes back, and never within two minutes of an interstitial
+  gets no interstitial, and the other way round. A paywall the user opens spends nothing, nor
+  does a rating card Play skipped (its quota, a build it didn't install): the interruption is
+  handed back. The order is paywall, then interstitial, then rating, which an action only arms;
+  the ask is raised when the user comes back, and never within two minutes of an interstitial
   (`REVIEW_REQUEST_CONFIG.adQuietSeconds`).
 - **A slot is spent on what the user actually saw.** `showInterstitialAd()` resolves on `CLOSED`,
   not on the native `show()`, which resolves the moment the ad is handed to the activity. Only a
@@ -129,15 +143,17 @@ the button names the reward before anything plays (`settings.watchAdButton`).
   environment. Anywhere else its button could only say that no ad is available, and before the
   store has answered a subscriber would see the offer flash. The ad-free window is the one gate it
   leaves out: the section answers it itself, the button showing the time left.
-- Reward: `AD_REWARDED_FREE_DURATION_MINUTES` (60) of no ads, added to whatever is left of an open
-  window and capped at `AD_REWARDED_FREE_MAX_MINUTES` (a day): `AdFreeProvider.activateAdFreeReward`.
+- Reward: `freeTier().adFreeMinutes` of no ads (`AD_REWARDED_FREE_DURATION_MINUTES`, 60, unless
+  `free_ad_free_minutes` is published), added to whatever is left of an open window and capped at
+  `AD_REWARDED_FREE_MAX_MINUTES` (a day): `AdFreeProvider.activateAdFreeReward`. The figure is fixed
+  for a launch (`services/freeTier.ts`), so the button names the window the video grants.
   While a window is open the button shows the time left instead of another offer.
 - The window suppresses every ad surface: banners through `useAdPlacementActive`, the interstitial
   through `recordAction`. It buys no ads and nothing else: it opens no premium feature.
 - `RewardedAdService.show({ placement, onRewarded })` resolves `earned`, `dismissed` or `failed`.
   Only `dismissed` (a video closed before its reward) is followed by the contextual paywall
-  (`rewarded_ad_dismissed`, 800 ms later). A video watched in full is never followed by a sale, and
-  a failure is not a refusal.
+  (`rewarded_ad_dismissed`, 800 ms later), which leads with no ads (`PAYWALL_FOCUS`). A video
+  watched in full is never followed by a sale, and a failure is not a refusal.
 - Readiness is checked before the video starts: nothing loaded ⇒ "Ad not available", not an offer
   that cannot be honoured. A video that failed to open shows the error alert; if it opens after
   all and is watched in full, the window is still granted.
@@ -148,7 +164,7 @@ the button names the reward before anything plays (`settings.watchAdButton`).
 
 | Gate | Where | Effect |
 |------|-------|--------|
-| Kill switch | `AD_*_ENABLED` in `constants/admob.ts` | placement off entirely |
+| Kill switch | `AD_*_ENABLED` in `constants/admob.ts`, then the format's Remote Config switch (`remoteTuning`, §5) | placement off entirely |
 | Unit exists | `UNIT_PENDING` → `null` | placement silent, no request |
 | Environment | `adsAllowedInEnvironment()` (`services/api/adEnvironment.ts`) | nothing is requested on a Firebase Test Lab device |
 | Tier | `isPremium` (RevenueCat), mirrored into `AdService.setPremium` by `SubscriptionProvider` | no ads at all; a purchase mid-process drops a preloaded interstitial and its pending retries |
@@ -179,14 +195,37 @@ take, and an incomplete env silently shipped a sibling app's release with no ads
 | `ADMOB_*_ID` | `UNIT_PENDING` | one unit per placement (§1) |
 | `AD_BANNER_INDEX_ENABLED` / `AD_BANNER_SETTINGS_ENABLED` | `true` | per-banner kill switch |
 | `AD_INTERSTITIAL_ENABLED` / `AD_REWARDED_ENABLED` | `true` | format kill switches |
-| `AD_REWARDED_FREE_DURATION_MINUTES` | `60` | ad-free window a completed video grants |
+| `AD_REWARDED_FREE_DURATION_MINUTES` | `60` | ad-free window a completed video grants, by default (read through `freeTier()`, §3) |
 | `AD_REWARDED_FREE_MAX_MINUTES` | `1440` | ceiling on the accumulated window |
 | `AD_BANNER_RESERVED_HEIGHT` | `60` | room a screen keeps below its last row while its banner shows, until a banner has reported its measured height (§4) |
 | `AD_NON_PERSONALIZED_ONLY` | `false` | every request asks for non-personalized ads only (`AD_REQUEST_OPTIONS`); `true` for an app whose audience a health or other sensitive condition defines |
 
-`services/api/adService.ts` holds the interstitial cadence (§2): `INITIAL_EXECUTIONS_THRESHOLD` (4),
-`PROGRESSIVE_EXECUTIONS_THRESHOLD` (2), `INTERSTITIAL_RAMP_UP_DAYS` (7), `MIN_INTERVAL_MS` (90 s).
+`INTERSTITIAL_CADENCE`, in the same file, holds the interstitial's cadence (§2): `initialThreshold`
+(4), `progressiveThreshold` (2), `rampUpDays` (7), `minIntervalMs` (90 s).
 `services/api/fullScreenAd.ts` holds `PRESENTATION_TIMEOUT_MS` (10 s).
+
+### From Firebase Remote Config
+
+Three switches, the interstitial's cadence and the rewarded window can be changed without a release
+(`constants/remoteConfig.ts`, read through `services/api/remoteTuning.ts`; README, *Firebase Remote
+Config*). A parameter that is absent, malformed or out of bounds leaves the constant above in
+force, and a value fetched at a launch applies from the next one. `adService` reads them when it
+decides; the banners and the rewarded section when they render, which is never before
+`remoteConfigService.init()`, since consent, and with it every ad, waits for it.
+
+| Parameter | Default | Bounds | Replaces |
+|-----------|---------|--------|----------|
+| `ads_banners_enabled` | on | `false` or `0` turns it off | both banners, on top of `AD_BANNER_*_ENABLED` |
+| `ads_interstitial_enabled` | on | `false` or `0` turns it off | on top of `AD_INTERSTITIAL_ENABLED` |
+| `ads_rewarded_enabled` | on | `false` or `0` turns it off | on top of `AD_REWARDED_ENABLED` |
+| `interstitial_initial_threshold` | 4 | 1 to 20 | `INTERSTITIAL_CADENCE.initialThreshold` |
+| `interstitial_progressive_threshold` | 2 | 1 to 20 | `INTERSTITIAL_CADENCE.progressiveThreshold` |
+| `interstitial_ramp_up_days` | 7 | 0 to 60 | `INTERSTITIAL_CADENCE.rampUpDays` |
+| `interstitial_min_interval_s` | 90 | 30 to 3600 | `INTERSTITIAL_CADENCE.minIntervalMs`, in seconds |
+| `free_ad_free_minutes` | 60 | 5 to 1440 | `AD_REWARDED_FREE_DURATION_MINUTES`, through `freeTier()`: stored by one launch, read once by the next (README, *Firebase Remote Config*) |
+
+A switch only turns off what the code enables. **`ads_rewarded_enabled` is an emergency stop**:
+while it is off, the free plan loses the ad-free window its video grants.
 
 ---
 
@@ -201,6 +240,7 @@ window grants something, so it lives in the encrypted entitlement instance (`ser
 | `@ad_execution_count` | `KEYS.AD_EXECUTION_COUNT` | actions offered to the interstitial since the last one was seen |
 | `@ad_last_shown` | `KEYS.AD_LAST_SHOWN` | timestamp of the last interstitial seen, for the interval floor |
 | `@ad_free_until` | `KEYS.AD_FREE_UNTIL` | end of the rewarded ad-free window (encrypted instance) |
+| `@free_tier` | `KEYS.FREE_TIER` | the free tier the last Remote Config activation published, the window's length among it (encrypted instance) |
 
 The session's interruption budget and the visible surfaces are in memory (`promoCoordinator`),
 reset at every launch.
@@ -220,14 +260,16 @@ reset at every launch.
 
 | File | Responsibility |
 |------|----------------|
-| `constants/admob.ts` | unit ids, kill switches, reward constants, the request options every ad carries (`AD_REQUEST_OPTIONS`, from `AD_NON_PERSONALIZED_ONLY`); the only place any of them appear |
+| `constants/admob.ts` | unit ids, kill switches, reward constants, the interstitial's cadence, the request options every ad carries (`AD_REQUEST_OPTIONS`, from `AD_NON_PERSONALIZED_ONLY`); the only place any of them appear |
 | `app.config.js` | the AdMob app ids (plugin block); the consent test aid (`extra.consentDebug`) |
+| `apps/web/public/app-ads.txt` | the publisher line AdMob verifies on the developer website; its `pub-` id is the app ids' |
 | `.github/workflows/release-android.yml` | refuses a release that still carries Google's sample app id, warns when no unit is configured |
 | `plugins/withReleaseEnvGuard.js` | a release build, local or CI, refuses a consent test aid (`scripts/check-release-env.js`) |
 | `services/api/consentService.ts` | the UMP gate; the only caller of `mobileAds().initialize()`; under `__DEV__` it reads the consent test aid (§10) |
 | `services/api/adEnvironment.ts` | no request from a Firebase Test Lab device |
 | `modules/app-environment/` | the native side of it: reads the `firebase.test.lab` system setting |
 | `services/api/adService.ts` | interstitial: preload, cadence, show; `setPremium` |
+| `services/api/remoteTuning.ts` | the Remote Config switches and cadence, bounded, over the constants (§5) |
 | `services/api/rewardedAdService.ts` | rewarded: one preloaded ad per unit, addressed by placement; `show` resolves `earned` / `dismissed` / `failed` |
 | `services/api/fullScreenAd.ts` | `presentFullScreenAd`: settles a full-screen ad once it is gone |
 | `services/api/adFailures.ts` | `reportAdFailure`, a failed load or show sorted by its code: the two services' loads, `presentFullScreenAd`'s show and its deadline, `AdBanner`'s load |
@@ -241,6 +283,7 @@ reset at every launch.
 | `components/ads/RewardedAdButton.tsx` | the Settings rewarded entry point |
 | `components/settings/AdFreeSection.tsx` | the Settings "Remove ads" section, rendered only where a video can be served |
 | `providers/AdFreeProvider.tsx` | the ad-free window: grant, accumulate, expire |
+| `services/freeTier.ts` | the window's length, fixed for a launch (`freeTier()`), and its sync from Remote Config (`syncFreeTier`) |
 
 ---
 
@@ -261,7 +304,10 @@ Deliberate and load-bearing. Don't undo them without a reason written down here:
   invalid traffic. It cost bg-remover's AdMob account a 29-day suspension on 2026-08-26.
 - **A banner the user cannot see is unmounted, not hidden.** `useStageActive()` (focus +
   foreground) gates every one: a stack keeps the screens under the top one mounted, and a
-  zero-height or covered `AdView` keeps requesting; only unmounting stops it.
+  zero-height or covered `AdView` keeps requesting; only unmounting stops it. Android's
+  notification dialog counts as background, and `drawBehindSystemDialog` keeps the screen drawing
+  behind it: a banner under that dialog empties and loads again on return, as after any trip to the
+  background.
 - **A native `Modal` over a screen leaves its banner mounted and covered** (`PaywallModal`,
   `ModalBottomSheet`, `ModalDialog`), the one exception to the rule above: unmounting it would
   rebuild it, a new request, at every close (the impression inflation the once-per-visit rule
@@ -331,7 +377,8 @@ with no AdMob account involved and no risk to the publisher account:
 4. Settings → Ads → watch the test video to the end → the banner disappears and the button shows
    the time left; no paywall follows. Once the window has run out, start another video and close it
    early → the contextual paywall may follow 0.8 s later (from the second session, past ten
-   actions, with an offer loaded); never after a video watched in full.
+   actions, with an offer loaded), its hero and first perk on no ads; never after a video watched
+   in full.
 5. Subscribe (sandbox) mid-session → both banners go, the interstitial never shows again, and
    Home's premium CTA disappears.
 

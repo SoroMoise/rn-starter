@@ -11,6 +11,7 @@ module.exports = {
         accent: palette.accent,
         pro: palette.pro,
         success: palette.success,
+        ...palette.neutral,
       },
     },
   },

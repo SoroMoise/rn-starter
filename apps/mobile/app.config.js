@@ -5,9 +5,12 @@ const withCrashlyticsMapping = require('./plugins/withCrashlyticsMapping')
 const withGradleBuildCache = require('./plugins/withGradleBuildCache')
 const withGradleMemory = require('./plugins/withGradleMemory')
 const withLintVitalOff = require('./plugins/withLintVitalOff')
+const withManifestPermissions = require('./plugins/withManifestPermissions')
+const withOptionalHardwareFeatures = require('./plugins/withOptionalHardwareFeatures')
 const withReleaseAbis = require('./plugins/withReleaseAbis')
 const withAndroidFontFilter = require('./plugins/withAndroidFontFilter')
 const withReleaseEnvGuard = require('./plugins/withReleaseEnvGuard')
+const withPrebuildStamp = require('./plugins/withPrebuildStamp')
 
 export default () => {
   const version = '1.0.0'
@@ -75,6 +78,8 @@ export default () => {
 
       plugins: [
         withAndroidConfigChanges,
+        withManifestPermissions,
+        withOptionalHardwareFeatures,
         withAndroidSigning,
         withBackupRules,
         withGradleMemory,
@@ -84,6 +89,7 @@ export default () => {
         withCrashlyticsMapping,
         withAndroidFontFilter,
         withReleaseEnvGuard,
+        withPrebuildStamp,
         [
           'expo-build-properties',
           {
@@ -91,9 +97,16 @@ export default () => {
               minSdkVersion: 26,
               enableProguardInReleaseBuilds: true,
               enableShrinkResourcesInReleaseBuilds: true,
-              // expo-notifications 0.32 ships this rule without consumerProguardFiles, so R8 strips
+              // expo-notifications 0.32 ships its rule without consumerProguardFiles, so R8 strips
               // NotificationContent's writeObject and every scheduled notification fails on its Uri.
-              extraProguardRules: '-keep class expo.modules.notifications.** { *; }',
+              // expo-blur finds a blur's react-native-screens Screen by class name and captures that
+              // Screen only: renamed by R8, it captured the whole window, stack included, and drew
+              // a pushed screen's enter fade off the hardware path, leaving it black until the back
+              // key (react-native-screens#4930).
+              extraProguardRules: [
+                '-keep class expo.modules.notifications.** { *; }',
+                '-keepnames class com.swmansion.rnscreens.Screen',
+              ].join('\n'),
             },
           },
         ],
@@ -103,7 +116,8 @@ export default () => {
           'react-native-google-mobile-ads',
           {
             // Google's sample app ids: the SDK crashes at launch without one. Replace both with
-            // the app's own before the first release; unit ids live in constants/admob.ts.
+            // the app's own before the first release, their publisher id in
+            // apps/web/public/app-ads.txt; unit ids live in constants/admob.ts.
             androidAppId: 'ca-app-pub-3940256099942544~3347511713',
             iosAppId: 'ca-app-pub-3940256099942544~1458002511',
           },

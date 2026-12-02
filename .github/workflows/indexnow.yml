@@ -1,0 +1,36 @@
+name: IndexNow
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      all:
+        description: 'Submit every URL of the sitemap, not only those modified in the last 7 days'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+      startsWith(github.event.deployment.environment, 'Production'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: apps/web
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      # The submission reads the live site, which a deployment can precede (the domain not yet
+      # pointed at it): a failure after a deployment is reported, never a failed check on its commit.
+      - name: Submit the sitemap's URLs to IndexNow
+        continue-on-error: ${{ github.event_name == 'deployment_status' }}
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON apps/web/scripts/indexnow.mjs ${{ inputs.all && '--all' || '' }}

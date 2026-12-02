@@ -17,7 +17,7 @@ export const frLegal: LegalContent = {
         list: [
           'Aucun compte, aucune inscription. Vos réglages restent sur votre téléphone, et désinstaller l’application les efface.',
           'La version gratuite affiche des publicités Google AdMob, qui lit l’identifiant publicitaire de votre appareil. Là où la loi l’exige, votre accord est demandé d’abord, et Pro supprime toute publicité.',
-          'Google Firebase nous indique quelles fonctionnalités sont utilisées et quand l’application plante, sans savoir qui vous êtes.',
+          'Google Firebase nous indique quelles fonctionnalités sont utilisées et quand l’application plante, et nous permet d’ajuster quelques réglages de l’application sans mise à jour, sans savoir qui vous êtes.',
           'Un achat passe par votre boutique d’applications : nous ne voyons jamais vos données de paiement.',
           'Nous ne vendons pas vos données, et vous pouvez nous demander de consulter, corriger ou supprimer ce que nous détenons.',
         ],
@@ -34,8 +34,8 @@ export const frLegal: LegalContent = {
           'Les données suivantes sont collectées lorsque vous utilisez l’application, sans que vous ayez rien à saisir, par des kits de développement de Google et de RevenueCat intégrés à celle-ci. Elles sont décrites dans les termes qu’emploie Google, pour que vous puissiez les comparer à la section « Sécurité des données » de la fiche Google Play de l’application.',
         ],
         list: [
-          'Identifiants de l’appareil ou autres : l’identifiant publicitaire de votre appareil, lu par Google AdMob ; un identifiant d’installation Firebase, qui regroupe les événements et les rapports de plantage par installation ; et un identifiant anonyme généré sur votre appareil pour RevenueCat. Aucun n’est votre nom ni votre adresse e-mail, et l’identifiant publicitaire peut être réinitialisé.',
-          'Activité dans l’application : les écrans ouverts, les fonctionnalités utilisées, les offres qui vous sont présentées et la formule achetée avec son prix (jamais un identifiant de paiement), collectés par Firebase Analytics.',
+          'Identifiants de l’appareil ou autres : l’identifiant publicitaire de votre appareil, lu par Google AdMob ; un identifiant d’installation Firebase, qui regroupe les événements et les rapports de plantage par installation, et que l’application envoie aussi quand elle demande ses réglages à Firebase Remote Config ; et un identifiant anonyme généré sur votre appareil pour RevenueCat. Aucun n’est votre nom ni votre adresse e-mail, et l’identifiant publicitaire peut être réinitialisé.',
+          'Activité dans l’application : les écrans ouverts, les fonctionnalités utilisées, les offres qui vous sont présentées et la façon dont vous y avez répondu, la formule achetée avec son prix (jamais un identifiant de paiement) et si votre accès Pro est en période d’essai gratuite, à prix de lancement ou payant, collectés par Firebase Analytics. Les événements indiquent aussi combien de fois vous avez ouvert l’application et depuis combien de jours vous l’avez installée. Un achat fait avec un compte de test de la boutique, qui n’est jamais débité, est signalé comme tel, tout comme l’application lorsqu’elle tourne sur l’un des appareils dont Google se sert pour tester les applications automatiquement.',
           'Informations sur l’application et performances : journaux de plantage et diagnostics (l’état de l’application et de l’appareil au moment d’une erreur), collectés par Firebase Crashlytics, avec la langue et le thème de l’application.',
           'Informations techniques : modèle de l’appareil, versions du système et de l’application, langue du système, et une localisation approximative déduite de votre adresse IP, qu’AdMob utilise pour choisir les publicités.',
           'Historique d’achats : si vous achetez Pro, le produit acheté et le reçu émis par la boutique, reçus par RevenueCat.',
@@ -50,7 +50,9 @@ export const frLegal: LegalContent = {
         list: [
           'Vos préférences : langue, thème, et si vous avez terminé la présentation de l’application.',
           'Des compteurs qui servent à doser l’application : combien de fois vous l’avez ouverte, combien d’actions vous avez menées à bien, sa date d’installation, et la dernière fois qu’une offre ou une demande d’avis s’est affichée.',
+          'Les derniers réglages reçus de Firebase Remote Config, pour que l’application les applique sans attendre le réseau.',
           'Sur Android, le numéro de la dernière version que Google Play a proposée depuis l’application, pour ne proposer chaque version qu’une fois.',
+          'Si vous commencez un essai gratuit, sa date de fin une fois que l’application vous a proposé de vous le rappeler, pour ne faire cette proposition qu’une fois par essai.',
           'Une copie chiffrée de votre statut Pro et de sa date d’expiration, pour que Pro fonctionne hors connexion.',
           'La fin d’une période sans publicité obtenue en regardant une vidéo récompensée.',
         ],
@@ -71,7 +73,7 @@ export const frLegal: LegalContent = {
       {
         title: 'Mesure d’audience et rapports de plantage',
         paragraphs: [
-          'Firebase Analytics nous indique, de façon agrégée, quelles fonctionnalités sont utilisées et où les utilisateurs s’arrêtent, pour orienter le développement là où il compte. Firebase Crashlytics signale les plantages pour que nous puissions les corriger. Ni l’un ni l’autre ne reçoit votre nom, votre adresse e-mail ou un identifiant de compte : l’application n’en définit jamais.',
+          'Firebase Analytics nous indique, de façon agrégée, quelles fonctionnalités sont utilisées et où les utilisateurs s’arrêtent, pour orienter le développement là où il compte. Firebase Crashlytics signale les plantages pour que nous puissions les corriger. Firebase Remote Config nous permet d’ajuster quelques réglages de l’application sans mise à jour (quelles publicités sont actives et à quelle fréquence, quand l’application propose Pro ou demande une note, et combien de temps une vidéo récompensée suspend les publicités) : au lancement, l’application demande ces réglages à Google, avec le même identifiant d’installation, et reçoit des nombres et des interrupteurs. Aucun des trois ne reçoit votre nom, votre adresse e-mail ou un identifiant de compte : l’application n’en définit jamais.',
         ],
       },
       {
@@ -85,6 +87,7 @@ export const frLegal: LegalContent = {
         title: 'Notifications',
         paragraphs: [
           'Si l’application propose des rappels et que vous autorisez les notifications, ceux-ci sont programmés sur votre appareil par l’application elle-même : rien n’est envoyé à un serveur pour les délivrer. L’application demande l’autorisation depuis l’écran où vous activez un rappel, jamais au lancement, et vous pouvez la retirer à tout moment dans les réglages de l’appareil.',
+          'Si vous commencez un essai gratuit de Pro et autorisez les notifications, l’application vous prévient avant la fin de l’essai : une seule notification, programmée sur votre appareil un ou deux jours avant la date à laquelle votre boutique vous facturerait pour la première fois, et annulée dès que vous résiliez l’essai ou qu’il se termine. Sans l’autorisation, l’application vous propose ce rappel une fois par essai, dans un panneau qui dit à quoi il sert, et ne demande l’autorisation que si vous l’acceptez.',
         ],
       },
       {
@@ -101,7 +104,7 @@ export const frLegal: LegalContent = {
         list: [
           'Exécution du contrat : fournir les fonctionnalités de l’application et débloquer les fonctionnalités Pro que vous avez payées.',
           'Consentement : la publicité personnalisée là où la loi l’exige, et les notifications, que le système n’autorise qu’une fois la permission accordée. Vous pouvez retirer l’un ou l’autre à tout moment, sans effet sur ce qui a eu lieu avant.',
-          'Intérêt légitime : la mesure d’audience agrégée et les rapports de plantage, pour améliorer et corriger l’application, sans identifiant direct.',
+          'Intérêt légitime : la mesure d’audience agrégée et les rapports de plantage, pour améliorer et corriger l’application, sans identifiant direct, et l’ajustement à distance de ses réglages.',
           'Obligation légale : conserver les pièces que les règles comptables et fiscales imposent pour un achat.',
         ],
       },
@@ -112,7 +115,7 @@ export const frLegal: LegalContent = {
         ],
         list: [
           'Google (AdMob) : choix et mesure des publicités de la version gratuite.',
-          'Google (Firebase Analytics et Crashlytics) : mesure d’audience et rapports de plantage.',
+          'Google (Firebase Analytics, Crashlytics et Remote Config) : mesure d’audience, rapports de plantage et réglages ajustables de l’application.',
           'Votre boutique d’applications (Google Play ou l’App Store) : paiement, remboursements et gestion des abonnements. Sur Android, l’application demande aussi à Google Play si une nouvelle version existe, et Google Play la propose et l’installe.',
           'RevenueCat : validation des achats et gestion du droit d’accès Pro pour notre compte.',
           'Les autorités publiques : uniquement sur demande légale valable, et dans la seule mesure requise.',

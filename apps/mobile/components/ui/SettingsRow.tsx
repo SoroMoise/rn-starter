@@ -1,8 +1,8 @@
+import { useThemeColor } from '@/components/Themed'
 import { AppSwitch } from '@/components/ui/AppSwitch'
 import { DirectionalIcon } from '@/components/ui/DirectionalIcon'
 import { ProBadge } from '@/components/ui/ProBadge'
 import { ThemedText } from '@/components/ui/ThemedText'
-import { UI_COLORS } from '@/constants/uiColors'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { ComponentProps, ReactNode } from 'react'
 import { TouchableOpacity, View } from 'react-native'
@@ -26,7 +26,7 @@ export function SettingsRow({
   icon,
   title,
   iconBgClassName = 'bg-accent-50 dark:bg-accent-500/20',
-  iconColor = UI_COLORS.accent[500],
+  iconColor,
   description,
   value,
   pro = false,
@@ -36,12 +36,18 @@ export function SettingsRow({
   onPress,
   disabled = false,
 }: SettingsRowProps) {
+  const colors = useThemeColor()
   const isSwitch = toggle !== undefined
 
   const content = (
     <>
       <View className={`h-9 w-9 items-center justify-center rounded-xl ${iconBgClassName}`}>
-        <Ionicons name={icon} size={18} color={iconColor} importantForAccessibility="no" />
+        <Ionicons
+          name={icon}
+          size={18}
+          color={iconColor ?? colors.primary}
+          importantForAccessibility="no"
+        />
       </View>
 
       <View className="flex-1">
@@ -63,9 +69,7 @@ export function SettingsRow({
       ) : null}
       {accessory}
       {isSwitch ? <AppSwitch value={toggle} /> : null}
-      {chevron ? (
-        <DirectionalIcon name="chevron-forward" size={16} color={UI_COLORS.chevron} />
-      ) : null}
+      {chevron ? <DirectionalIcon name="chevron-forward" size={16} color={colors.faint} /> : null}
     </>
   )
 

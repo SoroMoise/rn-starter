@@ -3,24 +3,35 @@ import { PAYWALL_HERO_HEIGHT, PaywallHero } from '@/components/paywall/PaywallHe
 import { PaywallLegalLinks } from '@/components/paywall/PaywallLegalLinks'
 import { PaywallPerks } from '@/components/paywall/PaywallPerks'
 import { PaywallPlanCard } from '@/components/paywall/PaywallPlanCard'
-import { PaywallTrustRow } from '@/components/paywall/PaywallTrustRow'
+import {
+  PaywallPurchaseFooter,
+  type PaywallPurchase,
+} from '@/components/paywall/PaywallPurchaseFooter'
+import { PaywallTrialTimeline } from '@/components/paywall/PaywallTrialTimeline'
 import { PriceRetryNotice } from '@/components/paywall/PriceRetryNotice'
-import { GradientButton } from '@/components/ui/GradientButton'
 import { ThemedText } from '@/components/ui/ThemedText'
 import Colors from '@/constants/Colors'
 import { UI_CONFIG } from '@/constants/config'
-import type { PaywallSource } from '@/constants/purchases'
-import { GRADIENTS } from '@/constants/uiColors'
+import { paywallLead, type PaywallSource } from '@/constants/purchases'
 import { usePaywallPlans } from '@/hooks/usePaywallPlans'
 import { usePremium } from '@/hooks/usePremium'
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout'
 import { useThemedColor } from '@/hooks/useThemedColor'
 import { ModalToastViewport } from '@/providers/ToastProvider'
+import type { PaywallExit } from '@/services/api/analyticsService'
 import { paywallAnalytics } from '@/services/api/paywallAnalytics'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -32,11 +43,13 @@ type PaywallModalProps = {
 
 const CONTENT_HORIZONTAL_PADDING = 15
 const HERO_MAX_VIEWPORT_RATIO = 0.42
+const SHEET_DISMISS_GESTURE: PaywallExit = Platform.OS === 'ios' ? 'swipe' : 'back'
 
 export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
   const { t } = useTranslation()
   const isDark = useThemedColor()
   const insets = useSafeAreaInsets()
+  const { fontScale } = useWindowDimensions()
   const { height: screenHeight, isLargeScreen } = useResponsiveLayout()
   const { isPremium, lifetimeOffer } = usePremium()
   const {
@@ -54,9 +67,19 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
     ? Math.min(PAYWALL_HERO_HEIGHT, screenHeight * HERO_MAX_VIEWPORT_RATIO)
     : PAYWALL_HERO_HEIGHT
 
+  const lead = paywallLead(source)
+
   const paywallOpenTimeRef = useRef<number>(0)
   const [isLifetimeOfferVisible, setLifetimeOfferVisible] = useState(false)
   const paywallA11y = isLifetimeOfferVisible ? 'no-hide-descendants' : 'auto'
+  const isFooterPinned = hasPrices && fontScale <= UI_CONFIG.LARGE_TEXT_FONT_SCALE
+  const purchase: PaywallPurchase = {
+    plan: selectedPlan,
+    ctaLabel,
+    legalNote,
+    isLoading: isLoadingPurchase,
+    onPurchase: () => void purchaseSelected(),
+  }
 
   useEffect(() => {
     if (isPremium && visible) onClose()
@@ -69,9 +92,10 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
     }
   }, [visible])
 
-  const dismiss = () => {
+  const dismiss = (how: PaywallExit) => {
     paywallAnalytics.trackDismissed({
       source,
+      how,
       openedAtMs: paywallOpenTimeRef.current,
       selectedPlan: selectedPlan?.period ?? null,
       lifetimeOfferShown: isLifetimeOfferVisible,
@@ -80,13 +104,13 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
     onClose()
   }
 
-  const handleClose = () => {
+  const handleClose = (how: PaywallExit) => {
     if (lifetimeOffer && !isLifetimeOfferVisible) {
       setLifetimeOfferVisible(true)
       paywallAnalytics.trackLifetimeOfferShown({ source, plan: lifetimeOffer })
       return
     }
-    dismiss()
+    dismiss(how)
   }
 
   return (
@@ -94,14 +118,14 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
       visible={visible}
       animationType="slide"
       presentationStyle="pageSheet"
-      onRequestClose={handleClose}>
+      onRequestClose={() => handleClose(SHEET_DISMISS_GESTURE)}>
       <GestureHandlerRootView style={[styles.container, isDark && styles.containerDark]}>
         <View
           className="absolute inset-x-0 z-10 items-end pb-2"
           style={[styles.header, { top: Math.max(insets.top, 8) }]}
           importantForAccessibility={paywallA11y}>
           <Pressable
-            onPress={handleClose}
+            onPress={() => handleClose('close_button')}
             className="p-1"
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             accessibilityRole="button"
@@ -114,20 +138,25 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
 
         <ScrollView
           importantForAccessibility={paywallA11y}
-          className="w-full self-center"
+          className="w-full flex-1 self-center"
           style={styles.scrollColumn}
-          contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}
+          contentContainerStyle={[
+            styles.scroll,
+            { paddingBottom: isFooterPinned ? 16 : insets.bottom + 40 },
+          ]}
           showsVerticalScrollIndicator={false}>
           <View className="mb-2" style={styles.hero}>
             <PaywallHero
-              title={t('paywall.title')}
-              subtitle={t('paywall.subtitle')}
+              title={lead ? t(`${lead.headlineI18nKey}.title`, lead.params) : t('paywall.title')}
+              subtitle={
+                lead ? t(`${lead.headlineI18nKey}.subtitle`, lead.params) : t('paywall.subtitle')
+              }
               height={heroHeight}
             />
           </View>
 
           <View className="my-4">
-            <PaywallPerks />
+            <PaywallPerks focus={lead?.key ?? null} />
           </View>
 
           {!hasPrices ? (
@@ -141,7 +170,7 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
             </View>
           ) : (
             <>
-              <View className="mb-5 mt-2" accessibilityRole="radiogroup">
+              <View className="mb-3 mt-2" accessibilityRole="radiogroup">
                 {options.map((option) => (
                   <PaywallPlanCard
                     key={option.plan.id}
@@ -157,33 +186,25 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
                 ))}
               </View>
 
-              <GradientButton
-                onPress={() => void purchaseSelected()}
-                colors={GRADIENTS.pro}
-                isLoading={isLoadingPurchase}
-                disabled={!selectedPlan}
-                gradientStyle={styles.ctaGradient}>
-                <ThemedText color="inverse" weight="bold">
-                  {ctaLabel}
-                </ThemedText>
-              </GradientButton>
+              <PaywallTrialTimeline plan={selectedPlan} className="mb-4" />
 
-              <View className="mt-3.5">
-                <PaywallTrustRow plan={selectedPlan} />
-              </View>
+              {isFooterPinned ? null : <PaywallPurchaseFooter purchase={purchase} pinned={false} />}
             </>
           )}
 
-          {legalNote ? (
-            <ThemedText variant="caption" color="muted" align="center" className="mb-4 mt-3.5">
-              {legalNote}
-            </ThemedText>
-          ) : null}
-
           <PaywallLegalLinks origin={{ source, surface: 'paywall' }} />
         </ScrollView>
+        {isFooterPinned ? (
+          <View importantForAccessibility={paywallA11y}>
+            <PaywallPurchaseFooter purchase={purchase} pinned />
+          </View>
+        ) : null}
         {isLifetimeOfferVisible && lifetimeOffer ? (
-          <LifetimeOfferCard plan={lifetimeOffer} source={source} onDecline={dismiss} />
+          <LifetimeOfferCard
+            plan={lifetimeOffer}
+            source={source}
+            onDecline={() => dismiss('lifetime_declined')}
+          />
         ) : null}
         <ModalToastViewport active={visible} />
       </GestureHandlerRootView>
@@ -194,10 +215,10 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.light.screenBackground,
+    backgroundColor: Colors.light.screen,
   },
   containerDark: {
-    backgroundColor: Colors.dark.screenBackground,
+    backgroundColor: Colors.dark.screen,
   },
   header: {
     paddingHorizontal: CONTENT_HORIZONTAL_PADDING,
@@ -210,8 +231,5 @@ const styles = StyleSheet.create({
   },
   hero: {
     marginHorizontal: -CONTENT_HORIZONTAL_PADDING,
-  },
-  ctaGradient: {
-    minHeight: 54,
   },
 })

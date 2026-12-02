@@ -60,15 +60,12 @@
   "settings": {
     "title": "Impostazioni",
     "subtitle": "Personalizza aspetto e preferenze",
-    "appearance": "Aspetto",
     "themeLight": "Chiaro",
     "themeDark": "Scuro",
     "themeAuto": "Sistema",
-    "display": "Visualizzazione",
     "language": "Lingua",
     "selectLanguage": "Seleziona lingua",
     "searchLanguage": "Cerca lingue…",
-    "ads": "Pubblicità",
     "goPremium": "Passa a Pro",
     "premiumActive": "Sei un membro Pro",
     "premiumActiveUntil": "Attivo fino al {{date}}",
@@ -84,9 +81,7 @@
     "adRewardMessage": "{{duration}} senza una sola pubblicità, da adesso. Goditi la pausa!",
     "adErrorTitle": "Errore",
     "adErrorMessage": "Non è stato possibile caricare la pubblicità. Riprova tra qualche minuto.",
-    "about": "Informazioni",
     "version": "Versione",
-    "legalAndSupport": "Legale e supporto",
     "privacyPolicy": "Informativa sulla privacy",
     "termsOfService": "Termini di servizio",
     "openSourceLicences": "Licenze open source",
@@ -104,10 +99,7 @@
     },
     "premium": {
       "headline": "Vai oltre con Pro",
-      "timelineHeader": "Come funziona la prova",
-      "ctaSkip": "Continua gratis",
-      "dayUnlock": "Giorno 0: Pro sbloccato subito",
-      "dayBilling": "Giorno {{day}}: parte l'addebito, annulla quando vuoi"
+      "ctaSkip": "Continua gratis"
     },
     "exitIntent": {
       "title": "Un attimo, prova Pro gratis",

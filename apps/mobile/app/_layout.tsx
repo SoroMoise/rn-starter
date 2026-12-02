@@ -1,8 +1,9 @@
 import { useThemeColor } from '@/components/Themed'
-import { AppUpdateCard } from '@/components/layout/AppUpdateCard'
+import { AppUpdateIsland } from '@/components/layout/AppUpdateIsland'
+import { NotificationTapHost } from '@/components/layout/NotificationTapHost'
 import { RatingAskHost } from '@/components/layout/RatingAskHost'
 import { TelemetryEffects } from '@/components/layout/TelemetryEffects'
-import { OnboardingScreen } from '@/components/onboarding/OnboardingScreen'
+import { TrialReminderHost } from '@/components/layout/TrialReminderHost'
 import { RTLRestartBanner } from '@/components/ui/RTLRestartBanner'
 import { usePremium } from '@/hooks/usePremium'
 import '@/i18n/service'
@@ -17,7 +18,9 @@ import { consentService } from '@/services/api/consentService'
 import { analyticsService } from '@/services/api/analyticsService'
 import { contextualPaywallService } from '@/services/api/contextualPaywall'
 import { engagementService } from '@/services/api/engagementService'
-import { ensureNotificationChannels } from '@/services/notifications'
+import { remoteConfigService } from '@/services/api/remoteConfigService'
+import { syncFreeTier } from '@/services/freeTier'
+import { renameNotificationChannels } from '@/services/notifications'
 import { useOnboardingStore } from '@/stores/onboardingStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import Constants from 'expo-constants'
@@ -39,7 +42,7 @@ function RootStack() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: colors.screenBackground },
+        contentStyle: { backgroundColor: colors.screen },
       }}
     />
   )
@@ -93,20 +96,36 @@ function AppContent() {
   useEffect(() => {
     if (!isOnboardingCompleted || isPremium) return
     if (!adsAllowedInEnvironment()) return
-    void consentService.gather().then(() => AdService.initialize())
+    void remoteConfigService
+      .init()
+      .then(() => consentService.gather())
+      .then(() => AdService.initialize())
   }, [isOnboardingCompleted, isPremium])
 
   useEffect(() => {
-    if (!isOnboardingCompleted) return
-    void ensureNotificationChannels()
-  }, [isOnboardingCompleted])
+    void syncFreeTier()
+  }, [])
 
-  if (!isOnboardingCompleted) return <OnboardingScreen />
+  useEffect(() => {
+    void renameNotificationChannels()
+  }, [language])
+
+  if (!isOnboardingCompleted) {
+    /* eslint-disable-next-line @typescript-eslint/no-require-imports -- required while shown:
+       imported, its steps and the libraries only they use would be evaluated at every launch of
+       an onboarded user (no inline requires in this SDK) */
+    const { OnboardingScreen } = require('@/components/onboarding/OnboardingScreen') as {
+      OnboardingScreen: typeof import('@/components/onboarding/OnboardingScreen').OnboardingScreen
+    }
+    return <OnboardingScreen />
+  }
 
   return (
     <>
       <RootStack />
-      <AppUpdateCard />
+      <NotificationTapHost />
+      <TrialReminderHost />
+      <AppUpdateIsland />
       {isSessionStarted && <RatingAskHost />}
     </>
   )
@@ -116,7 +135,7 @@ function RootLayoutContent() {
   const colors = useThemeColor()
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.screenBackground }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.screen }}>
       <TelemetryEffects />
       <QueryProvider>
         <ThemeProvider>

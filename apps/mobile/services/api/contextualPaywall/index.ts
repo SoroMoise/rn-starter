@@ -1,4 +1,5 @@
 import { crashlyticsService } from '@/services/api/crashlyticsService'
+import { remoteTuning } from '@/services/api/remoteTuning'
 import { engagementStorage } from '@/services/storage/domains/engagement'
 import { promoCoordinator } from '@/services/promo/promoCoordinator'
 import { sessionSignals } from '@/services/promo/sessionSignals'
@@ -30,6 +31,7 @@ export const contextualPaywallService = {
       lastContextualPaywallAt: engagementStorage.getLastContextualPaywallAt(),
       shownThisSession: promoCoordinator.autoPromoShown(),
       hadFriction: sessionSignals.hadFriction(),
+      tuning: remoteTuning.contextualPaywall(),
       now,
     })
   },

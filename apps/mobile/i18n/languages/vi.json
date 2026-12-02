@@ -60,15 +60,12 @@
   "settings": {
     "title": "Cài đặt",
     "subtitle": "Tùy chỉnh giao diện và tùy chọn",
-    "appearance": "Giao diện",
     "themeLight": "Sáng",
     "themeDark": "Tối",
     "themeAuto": "Hệ thống",
-    "display": "Hiển thị",
     "language": "Ngôn ngữ",
     "selectLanguage": "Chọn ngôn ngữ",
     "searchLanguage": "Tìm ngôn ngữ…",
-    "ads": "Quảng cáo",
     "goPremium": "Nâng cấp lên Pro",
     "premiumActive": "Bạn là thành viên Pro",
     "premiumActiveUntil": "Có hiệu lực đến {{date}}",
@@ -84,9 +81,7 @@
     "adRewardMessage": "{{duration}} không một quảng cáo nào, bắt đầu từ bây giờ. Tận hưởng nhé!",
     "adErrorTitle": "Lỗi",
     "adErrorMessage": "Không tải được quảng cáo. Thử lại sau vài phút.",
-    "about": "Giới thiệu",
     "version": "Phiên bản",
-    "legalAndSupport": "Pháp lý & hỗ trợ",
     "privacyPolicy": "Chính sách quyền riêng tư",
     "termsOfService": "Điều khoản dịch vụ",
     "openSourceLicences": "Giấy phép nguồn mở",
@@ -104,10 +99,7 @@
     },
     "premium": {
       "headline": "Tiến xa hơn với Pro",
-      "timelineHeader": "Bản dùng thử hoạt động thế nào",
-      "ctaSkip": "Tiếp tục miễn phí",
-      "dayUnlock": "Ngày 0: mở khóa Pro ngay lập tức",
-      "dayBilling": "Ngày {{day}}: bắt đầu tính phí, hủy bất cứ lúc nào"
+      "ctaSkip": "Tiếp tục miễn phí"
     },
     "exitIntent": {
       "title": "Khoan đã, dùng thử Pro miễn phí",

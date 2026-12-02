@@ -60,10 +60,12 @@ export function useSheetSnap({
   const beganAtTop = useSharedValue(true)
 
   const isClosing = useRef(false)
+  const closing = useSharedValue(false)
 
   useEffect(() => {
     if (visible) {
       isClosing.current = false
+      closing.value = false
       scrollY.value = 0
 
       if (hasSnapPoints) {
@@ -82,19 +84,32 @@ export function useSheetSnap({
     }
   }, [visible]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const releaseClose = useCallback(() => {
+    isClosing.current = false
+  }, [])
+
+  // A close that is cancelled never calls onClose: the pan is ignored while it runs, and the latch
+  // is dropped if it is cancelled all the same, or every later close (✕, back key, backdrop) is
+  // refused and the sheet can no longer be left.
   const close = useCallback(() => {
     if (isClosing.current) return
     isClosing.current = true
+    closing.value = true
     triggerLight()
     overlayOpacity.value = withTiming(0, { duration: 300, easing: Easing.out(Easing.cubic) })
     translateY.value = withTiming(
       screenHeightRef.current,
       { duration: 300, easing: Easing.out(Easing.cubic) },
       (finished) => {
-        if (finished) scheduleOnRN(onClose)
+        if (finished) {
+          scheduleOnRN(onClose)
+          return
+        }
+        closing.value = false
+        scheduleOnRN(releaseClose)
       }
     )
-  }, [onClose, translateY, overlayOpacity])
+  }, [onClose, releaseClose, translateY, overlayOpacity, closing])
 
   const snapToFull = useCallback(() => {
     snapIndexSv.value = 1
@@ -118,6 +133,7 @@ export function useSheetSnap({
         beganAtTop.value = scrollY.value <= 0
       })
       .onUpdate((e) => {
+        if (closing.value) return
         if (dragLock?.value) {
           heldByContent.value = true
           return
@@ -137,6 +153,7 @@ export function useSheetSnap({
         }
       })
       .onEnd((e) => {
+        if (closing.value) return
         if (heldByContent.value || dragLock?.value || !sheetMoved.value) {
           const base = hasSnapPoints ? (snapIndexSv.value === 1 ? 0 : partialYSv.value) : 0
           translateY.value = withSpring(base, SPRING_BOUNCE)

@@ -5,6 +5,7 @@ import Purchases, {
   LOG_LEVEL,
   PURCHASES_ERROR_CODE,
   PurchasesError,
+  PurchasesOffering,
   PurchasesOfferings,
   PurchasesPackage,
 } from 'react-native-purchases'
@@ -29,6 +30,13 @@ const FAILURE_BY_CODE: Partial<Record<string, PurchaseFailure>> = {
   [PURCHASES_ERROR_CODE.NETWORK_ERROR]: 'network',
   [PURCHASES_ERROR_CODE.OFFLINE_CONNECTION_ERROR]: 'network',
   [PURCHASES_ERROR_CODE.API_ENDPOINT_BLOCKED]: 'network',
+}
+
+export type ProPeriod = 'none' | 'trial' | 'intro' | 'paid'
+
+const PRO_PERIOD_BY_TYPE: Partial<Record<string, ProPeriod>> = {
+  TRIAL: 'trial',
+  INTRO: 'intro',
 }
 
 function classifyError(error: unknown): PurchaseFailure {
@@ -57,12 +65,30 @@ export const purchaseService = {
     return customerInfo.managementURL
   },
 
+  hasSandboxPurchase({ customerInfo }: { customerInfo: CustomerInfo }): boolean {
+    return Object.values(customerInfo.entitlements.all).some((entitlement) => entitlement.isSandbox)
+  },
+
   isPremiumActive({ customerInfo }: { customerInfo: CustomerInfo }): boolean {
     return !!customerInfo.entitlements.active[ENTITLEMENT_PREMIUM]
   },
 
+  proPeriod({ customerInfo }: { customerInfo: CustomerInfo }): ProPeriod {
+    const entitlement = customerInfo.entitlements.active[ENTITLEMENT_PREMIUM]
+    if (!entitlement) return 'none'
+    return PRO_PERIOD_BY_TYPE[entitlement.periodType] ?? 'paid'
+  },
+
   async getOfferings(): Promise<PurchasesOfferings> {
     return Purchases.getOfferings()
+  },
+
+  async getOfferingForPlacement({
+    placementId,
+  }: {
+    placementId: string
+  }): Promise<PurchasesOffering | null> {
+    return Purchases.getCurrentOfferingForPlacement(placementId)
   },
 
   async purchasePackage({ pkg }: { pkg: PurchasesPackage }): Promise<CustomerInfo> {

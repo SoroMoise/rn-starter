@@ -4,6 +4,7 @@ import { shouldOfferUpdate } from '@/services/api/appUpdatePolicy'
 import { appUpdateService } from '@/services/api/appUpdateService'
 import { promoCoordinator } from '@/services/promo/promoCoordinator'
 import { appUpdateStorage } from '@/services/storage/domains/appUpdate'
+import { useOverlayStore } from '@/stores/overlayStore'
 import { triggerLight } from '@/utils/haptics'
 import { useSegments } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -12,7 +13,9 @@ import { AppState } from 'react-native'
 const SETTLE_MS = 2000
 
 const isOpenToTheSheet = (): boolean =>
-  AppState.currentState === 'active' && !promoCoordinator.isSurfaceVisible()
+  AppState.currentState === 'active' &&
+  !promoCoordinator.isSurfaceVisible() &&
+  useOverlayStore.getState().count === 0
 
 export function useInAppUpdate() {
   const isOnTabs = useSegments()[0] === '(tabs)'

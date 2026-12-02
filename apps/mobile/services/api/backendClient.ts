@@ -1,7 +1,7 @@
 import { BACKEND_CONFIG } from '@constants/config'
-import axios from 'axios'
+import { create } from 'axios'
 
-const client = axios.create({
+const client = create({
   baseURL: BACKEND_CONFIG.URL,
   timeout: BACKEND_CONFIG.TIMEOUT,
   headers: { 'x-api-key': BACKEND_CONFIG.API_KEY },

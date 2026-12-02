@@ -38,7 +38,7 @@ export function AppRatingModal({ visible, onRate, onLater, onDecline }: AppRatin
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onLater}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-6" onPress={onLater}>
         <Pressable
-          className="w-full gap-4 rounded-2xl bg-white p-6 dark:bg-gray-800"
+          className="w-full gap-4 rounded-2xl bg-surface-light p-6 dark:bg-surface-dark"
           onPress={(e) => e.stopPropagation()}>
           <ThemedText variant="heading" align="center">
             {t('appRating.title')}
@@ -74,14 +74,14 @@ export function AppRatingModal({ visible, onRate, onLater, onDecline }: AppRatin
           <View className="flex-row gap-3">
             <Pressable
               onPress={onLater}
-              className="flex-1 items-center rounded-xl border border-gray-200 py-3 dark:border-gray-600">
+              className="flex-1 items-center rounded-xl border border-line-light py-3 dark:border-line-dark">
               <ThemedText variant="label" weight="semibold">
                 {t('appRating.laterButton')}
               </ThemedText>
             </Pressable>
             <Pressable
               onPress={onDecline}
-              className="flex-1 items-center rounded-xl border border-gray-200 py-3 dark:border-gray-600">
+              className="flex-1 items-center rounded-xl border border-line-light py-3 dark:border-line-dark">
               <ThemedText variant="label" weight="semibold">
                 {t('appRating.declineButton')}
               </ThemedText>

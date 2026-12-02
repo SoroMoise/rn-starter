@@ -36,8 +36,8 @@ export function PaywallPlanCard({
 
   const cardClass = isSelected
     ? 'border-pro-500 bg-pro-50 dark:bg-pro-500/[0.08]'
-    : 'border-gray-100 bg-white dark:border-gray-700 dark:bg-gray-800'
-  const radioClass = isSelected ? 'border-pro-500' : 'border-gray-500 dark:border-gray-400'
+    : 'border-line-light bg-surface-light dark:border-line-dark dark:bg-surface-dark'
+  const radioClass = isSelected ? 'border-pro-500' : 'border-control-light dark:border-control-dark'
 
   return (
     <AnimatedPressable

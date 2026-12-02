@@ -7,6 +7,7 @@ import { ExitIntentSheet } from '@/components/onboarding/steps/ExitIntentSheet'
 import { PremiumValueStep } from '@/components/onboarding/steps/PremiumValueStep'
 import { WelcomeStep } from '@/components/onboarding/steps/WelcomeStep'
 import { LanguagePicker } from '@/components/ui/LanguagePicker'
+import { UI_CONFIG } from '@/constants/config'
 import { GRADIENTS } from '@/constants/uiColors'
 import { usePremium } from '@/hooks/usePremium'
 import { analyticsService } from '@/services/api/analyticsService'
@@ -15,8 +16,9 @@ import { useSettingsStore } from '@/stores/settingsStore'
 import type { Language, OnboardingStepKind } from '@/types'
 import { triggerLight, triggerSuccess } from '@/utils/haptics'
 import { useThemedColor } from '@hooks/useThemedColor'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BackHandler, View } from 'react-native'
+import { BackHandler, StyleSheet, View } from 'react-native'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -48,7 +50,7 @@ export function OnboardingScreen() {
   const setLanguage = useSettingsStore((s) => s.setLanguage)
   const currentLanguage = useSettingsStore((s) => s.settings.language)
 
-  const { isPremium, isInitialized: isSubscriptionInitialized } = usePremium()
+  const { isPremium, isInitialized: isSubscriptionInitialized, isLoadingPurchase } = usePremium()
 
   const steps = useMemo(buildSteps, [])
   const currentStep = Math.max(0, steps.indexOf(stepKind))
@@ -173,14 +175,21 @@ export function OnboardingScreen() {
     goToStep(previous)
   }, [currentStep, goToStep, stepKind, steps])
 
+  const skipWithBackKey = useCallback(() => {
+    if (isLoadingPurchase) return
+    analyticsService.logOnboardingBackPressed({ fromStep: currentStep, fromStepName: stepKind })
+    openExitIntent()
+  }, [currentStep, isLoadingPurchase, openExitIntent, stepKind])
+
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (currentStep === 0) return false
-      handlePrevious()
+      if (stepKind === 'premium') skipWithBackKey()
+      else handlePrevious()
       return true
     })
     return () => subscription.remove()
-  }, [currentStep, handlePrevious])
+  }, [currentStep, handlePrevious, skipWithBackKey, stepKind])
 
   const handleLanguageChange = useCallback(
     (language: Language) => {
@@ -202,37 +211,44 @@ export function OnboardingScreen() {
     }
   }
 
+  const gradient = isDark ? GRADIENTS.onboardingStepDark : GRADIENTS.onboardingStepLight
+
   return (
-    <View
-      className="flex-1"
-      style={{
-        backgroundColor: (isDark ? GRADIENTS.onboardingStepDark : GRADIENTS.onboardingStepLight)[0],
-      }}>
+    <View className="flex-1" style={{ backgroundColor: gradient[0] }}>
       <AppSystemBars
         statusStyle={isDark ? 'light' : 'dark'}
         navigationStyle={isDark ? 'dark' : 'light'}
       />
 
-      <View className="absolute left-6 right-6 z-20" style={{ top: insets.top + 10 }}>
-        <OnboardingProgressBar totalSteps={steps.length} currentStep={currentStep} />
-      </View>
-
-      <OnboardingPager
-        pages={steps}
-        current={stepKind}
-        renderPage={renderStep}
-        onBack={handlePrevious}
+      <LinearGradient
+        colors={gradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        className="absolute inset-0"
       />
 
-      {currentStep > 0 && (
-        <Animated.View
-          entering={CHROME_ENTERING}
-          exiting={CHROME_EXITING}
-          className="absolute left-6 z-30"
-          style={{ top: insets.top + 24 }}>
-          <OnboardingBackButton onPress={handlePrevious} />
-        </Animated.View>
-      )}
+      <View className="w-full flex-1 self-center" style={styles.column}>
+        <View className="absolute left-6 right-6 z-20" style={{ top: insets.top + 10 }}>
+          <OnboardingProgressBar totalSteps={steps.length} currentStep={currentStep} />
+        </View>
+
+        <OnboardingPager
+          pages={steps}
+          current={stepKind}
+          renderPage={renderStep}
+          onBack={handlePrevious}
+        />
+
+        {currentStep > 0 && (
+          <Animated.View
+            entering={CHROME_ENTERING}
+            exiting={CHROME_EXITING}
+            className="absolute left-6 z-30"
+            style={{ top: insets.top + 24 }}>
+            <OnboardingBackButton onPress={handlePrevious} />
+          </Animated.View>
+        )}
+      </View>
 
       <ExitIntentSheet
         visible={exitIntentVisible}
@@ -255,3 +271,9 @@ export function OnboardingScreen() {
     </View>
   )
 }
+
+const styles = StyleSheet.create({
+  column: {
+    maxWidth: UI_CONFIG.MAX_CONTENT_WIDTH,
+  },
+})

@@ -25,6 +25,8 @@ export const REVIEW_REQUEST_CONFIG = {
   cooldownDays: 14,
   backoffMultiplier: 3,
   softResetDays: 180,
+  unseenRetryDays: 7,
+  unseenRetryMaxDays: 56,
   minDaysSinceInstall: 2,
   minSessions: 2,
   minActions: 7,

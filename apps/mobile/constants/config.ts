@@ -24,6 +24,7 @@ export const UI_CONFIG = {
   // threshold and centred: below it the cap never binds and a phone is untouched.
   MAX_CONTENT_WIDTH: 600,
   SCREEN_GUTTER: 12,
+  LARGE_TEXT_FONT_SCALE: 1.3,
 }
 
 export const RTL_RESTART_BANNER_ENABLED: boolean = appConfig?.rtlRestartBannerEnabled !== false

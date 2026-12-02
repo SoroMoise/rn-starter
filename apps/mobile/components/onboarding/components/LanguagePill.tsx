@@ -1,14 +1,14 @@
+import { useThemeColor } from '@/components/Themed'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { getLanguageByCode } from '@constants/languages'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { useThemedColor } from '@hooks/useThemedColor'
 import { useTranslation } from 'react-i18next'
 import { Pressable } from 'react-native'
 
 export function LanguagePill({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation()
-  const isDark = useThemedColor()
+  const colors = useThemeColor()
   const language = useSettingsStore((s) => s.settings.language)
   const activeLanguage = getLanguageByCode(language)
 
@@ -28,7 +28,7 @@ export function LanguagePill({ onPress }: { onPress: () => void }) {
       <Ionicons
         name="chevron-down"
         size={14}
-        color={isDark ? '#cbd5e1' : '#475569'}
+        color={colors.secondary}
         importantForAccessibility="no"
       />
     </Pressable>

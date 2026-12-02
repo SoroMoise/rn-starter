@@ -60,15 +60,12 @@
   "settings": {
     "title": "Paramètres",
     "subtitle": "Personnalisez l'apparence et vos préférences",
-    "appearance": "Apparence",
     "themeLight": "Clair",
     "themeDark": "Sombre",
     "themeAuto": "Système",
-    "display": "Affichage",
     "language": "Langue",
     "selectLanguage": "Choisir la langue",
     "searchLanguage": "Rechercher une langue…",
-    "ads": "Publicités",
     "goPremium": "Passer à Pro",
     "premiumActive": "Vous êtes membre Pro",
     "premiumActiveUntil": "Actif jusqu'au {{date}}",
@@ -84,9 +81,7 @@
     "adRewardMessage": "{{duration}} sans la moindre pub, à partir de maintenant. Profitez-en !",
     "adErrorTitle": "Erreur",
     "adErrorMessage": "La publicité n'a pas pu se charger. Réessayez dans quelques minutes.",
-    "about": "À propos",
     "version": "Version",
-    "legalAndSupport": "Légal et assistance",
     "privacyPolicy": "Politique de confidentialité",
     "termsOfService": "Conditions d'utilisation",
     "openSourceLicences": "Licences open source",
@@ -104,10 +99,7 @@
     },
     "premium": {
       "headline": "Allez plus loin avec Pro",
-      "timelineHeader": "Comment fonctionne l'essai",
-      "ctaSkip": "Continuer gratuitement",
-      "dayUnlock": "Aujourd'hui : Pro est débloqué tout de suite",
-      "dayBilling": "Jour {{day}} : début du prélèvement, résiliable à tout moment"
+      "ctaSkip": "Continuer gratuitement"
     },
     "exitIntent": {
       "title": "Un instant, essayez Pro gratuitement",
@@ -158,12 +150,19 @@
       "title": "Mise à jour prête",
       "body": "Redémarrez l'app pour terminer l'installation de la nouvelle version.",
       "restart": "Redémarrer",
-      "later": "Plus tard"
+      "later": "Plus tard",
+      "openHint": "Affiche les détails, avec la possibilité d'installer plus tard"
     }
   },
   "paywall": {
     "title": "RN Starter Pro",
     "subtitle": "Débloquez toutes les fonctionnalités",
+    "headline": {
+      "noAds": {
+        "title": "Plus aucune publicité",
+        "subtitle": "Ni bannière, ni publicité entre deux actions, ni vidéo à regarder : Pro retire toutes les publicités."
+      }
+    },
     "planMonthly": "Mensuel",
     "planAnnual": "Annuel",
     "savingsBadge": "-{{percent}} %",
@@ -209,10 +208,16 @@
     "priceEveryMonths": "{{price}} tous les {{months}} mois",
     "legalNoteTrial": "Gratuit pendant {{days}} jours, puis {{price}}. Renouvellement automatique jusqu'à résiliation.",
     "legalNoteTrialNoDays": "Essai gratuit, puis {{price}}. Renouvellement automatique jusqu'à résiliation.",
-    "trustStore": "Paiement sécurisé par {{store}}",
-    "trustTrial": "Rien à payer pendant l'essai gratuit",
-    "trustCancel": "Résiliable à tout moment, sans engagement",
-    "trustOneTime": "Un seul paiement, aucun abonnement",
+    "trustStore": "Paiement par {{store}}",
+    "trustTrial": "Rien à payer pendant l'essai",
+    "trustCancel": "Résiliable à tout moment",
+    "trustOneTime": "Paiement unique",
+    "timeline": {
+      "today": "Aujourd'hui",
+      "todayBody": "Toutes les fonctions Pro débloquées. Rien à payer.",
+      "reminderBody": "Nous vous prévenons avant la fin de l'essai, si les notifications sont activées.",
+      "chargeBody": "Fin de l'essai. Premier prélèvement de {{price}}, sauf si vous résiliez avant."
+    },
     "lifetimeOffer": {
       "title": "Pas fan des abonnements ?",
       "body": "Payez une fois et gardez Pro pour de bon, avec toutes les fonctions Pro à venir. Rien à renouveler, rien à résilier.",
@@ -229,7 +234,19 @@
   },
   "notifications": {
     "channelName": "Rappels",
-    "channelDescription": "Rappels locaux programmés"
+    "channelDescription": "Rappels locaux programmés",
+    "trialEnding": {
+      "title": "Votre essai Pro se termine le {{date}}",
+      "body": "Ensuite, Pro se renouvelle automatiquement. Pour l'éviter, résiliez avant cette date dans vos abonnements {{store}}."
+    }
+  },
+  "notifySheet": {
+    "turnOn": "Activer les notifications",
+    "notNow": "Plus tard"
+  },
+  "trialReminderSheet": {
+    "title": "Recevez un rappel avant la fin de votre essai",
+    "body": "Nous vous prévenons le {{date}}, avant tout paiement : vous pourrez garder Pro ou résilier. Votre téléphone vous demande ensuite votre autorisation."
   },
   "licences": {
     "title": "Licences open source",

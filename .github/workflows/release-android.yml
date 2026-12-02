@@ -83,6 +83,18 @@ jobs:
             touch /tmp/free-disk-done
           ' > /tmp/free-disk.log 2>&1 &
 
+      # Only the build compiles, minutes later. In front of every step, apt cost 9 to 32 s:
+      # it reads its database on the disk the cleanup above is emptying. Set up ccache waits.
+      - name: Install ccache (in the background)
+        run: |
+          nohup bash -c '
+            if ! command -v ccache > /dev/null; then
+              sudo apt-get install -y -qq --no-install-recommends ccache \
+                || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ccache; }
+            fi
+            touch /tmp/ccache-install-done
+          ' > /tmp/ccache-install.log 2>&1 &
+
       - name: Checkout
         uses: actions/checkout@v5
         with:
@@ -127,14 +139,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
+      # The runner image carries the SDK and its command-line tools; android-actions/setup-android
+      # downloaded newer tools on every run (11 to 15 s) for these same calls.
       - name: Ensure required SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-36" "platforms;android-35" "build-tools;36.0.0"
+        run: |
+          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager" ]; then
+            echo "::error::The runner image has no sdkmanager at $sdkmanager: put android-actions/setup-android back before this step."
+            exit 1
+          fi
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          yes | "$sdkmanager" --licenses > /dev/null
+          "$sdkmanager" "platform-tools" "platforms;android-36" "platforms;android-35" "build-tools;36.0.0"
 
       - name: Restore the compiler cache
         id: ccache_restore
@@ -145,15 +166,6 @@ jobs:
           restore-keys: |
             ccache-android-${{ hashFiles('pnpm-lock.yaml') }}-
             ccache-android-
-
-      - name: Set up ccache
-        run: |
-          if ! command -v ccache > /dev/null; then
-            sudo apt-get install -y -qq --no-install-recommends ccache \
-              || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ccache; }
-          fi
-          ccache --version | head -1
-          ccache --zero-stats > /dev/null
 
       - name: Set up pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
@@ -284,6 +296,35 @@ jobs:
           [ -f /tmp/free-disk-done ] || [ "$(free_gb)" -ge 20 ] || echo "::warning::Under 20 GB free after 3 minutes of cleanup; building anyway."
           df -h / | tail -1
 
+      - name: Set up ccache
+        run: |
+          for _ in $(seq 1 90); do
+            [ -f /tmp/ccache-install-done ] && break
+            sleep 2
+          done
+          if ! command -v ccache > /dev/null; then
+            cat /tmp/ccache-install.log
+            echo "::error::ccache could not be installed (its log is above)."
+            exit 1
+          fi
+          ccache --version | head -1
+          ccache --zero-stats > /dev/null
+
+      # Expo keeps Metro's cache on CI (it drops --reset-cache when CI is set): the release bundle
+      # took 8 to 10 s warm, the licences export about 30 s cold. Saved once per lockfile: the
+      # app's own files changed since are a small part of the modules.
+      - name: Locate Metro's cache
+        id: metro_cache
+        working-directory: apps/mobile
+        run: echo "dir=$(node -p "require('path').join(require('os').tmpdir(), 'metro-cache')")" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Metro's cache
+        id: metro_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.metro_cache.outputs.dir }}
+          key: metro-android-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/babel.config.js', 'apps/mobile/metro.config.js') }}
+
       - name: Generate the open-source licences list
         working-directory: apps/mobile
         run: node ../../scripts/generate-licences.mjs --android
@@ -291,6 +332,13 @@ jobs:
       - name: Build release bundle (AAB)
         working-directory: apps/mobile/android
         run: ./gradlew :app:bundleRelease
+
+      - name: Save Metro's cache
+        if: steps.metro_restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.metro_cache.outputs.dir }}
+          key: ${{ steps.metro_restore.outputs.cache-primary-key }}
 
       # Play refuses a bundle holding a 64-bit native library linked for 4 KB pages, and a 16 KB
       # device cannot load one. Prebuilt packages ship libraries too, so the finished bundle is the
@@ -308,12 +356,17 @@ jobs:
           path: ${{ env.CCACHE_DIR }}
           key: ${{ steps.ccache_restore.outputs.cache-primary-key }}
 
-      - name: Report disk usage
+      # R8 is the longest part of the build: whether the runner swapped (pswpout, pages swapped out
+      # since it started) decides between tuning Gradle's memory (withGradleMemory) and more cores.
+      - name: Report disk and memory usage
         if: always()
         run: |
           df -h /
           ccache --show-stats || true
           du -sh ~/.gradle apps/mobile/android/app/build node_modules 2>/dev/null || true
+          echo "$(nproc) processors"
+          free -m
+          grep -E '^pswp(in|out) ' /proc/vmstat
 
       - name: Publish to Play Store (internal track)
         id: publish_attempt_1

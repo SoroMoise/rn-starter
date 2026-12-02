@@ -208,7 +208,10 @@ pnpm ios       # expo run:ios
 ```
 
 Nothing under `android/` is edited by hand: the next prebuild rewrites it; what the native project
-needs is a config plugin in `apps/mobile/plugins/`. And when a native build breaks, never reach for
+needs is a config plugin in `apps/mobile/plugins/`. `pnpm android` prebuilds only when `android/` is
+missing and `build:aab` calls Gradle directly, so a build from a tree generated before a change to
+`app.config.js`, `package.json`, a plugin or a file the config names stops in `preBuild`, naming the
+files: regenerate it with the clean prebuild below. And when a native build breaks, never reach for
 `./gradlew clean`: it wipes the `build/` folders of the React Native modules in `node_modules/`,
 codegen included, which the new architecture's CMake build points at, and the build fails further
 on, somewhere that looks unrelated. Start over with a clean prebuild instead:

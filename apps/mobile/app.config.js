@@ -5,10 +5,12 @@ const withCrashlyticsMapping = require('./plugins/withCrashlyticsMapping')
 const withGradleBuildCache = require('./plugins/withGradleBuildCache')
 const withGradleMemory = require('./plugins/withGradleMemory')
 const withLintVitalOff = require('./plugins/withLintVitalOff')
+const withManifestPermissions = require('./plugins/withManifestPermissions')
 const withOptionalHardwareFeatures = require('./plugins/withOptionalHardwareFeatures')
 const withReleaseAbis = require('./plugins/withReleaseAbis')
 const withAndroidFontFilter = require('./plugins/withAndroidFontFilter')
 const withReleaseEnvGuard = require('./plugins/withReleaseEnvGuard')
+const withPrebuildStamp = require('./plugins/withPrebuildStamp')
 
 export default () => {
   const version = '1.0.0'
@@ -76,6 +78,7 @@ export default () => {
 
       plugins: [
         withAndroidConfigChanges,
+        withManifestPermissions,
         withOptionalHardwareFeatures,
         withAndroidSigning,
         withBackupRules,
@@ -86,6 +89,7 @@ export default () => {
         withCrashlyticsMapping,
         withAndroidFontFilter,
         withReleaseEnvGuard,
+        withPrebuildStamp,
         [
           'expo-build-properties',
           {

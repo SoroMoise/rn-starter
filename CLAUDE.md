@@ -18,13 +18,13 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 
 ## Build & release
 
-- **Never hand-edit `android/`** (prebuild regenerates it): a config plugin in `apps/mobile/plugins/`.
+- **Never hand-edit `android/`** (prebuild regenerates it): a config plugin in `apps/mobile/plugins/`. **A file a plugin reads joins `withPrebuildStamp`'s inputs**: `preBuild` refuses a tree generated from other inputs, since `expo run:android` prebuilds only a missing `android/` and `build:aab` calls Gradle directly; a release step writing a stamped file runs before the prebuild.
 - **Never `./gradlew clean`** (it wipes codegen under `node_modules/`): `pnpm --filter mobile preb:android --clean`.
 - **Release signing is `withAndroidSigning`** (`keystore.properties`; else the debug keystore, which Play refuses).
 - **A release build refuses `FORCE_FREE`/`FORCE_PRO` or a consent test aid** (`withReleaseEnvGuard`); no bypass: Pro in a release comes from a license tester's purchase.
 - **`withCrashlyticsMapping` uploads only when `CI=true`** (a local build must not replace the live mapping).
 - **Import an icon family by subpath** (`@expo/vector-icons/Ionicons`): `withAndroidFontFilter` strips fonts outside `KEEP_FONTS`.
-- **A declared permission is a promise on the store listing**: a permission in `android.blockedPermissions` fails at runtime, never at build; the feature needing it unblocks it. `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` are never blocked.
+- **A declared permission is a promise on the store listing**: a permission in `android.blockedPermissions` fails at runtime, never at build; the feature needing it unblocks it (`withManifestPermissions` drops the removal a prebuild without `--clean` leaves behind). `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` are never blocked.
 - **A hardware feature Play infers is made optional by `withOptionalHardwareFeatures`** (left required, the portrait lock's `screen.portrait` and NetInfo's `wifi` keep the app off Chromebooks, Android XR and devices without Wi-Fi); one the Play Console names next joins its list. The portrait lock stays.
 - **A Play declaration is a form, not a design constraint**: never narrow a feature to avoid one; what binds is a plain disclosure before the system dialog.
 

@@ -305,8 +305,9 @@ The licences registry shipped ahead of the lot, otherwise than this plan propose
 ported from noise-remover, `app/licences.tsx` opened from Settings, over a list that
 `scripts/generate-licences.mjs` writes from what the build holds: the bundle's source map, the
 autolinked packages, the C/C++ React Native and MMKV compile in, vendored `third_party/` libraries,
-embedded fonts and, with `--android`, Gradle's release classpath, and that `build:aab`,
-`build:install` and the release workflow regenerate (CLAUDE.md, Brand and legal). There is no `apps/web`
+embedded fonts and, with `--android`, Gradle's release classpath, and that `build:aab` and
+`build:install` regenerate, as does the release workflow once a file it is generated from changes
+(CLAUDE.md, Brand and legal). There is no `apps/web`
 page and no `/licenses` path contract: a page on the site would hand an old build a list it does not
 match, and a list kept by hand lies without failing. Hono, the Worker's, is not in the bundle and
 never enters it.

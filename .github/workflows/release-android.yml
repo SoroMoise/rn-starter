@@ -325,7 +325,24 @@ jobs:
           path: ${{ steps.metro_cache.outputs.dir }}
           key: metro-android-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/babel.config.js', 'apps/mobile/metro.config.js') }}
 
+      # The list is generated again only when a file it is generated from changed (LIST_INPUTS in
+      # the generator); otherwise the last release's list is reused. The key ends in the run id so
+      # a list generated again after the build (below) replaces the one it corrects.
+      - name: Digest the licences list's inputs
+        id: licences_inputs
+        run: echo "digest=$(node scripts/generate-licences.mjs --inputs-digest)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the licences list
+        id: licences_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: apps/mobile/constants/licences.generated.json
+          key: licences-${{ steps.licences_inputs.outputs.digest }}-${{ github.run_id }}
+          restore-keys: |
+            licences-${{ steps.licences_inputs.outputs.digest }}-
+
       - name: Generate the open-source licences list
+        if: steps.licences_restore.outputs.cache-matched-key == ''
         working-directory: apps/mobile
         run: node ../../scripts/generate-licences.mjs --android
 
@@ -339,6 +356,33 @@ jobs:
         with:
           path: ${{ steps.metro_cache.outputs.dir }}
           key: ${{ steps.metro_restore.outputs.cache-primary-key }}
+
+      # The app's imports are not among the digested inputs: a package the bundle starts shipping
+      # without a lockfile change (a first import of an installed package) is caught here, against
+      # the source map of the bundle this build wrote. The list is then generated from that map,
+      # keeping its Android section (the digest covers what decides it), and the bundle rebuilt
+      # around it. A package the bundle stops shipping stays listed until the inputs change.
+      - name: Check the licences list names every package of the bundle
+        id: licences_check
+        working-directory: apps/mobile
+        run: |
+          map="$PWD/android/app/build/intermediates/sourcemaps/react/release/index.android.bundle.packager.map"
+          status=0
+          node ../../scripts/generate-licences.mjs --check-bundle "$map" || status=$?
+          [ "$status" -eq 0 ] && exit 0
+          [ "$status" -eq 3 ] || exit "$status"
+          echo "::warning::The bundle ships packages the licences list does not name: generating the list from this bundle and rebuilding it."
+          node ../../scripts/generate-licences.mjs --sourcemap "$map"
+          (cd android && ./gradlew :app:bundleRelease)
+          node ../../scripts/generate-licences.mjs --check-bundle "$map"
+          echo "regenerated=true" >> "$GITHUB_OUTPUT"
+
+      - name: Save the licences list
+        if: steps.licences_restore.outputs.cache-matched-key == '' || steps.licences_check.outputs.regenerated == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: apps/mobile/constants/licences.generated.json
+          key: licences-${{ steps.licences_inputs.outputs.digest }}-${{ github.run_id }}
 
       # Play refuses a bundle holding a 64-bit native library linked for 4 KB pages, and a 16 KB
       # device cannot load one. Prebuilt packages ship libraries too, so the finished bundle is the

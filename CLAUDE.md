@@ -101,7 +101,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 
 - **Brand images come from `scripts/generate-brand-assets.py`**, never a hand-edited PNG.
 - **`/privacy` and `/terms` are a contract with every installed build**: never renamed, translated or locale-prefixed; a domain move edits `constants/legal.ts` and `SITE.url` together.
-- **Open-source notices are generated, never written** (`scripts/generate-licences.mjs`): never hand-edit `licences.generated.json` or drop its generation from a build. Vendored C/C++ sits in `third_party/<lib>/` with a `NOTICE.md` (`# Name`, `- Licence:`, `- URL:`).
+- **Open-source notices are generated, never written** (`scripts/generate-licences.mjs`): never hand-edit `licences.generated.json` or drop its generation from a build. **A file the generator starts reading joins its `LIST_INPUTS`**: the release reuses the last list while their digest holds, checking only the bundle's packages against it. Vendored C/C++ sits in `third_party/<lib>/` with a `NOTICE.md` (`# Name`, `- Licence:`, `- URL:`).
 
 ## Layout and styling
 

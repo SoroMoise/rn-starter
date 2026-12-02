@@ -16,6 +16,33 @@ const INIT_SCRIPT = path.join(DATA, 'android-licences.init.gradle')
 const IN_HOUSE_MODULES = path.join(MOBILE, 'modules')
 const FONTS = path.join(MOBILE, 'assets/fonts')
 const RN = path.join(ROOT, 'node_modules/react-native')
+const APP_CONFIG = 'apps/mobile/app.config.js'
+const RELEASE_VERSION_LINE = /const version = '[^']*'/
+
+// Every tracked file the list is generated from, the app's own imports excepted: the release
+// reuses an earlier release's list while their digest (--inputs-digest) holds, so a file this
+// script starts reading that is missing here ships a stale list, and nothing says so. The
+// imports are checked against the release bundle instead (--check-bundle). A glob may match
+// nothing yet: it names what an app adds later.
+const LIST_INPUTS = [
+  'pnpm-lock.yaml',
+  'package.json',
+  'pnpm-workspace.yaml',
+  '.npmrc',
+  'patches',
+  'scripts/generate-licences.mjs',
+  'scripts/licences',
+  'apps/mobile/package.json',
+  APP_CONFIG,
+  'apps/mobile/plugins',
+  ':(glob)apps/mobile/react-native.config.js',
+  ':(glob)apps/mobile/assets/fonts/**',
+  ':(glob,icase)apps/mobile/**/*.[ot]tf',
+  ':(glob)apps/mobile/modules/*/package.json',
+  ':(glob)apps/mobile/modules/*/expo-module.config.json',
+  ':(glob)apps/mobile/modules/*/android/*.gradle*',
+  ':(glob)apps/mobile/modules/**/third_party/**',
+]
 
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(name)
@@ -184,9 +211,11 @@ function run({ command, commandArgs, cwd }) {
   return result.stdout
 }
 
+const sourceMapSources = (file) => JSON.parse(read(path.resolve(file))).sources
+
 function bundleSources() {
   const given = option('--sourcemap')
-  if (given) return JSON.parse(read(path.resolve(given))).sources
+  if (given) return sourceMapSources(given)
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'licences-export-'))
   console.log('exporting the Android bundle with its source map…')
   run({
@@ -208,7 +237,7 @@ function bundleSources() {
     const jsDir = path.join(outDir, '_expo/static/js/android')
     const map = fs.readdirSync(jsDir).find((file) => file.endsWith('.js.map'))
     if (!map) throw new Error('expo export wrote no source map')
-    return JSON.parse(read(path.join(jsDir, map))).sources
+    return sourceMapSources(path.join(jsDir, map))
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true })
   }
@@ -981,7 +1010,67 @@ function previousAndroid(previous) {
   }
 }
 
+function trackedFiles(pathspec) {
+  return run({ command: 'git', commandArgs: ['ls-files', '-z', '--', pathspec], cwd: ROOT })
+    .split('\0')
+    .filter(Boolean)
+}
+
+function inputsDigest() {
+  const files = new Set()
+  for (const pathspec of LIST_INPUTS) {
+    const matched = trackedFiles(pathspec)
+    if (matched.length === 0 && !pathspec.startsWith(':(glob')) {
+      throw new Error(`LIST_INPUTS names ${pathspec}, which matches no tracked file`)
+    }
+    for (const file of matched) files.add(file)
+  }
+  const hash = createHash('sha256')
+  for (const file of [...files].sort()) {
+    const content = fs.readFileSync(path.join(ROOT, file))
+    hash.update(`${file}\0`)
+    hash.update(
+      file === APP_CONFIG
+        ? content.toString('utf8').replace(RELEASE_VERSION_LINE, "const version = ''")
+        : content
+    )
+    hash.update('\0')
+  }
+  return hash.digest('hex')
+}
+
+function checkBundle(sourceMap) {
+  const listed = new Map()
+  for (const entry of JSON.parse(read(OUTPUT)).sections.app) {
+    const versions = listed.get(entry.name) ?? new Set()
+    for (const version of entry.version.split(', ')) versions.add(version)
+    listed.set(entry.name, versions)
+  }
+  const shipped = [...packageRootsOfSources(sourceMapSources(sourceMap))]
+    .filter((root) => !isInHouse(root))
+    .map((root) => JSON.parse(read(path.join(root, 'package.json'))))
+  const missing = shipped
+    .filter(({ name, version }) => !listed.get(name)?.has(version))
+    .map(({ name, version }) => `${name}@${version}`)
+    .sort()
+  if (missing.length === 0) {
+    console.log(`${relative(OUTPUT)} names the ${shipped.length} packages of the bundle`)
+    return true
+  }
+  for (const name of missing) console.error(`not in ${relative(OUTPUT)}: ${name}`)
+  return false
+}
+
 async function main() {
+  if (flag('--inputs-digest')) {
+    console.log(inputsDigest())
+    return
+  }
+  const bundleToCheck = option('--check-bundle')
+  if (bundleToCheck) {
+    if (!checkBundle(bundleToCheck)) process.exitCode = 3
+    return
+  }
   if (flag('--fetch')) await fetchTexts(textSources())
   const previous = fs.existsSync(OUTPUT) ? JSON.parse(read(OUTPUT)) : null
   const sources = bundleSources()

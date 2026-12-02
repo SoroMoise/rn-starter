@@ -203,6 +203,7 @@ report.
 | Parameter | Scope | Sent with | Meaning |
 |---|---|---|---|
 | `is_premium` | User | user property | `true` while the install holds the Pro entitlement |
+| `pro_period` | User | user property | Where the install's Pro entitlement stands: none, trial, intro (an introductory price) or paid |
 | `preferred_language` | User | user property | The app's language |
 | `store_tester` | User | user property | `true` once RevenueCat reports a sandbox purchase on the install: a store license tester, left out of revenue analyses |
 | `test_lab` | User | user property | `true` on a Firebase Test Lab device: a run of Play's pre-launch report, left out of every analysis |
@@ -220,8 +221,10 @@ report.
 | `default_plan` | Event | `paywall_shown` | Plan the paywall preselected |
 | `selected_plan` | Event | `paywall_dismissed` | Plan selected when the paywall closed, or none |
 | `has_trial_offer` | Event | `paywall_shown` | Whether a plan on the paywall offered a free trial |
+| `has_trial` | Event | `purchase_started`, `purchase_cancelled` | Whether the plan the purchase started on offers a free trial |
 | `trial_started` | Event | `purchase_completed` | Whether the purchase began a free trial |
 | `sandbox` | Event | `purchase_completed` | Whether the store reports the purchase as a test, never charged |
+| `how` | Event | `paywall_dismissed` | How the paywall was left unbought: close_button (its ✕), back (Android's back key), swipe (iOS's swipe down), lifetime_declined |
 | `lifetime_offer_shown` | Event | `paywall_dismissed` | Whether the paywall closed after offering the lifetime purchase |
 | `error_code` | Event | `purchase_failed`, `restore_purchases_failed`, `review_flow_failed` | Store or review failure code |
 | `moment` | Event | `rating_ask_shown`, `rating_ask_suppressed` | Where the rating ask was considered |
@@ -235,8 +238,9 @@ report.
 
 Not to register: `platform` and `app_version` (Google Analytics has its own *Platform* and *App
 version*), `currency` (read with the revenue), and the numbers measured rather than cut on
-(`duration_s`, `time_on_paywall_s`, `revenue`, `price`, counts), each a custom metric the day a
-report needs one. A standard property holds 50 event-scoped and 25 user-scoped dimensions.
+(`duration_s`, `time_on_paywall_s`, `time_in_store_s`, `revenue`, `price`, counts), each a custom
+metric the day a report needs one. A standard property holds 50 event-scoped and 25 user-scoped
+dimensions.
 
 The funnel events (`SESSION_STAMPED_EVENTS`: `onboarding_completed`, `action_performed`,
 `paywall_shown`, `paywall_dismissed` and every `purchase_*`) carry `session_count` and
@@ -255,6 +259,10 @@ development build sends nothing), `adb shell setprop debug.firebase.analytics.ap
 and check in *DebugView* that the funnel events carry `session_count` and `days_since_install`,
 and that a license tester's purchase sets `store_tester` and sends `sandbox` = `true`. `test_lab`
 shows on no phone: it appears with the pre-launch report's installs, a day or so after an upload.
+On the paywall, the ✕, the back key and the lifetime offer's decline send `paywall_dismissed` with
+`how` close_button, back and lifetime_declined; backing out of the store's sheet sends
+`purchase_cancelled` with `has_trial` and `time_in_store_s`; a tester's trial sets `pro_period` to
+trial.
 
 ---
 

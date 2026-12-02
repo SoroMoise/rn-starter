@@ -55,6 +55,8 @@ type AppContext = {
   isPremium: boolean
 }
 
+export type PaywallExit = 'close_button' | 'back' | 'swipe' | 'lifetime_declined'
+
 export type AnalyticsEventMap = {
   app_session_started: {
     language: string
@@ -142,6 +144,7 @@ export type AnalyticsEventMap = {
   } & SessionParams
   paywall_dismissed: {
     source: PaywallSource
+    how: PaywallExit
     time_on_paywall_s: number
     selected_plan: PlanPeriod | 'none'
     lifetime_offer_shown: boolean
@@ -164,6 +167,7 @@ export type AnalyticsEventMap = {
     surface: PurchaseSurface
     product_id: string
     offering_id: string
+    has_trial: boolean
   } & SessionParams
   purchase_pending: {
     plan: PlanPeriod
@@ -194,6 +198,8 @@ export type AnalyticsEventMap = {
     plan: PlanPeriod
     source: PaywallSource
     surface: PurchaseSurface
+    has_trial: boolean
+    time_in_store_s: number
   } & SessionParams
   restore_purchases_completed: {
     outcome: 'restored' | 'already_premium' | 'nothing_found'

@@ -1,5 +1,5 @@
 import type { PaywallSource } from '@/constants/purchases'
-import { analyticsService } from '@/services/api/analyticsService'
+import { analyticsService, type PaywallExit } from '@/services/api/analyticsService'
 import { engagementService } from '@/services/api/engagementService'
 import { engagementStorage } from '@/services/storage/domains/engagement'
 import type { OfferingPlan, PlanPeriod } from '@/utils/offerings'
@@ -39,17 +39,20 @@ export const paywallAnalytics = {
 
   trackDismissed({
     source,
+    how,
     openedAtMs,
     selectedPlan,
     lifetimeOfferShown,
   }: {
     source: PaywallSource
+    how: PaywallExit
     openedAtMs: number
     selectedPlan: PlanPeriod | null
     lifetimeOfferShown: boolean
   }): void {
     analyticsService.track('paywall_dismissed', {
       source,
+      how,
       time_on_paywall_s: Math.round((Date.now() - openedAtMs) / 1000),
       selected_plan: selectedPlan ?? 'none',
       lifetime_offer_shown: lifetimeOfferShown,

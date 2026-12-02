@@ -16,11 +16,12 @@ import { usePremium } from '@/hooks/usePremium'
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout'
 import { useThemedColor } from '@/hooks/useThemedColor'
 import { ModalToastViewport } from '@/providers/ToastProvider'
+import type { PaywallExit } from '@/services/api/analyticsService'
 import { paywallAnalytics } from '@/services/api/paywallAnalytics'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -32,6 +33,7 @@ type PaywallModalProps = {
 
 const CONTENT_HORIZONTAL_PADDING = 15
 const HERO_MAX_VIEWPORT_RATIO = 0.42
+const SHEET_DISMISS_GESTURE: PaywallExit = Platform.OS === 'ios' ? 'swipe' : 'back'
 
 export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
   const { t } = useTranslation()
@@ -69,9 +71,10 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
     }
   }, [visible])
 
-  const dismiss = () => {
+  const dismiss = (how: PaywallExit) => {
     paywallAnalytics.trackDismissed({
       source,
+      how,
       openedAtMs: paywallOpenTimeRef.current,
       selectedPlan: selectedPlan?.period ?? null,
       lifetimeOfferShown: isLifetimeOfferVisible,
@@ -80,13 +83,13 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
     onClose()
   }
 
-  const handleClose = () => {
+  const handleClose = (how: PaywallExit) => {
     if (lifetimeOffer && !isLifetimeOfferVisible) {
       setLifetimeOfferVisible(true)
       paywallAnalytics.trackLifetimeOfferShown({ source, plan: lifetimeOffer })
       return
     }
-    dismiss()
+    dismiss(how)
   }
 
   return (
@@ -94,14 +97,14 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
       visible={visible}
       animationType="slide"
       presentationStyle="pageSheet"
-      onRequestClose={handleClose}>
+      onRequestClose={() => handleClose(SHEET_DISMISS_GESTURE)}>
       <GestureHandlerRootView style={[styles.container, isDark && styles.containerDark]}>
         <View
           className="absolute inset-x-0 z-10 items-end pb-2"
           style={[styles.header, { top: Math.max(insets.top, 8) }]}
           importantForAccessibility={paywallA11y}>
           <Pressable
-            onPress={handleClose}
+            onPress={() => handleClose('close_button')}
             className="p-1"
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             accessibilityRole="button"
@@ -183,7 +186,11 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
           <PaywallLegalLinks origin={{ source, surface: 'paywall' }} />
         </ScrollView>
         {isLifetimeOfferVisible && lifetimeOffer ? (
-          <LifetimeOfferCard plan={lifetimeOffer} source={source} onDecline={dismiss} />
+          <LifetimeOfferCard
+            plan={lifetimeOffer}
+            source={source}
+            onDecline={() => dismiss('lifetime_declined')}
+          />
         ) : null}
         <ModalToastViewport active={visible} />
       </GestureHandlerRootView>

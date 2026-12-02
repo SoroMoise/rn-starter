@@ -31,6 +31,13 @@ const FAILURE_BY_CODE: Partial<Record<string, PurchaseFailure>> = {
   [PURCHASES_ERROR_CODE.API_ENDPOINT_BLOCKED]: 'network',
 }
 
+export type ProPeriod = 'none' | 'trial' | 'intro' | 'paid'
+
+const PRO_PERIOD_BY_TYPE: Partial<Record<string, ProPeriod>> = {
+  TRIAL: 'trial',
+  INTRO: 'intro',
+}
+
 function classifyError(error: unknown): PurchaseFailure {
   const e = error as Partial<PurchasesError> | undefined
   if (e?.userCancelled === true) return 'cancelled'
@@ -63,6 +70,12 @@ export const purchaseService = {
 
   isPremiumActive({ customerInfo }: { customerInfo: CustomerInfo }): boolean {
     return !!customerInfo.entitlements.active[ENTITLEMENT_PREMIUM]
+  },
+
+  proPeriod({ customerInfo }: { customerInfo: CustomerInfo }): ProPeriod {
+    const entitlement = customerInfo.entitlements.active[ENTITLEMENT_PREMIUM]
+    if (!entitlement) return 'none'
+    return PRO_PERIOD_BY_TYPE[entitlement.periodType] ?? 'paid'
   },
 
   async getOfferings(): Promise<PurchasesOfferings> {

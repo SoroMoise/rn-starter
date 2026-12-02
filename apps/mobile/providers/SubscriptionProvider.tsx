@@ -171,6 +171,10 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       setManagementUrl(purchaseService.managementUrl({ customerInfo }))
       setActiveSubscription(plan)
       analyticsService.updateContext({ isPremium: isActive })
+      void analyticsService.setUserProperty({
+        name: 'pro_period',
+        value: purchaseService.proPeriod({ customerInfo }),
+      })
       if (purchaseService.hasSandboxPurchase({ customerInfo })) {
         void analyticsService.setUserProperty({ name: 'store_tester', value: 'true' })
       }
@@ -256,12 +260,14 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       const offeringId = plan.pkg.presentedOfferingContext?.offeringIdentifier ?? NO_OFFERING
 
       setIsLoadingPurchase(true)
+      const startedAtMs = Date.now()
       analyticsService.track('purchase_started', {
         plan: plan.period,
         source,
         surface,
         product_id: product.identifier,
         offering_id: offeringId,
+        has_trial: plan.hasTrial,
       })
 
       try {
@@ -301,7 +307,13 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       } catch (e) {
         const reason = purchaseService.reportFailure({ error: e, source: 'purchase' })
         if (reason === 'cancelled') {
-          analyticsService.track('purchase_cancelled', { plan: plan.period, source, surface })
+          analyticsService.track('purchase_cancelled', {
+            plan: plan.period,
+            source,
+            surface,
+            has_trial: plan.hasTrial,
+            time_in_store_s: Math.round((Date.now() - startedAtMs) / 1000),
+          })
           return
         }
         if (reason === 'pending') {

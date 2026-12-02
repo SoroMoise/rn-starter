@@ -3,14 +3,15 @@ import { PAYWALL_HERO_HEIGHT, PaywallHero } from '@/components/paywall/PaywallHe
 import { PaywallLegalLinks } from '@/components/paywall/PaywallLegalLinks'
 import { PaywallPerks } from '@/components/paywall/PaywallPerks'
 import { PaywallPlanCard } from '@/components/paywall/PaywallPlanCard'
-import { PaywallTrustRow } from '@/components/paywall/PaywallTrustRow'
+import {
+  PaywallPurchaseFooter,
+  type PaywallPurchase,
+} from '@/components/paywall/PaywallPurchaseFooter'
 import { PriceRetryNotice } from '@/components/paywall/PriceRetryNotice'
-import { GradientButton } from '@/components/ui/GradientButton'
 import { ThemedText } from '@/components/ui/ThemedText'
 import Colors from '@/constants/Colors'
 import { UI_CONFIG } from '@/constants/config'
 import type { PaywallSource } from '@/constants/purchases'
-import { GRADIENTS } from '@/constants/uiColors'
 import { usePaywallPlans } from '@/hooks/usePaywallPlans'
 import { usePremium } from '@/hooks/usePremium'
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout'
@@ -21,7 +22,15 @@ import { paywallAnalytics } from '@/services/api/paywallAnalytics'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -39,6 +48,7 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
   const { t } = useTranslation()
   const isDark = useThemedColor()
   const insets = useSafeAreaInsets()
+  const { fontScale } = useWindowDimensions()
   const { height: screenHeight, isLargeScreen } = useResponsiveLayout()
   const { isPremium, lifetimeOffer } = usePremium()
   const {
@@ -59,6 +69,14 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
   const paywallOpenTimeRef = useRef<number>(0)
   const [isLifetimeOfferVisible, setLifetimeOfferVisible] = useState(false)
   const paywallA11y = isLifetimeOfferVisible ? 'no-hide-descendants' : 'auto'
+  const isFooterPinned = hasPrices && fontScale <= UI_CONFIG.LARGE_TEXT_FONT_SCALE
+  const purchase: PaywallPurchase = {
+    plan: selectedPlan,
+    ctaLabel,
+    legalNote,
+    isLoading: isLoadingPurchase,
+    onPurchase: () => void purchaseSelected(),
+  }
 
   useEffect(() => {
     if (isPremium && visible) onClose()
@@ -117,9 +135,12 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
 
         <ScrollView
           importantForAccessibility={paywallA11y}
-          className="w-full self-center"
+          className="w-full flex-1 self-center"
           style={styles.scrollColumn}
-          contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}
+          contentContainerStyle={[
+            styles.scroll,
+            { paddingBottom: isFooterPinned ? 16 : insets.bottom + 40 },
+          ]}
           showsVerticalScrollIndicator={false}>
           <View className="mb-2" style={styles.hero}>
             <PaywallHero
@@ -144,7 +165,7 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
             </View>
           ) : (
             <>
-              <View className="mb-5 mt-2" accessibilityRole="radiogroup">
+              <View className="mb-3 mt-2" accessibilityRole="radiogroup">
                 {options.map((option) => (
                   <PaywallPlanCard
                     key={option.plan.id}
@@ -160,31 +181,17 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
                 ))}
               </View>
 
-              <GradientButton
-                onPress={() => void purchaseSelected()}
-                colors={GRADIENTS.pro}
-                isLoading={isLoadingPurchase}
-                disabled={!selectedPlan}
-                gradientStyle={styles.ctaGradient}>
-                <ThemedText color="inverse" weight="bold">
-                  {ctaLabel}
-                </ThemedText>
-              </GradientButton>
-
-              <View className="mt-3.5">
-                <PaywallTrustRow plan={selectedPlan} />
-              </View>
+              {isFooterPinned ? null : <PaywallPurchaseFooter purchase={purchase} pinned={false} />}
             </>
           )}
 
-          {legalNote ? (
-            <ThemedText variant="caption" color="muted" align="center" className="mb-4 mt-3.5">
-              {legalNote}
-            </ThemedText>
-          ) : null}
-
           <PaywallLegalLinks origin={{ source, surface: 'paywall' }} />
         </ScrollView>
+        {isFooterPinned ? (
+          <View importantForAccessibility={paywallA11y}>
+            <PaywallPurchaseFooter purchase={purchase} pinned />
+          </View>
+        ) : null}
         {isLifetimeOfferVisible && lifetimeOffer ? (
           <LifetimeOfferCard
             plan={lifetimeOffer}
@@ -217,8 +224,5 @@ const styles = StyleSheet.create({
   },
   hero: {
     marginHorizontal: -CONTENT_HORIZONTAL_PADDING,
-  },
-  ctaGradient: {
-    minHeight: 54,
   },
 })

@@ -57,6 +57,10 @@ export const purchaseService = {
     return customerInfo.managementURL
   },
 
+  hasSandboxPurchase({ customerInfo }: { customerInfo: CustomerInfo }): boolean {
+    return Object.values(customerInfo.entitlements.all).some((entitlement) => entitlement.isSandbox)
+  },
+
   isPremiumActive({ customerInfo }: { customerInfo: CustomerInfo }): boolean {
     return !!customerInfo.entitlements.active[ENTITLEMENT_PREMIUM]
   },

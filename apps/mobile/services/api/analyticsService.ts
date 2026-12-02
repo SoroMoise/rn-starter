@@ -181,6 +181,7 @@ export type AnalyticsEventMap = {
     paywall_count: number
     total_actions: number
     trial_started: boolean
+    sandbox: boolean
   } & SessionParams
   purchase_failed: {
     plan: PlanPeriod

@@ -171,6 +171,9 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       setManagementUrl(purchaseService.managementUrl({ customerInfo }))
       setActiveSubscription(plan)
       analyticsService.updateContext({ isPremium: isActive })
+      if (purchaseService.hasSandboxPurchase({ customerInfo })) {
+        void analyticsService.setUserProperty({ name: 'store_tester', value: 'true' })
+      }
 
       return { isPremium: isActive, plan }
     },
@@ -291,6 +294,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
           currency: product.currencyCode,
           ...conversionContext,
           trial_started: plan.hasTrial,
+          sandbox: purchaseService.hasSandboxPurchase({ customerInfo }),
         })
 
         if (applied.isPremium) showToast({ message: t('paywall.welcomePro'), type: 'success' })

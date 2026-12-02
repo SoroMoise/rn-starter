@@ -148,7 +148,7 @@ does:
 | `apps/mobile/google-services.json` | The Android prebuild refuses. The example, which `setup.sh` names after your package, is enough to build and launch; analytics and crash reports go nowhere until it is the one the Firebase Console gives you. |
 | `apps/mobile/GoogleService-Info.plist` | The iOS prebuild refuses, and `pnpm --filter mobile preb` prebuilds both platforms. There is no example: use `preb:android` until the Firebase project exists. |
 | AdMob ids | Nothing in development: every placement serves Google's test ads. A release requests nothing from a unit left pending, and the release workflow refuses Google's sample app id. |
-| RevenueCat keys | The paywall and the onboarding's premium step say the offer is unavailable and offer a retry. `FORCE_PRO=true` in `.env` walks the Pro paths meanwhile. |
+| RevenueCat keys | The paywall and the onboarding's premium step say the offer is unavailable and offer a retry. `FORCE_PRO=true` in `.env` walks the Pro paths meanwhile. A release build warns about a missing or placeholder Android key. |
 | `BACKEND_URL`, `BACKEND_API_KEY` | Nothing until the app calls its backend: the first call throws, naming both. |
 | The website and the support address | The legal links open the placeholder domain; the release workflow refuses it. |
 | `apps/mobile/keystore.properties` | Nothing until a release build, which fails on purpose and says what to write. |
@@ -260,7 +260,7 @@ The Play Developer API only publishes to an app that already holds a build, so t
 | `ANDROID_KEY_PASSWORD` | the key's password | `KEY_PASSWORD` |
 | `PLAY_SERVICE_ACCOUNT_JSON` | the Play Developer API key | the service account's JSON key |
 
-The workflow also refuses to publish with Google's sample AdMob app id still in `app.config.js`, with the template's placeholder site or support address still in `apps/mobile/constants/legal.ts`, or with a bundle whose 64-bit native libraries (`arm64-v8a`; `armeabi-v7a` is outside Play's rule) are not aligned to 16 KB. It regenerates the licences list before the bundle, so each release ships the notices of what it carries; that file is a build input and is not committed back.
+The workflow also refuses to publish with Google's sample AdMob app id still in `app.config.js`, with the template's placeholder site or support address still in `apps/mobile/constants/legal.ts`, or with a bundle whose 64-bit native libraries (`arm64-v8a`; `armeabi-v7a` is outside Play's rule) are not aligned to 16 KB. It only **warns** when `REVENUECAT_ANDROID_API_KEY` is missing, empty or still `goog_XXXX`: that build's paywall sells nothing, but Play lets the Pro products be created only once a build is on a track. It regenerates the licences list before the bundle, so each release ships the notices of what it carries; that file is a build input and is not committed back.
 
 A release build made on your machine (`build:aab`, `build:install`) refuses the same development overrides as the workflow, wherever they are set: `.env`, `.env.local` or the shell: it stops before compiling and names the variable. Set it back to empty (or `false` for `FORCE_*`) and build again.
 

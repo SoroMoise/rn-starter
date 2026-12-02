@@ -21,7 +21,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 - **Never hand-edit `android/`** (prebuild regenerates it): a config plugin in `apps/mobile/plugins/`. **A file a plugin reads joins `withPrebuildStamp`'s inputs**: `preBuild` refuses a tree generated from other inputs, since `expo run:android` prebuilds only a missing `android/` and `build:aab` calls Gradle directly; a release step writing a stamped file runs before the prebuild.
 - **Never `./gradlew clean`** (it wipes codegen under `node_modules/`): `pnpm --filter mobile preb:android --clean`.
 - **Release signing is `withAndroidSigning`** (`keystore.properties`; else the debug keystore, which Play refuses).
-- **A release build refuses `FORCE_FREE`/`FORCE_PRO` or a consent test aid** (`withReleaseEnvGuard`); no bypass: Pro in a release comes from a license tester's purchase.
+- **A release build refuses `FORCE_FREE`/`FORCE_PRO` or a consent test aid** (`withReleaseEnvGuard`); no bypass: Pro in a release comes from a license tester's purchase. A missing or placeholder `REVENUECAT_ANDROID_API_KEY` only warns (Play lets the products exist only once a build is on a track).
 - **`withCrashlyticsMapping` uploads only when `CI=true`** (a local build must not replace the live mapping).
 - **Every 64-bit native library is aligned to 16 KB** (Play refuses the bundle, a 16 KB device cannot load it): the release checks the AAB with `scripts/check-16kb-alignment.sh` before publishing; a local module's CMake passes `-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON` itself (React Native's Gradle plugin gives it to the app project only).
 - **Import an icon family by subpath** (`@expo/vector-icons/Ionicons`): `withAndroidFontFilter` strips fonts outside `KEEP_FONTS`.

@@ -215,7 +215,7 @@ jobs:
           MOBILE_DOTENV: ${{ secrets.MOBILE_DOTENV }}
         run: printf '%s' "$MOBILE_DOTENV" > .env
 
-      - name: Refuse development overrides
+      - name: Check the release environment
         working-directory: apps/mobile
         run: node scripts/check-release-env.js
 

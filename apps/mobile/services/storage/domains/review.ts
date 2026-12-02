@@ -16,10 +16,19 @@ export const reviewStorage = {
 
   getRequestCount: (): number => getNumber(KEYS.REVIEW_REQUEST_COUNT),
   getLastRequestAt: (): number => getNumber(KEYS.REVIEW_LAST_REQUEST_AT),
+  getUnseenCount: (): number => getNumber(KEYS.REVIEW_UNSEEN_COUNT),
+  getLastUnseenAt: (): number => getNumber(KEYS.REVIEW_LAST_UNSEEN_AT),
 
   recordRequest({ index, at }: { index: number; at: number }): void {
     mmkv.set(KEYS.REVIEW_REQUEST_COUNT, index.toString())
     mmkv.set(KEYS.REVIEW_LAST_REQUEST_AT, at.toString())
+    mmkv.delete(KEYS.REVIEW_UNSEEN_COUNT)
+    mmkv.delete(KEYS.REVIEW_LAST_UNSEEN_AT)
+  },
+
+  recordUnseen({ at }: { at: number }): void {
+    mmkv.set(KEYS.REVIEW_UNSEEN_COUNT, (getNumber(KEYS.REVIEW_UNSEEN_COUNT) + 1).toString())
+    mmkv.set(KEYS.REVIEW_LAST_UNSEEN_AT, at.toString())
   },
 
   getArmed: (): boolean => getBoolean(KEYS.REVIEW_REQUEST_ARMED),

@@ -8,6 +8,8 @@ export type ReviewRequestState = {
   optedOut: boolean
   requestCount: number
   lastRequestAt: number
+  unseenCount: number
+  lastUnseenAt: number
   daysSinceInstall: number
   sessionCount: number
   totalActions: number
@@ -23,6 +25,7 @@ export type ReviewSuppressionReason =
   | 'opted_out'
   | 'request_cap'
   | 'cooldown'
+  | 'unseen_wait'
   | 'too_new'
   | 'not_enough_sessions'
   | 'not_enough_actions'
@@ -45,6 +48,12 @@ export function refusalOutlivesSession(reason: ReviewSuppressionReason): boolean
   )
 }
 
+function unseenWaitMs(unseenCount: number): number {
+  const c = REVIEW_REQUEST_CONFIG
+  const days = Math.min(c.unseenRetryDays * Math.pow(2, unseenCount - 1), c.unseenRetryMaxDays)
+  return days * DAY_MS
+}
+
 export function evaluateReviewRequest(state: ReviewRequestState): ReviewRequestDecision {
   const c = REVIEW_REQUEST_CONFIG
 
@@ -59,6 +68,10 @@ export function evaluateReviewRequest(state: ReviewRequestState): ReviewRequestD
   const cooldownMs = c.cooldownDays * Math.pow(c.backoffMultiplier, requestsInStreak) * DAY_MS
   if (state.lastRequestAt > 0 && sinceLastRequest < cooldownMs) {
     return { show: false, reason: 'cooldown' }
+  }
+
+  if (state.unseenCount > 0 && state.now - state.lastUnseenAt < unseenWaitMs(state.unseenCount)) {
+    return { show: false, reason: 'unseen_wait' }
   }
 
   if (state.daysSinceInstall < c.minDaysSinceInstall) return { show: false, reason: 'too_new' }

@@ -91,9 +91,10 @@ Rules that follow, and that the code enforces:
 
 - **One automatic interruption per session, all types included.** The contextual paywall, the
   interstitial and the rating ask share one budget; a session that had its contextual paywall
-  gets no interstitial, and the other way round. A paywall the user opens spends nothing. The
-  order is paywall, then interstitial, then rating, which an action only arms; the ask is raised
-  when the user comes back, and never within two minutes of an interstitial
+  gets no interstitial, and the other way round. A paywall the user opens spends nothing, nor
+  does a rating card Play skipped (its quota, a build it didn't install): the interruption is
+  handed back. The order is paywall, then interstitial, then rating, which an action only arms;
+  the ask is raised when the user comes back, and never within two minutes of an interstitial
   (`REVIEW_REQUEST_CONFIG.adQuietSeconds`).
 - **A slot is spent on what the user actually saw.** `showInterstitialAd()` resolves on `CLOSED`,
   not on the native `show()`, which resolves the moment the ad is handed to the activity. Only a

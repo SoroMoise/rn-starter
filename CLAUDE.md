@@ -89,6 +89,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 - **Play forbids pre-filtering the review**: `requestNativeReview()` and Play's card are the whole ask.
 - **One pure policy decides** (`evaluateReviewRequest`); ask where the app just delivered something, never inside a task.
 - **`requestNativeReview()` for automatic flows only**; a tap calls `openStoreListing()`.
+- **Only a card Play showed is an attempt** (the app left the foreground during the call; iOS can't tell, so every call counts there): an unseen one spends no cooldown, hands the session's interruption back and disarms the ask, which waits 7 days, doubling to 56 (`unseen_wait`), never retrying in the same session.
 - **`softResetDays` must stay above `cooldownDays × backoffMultiplier^(requestCap − 1)`**, or the cap never binds.
 
 ## Brand and legal

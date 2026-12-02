@@ -30,6 +30,8 @@ export function useRatingPrompt() {
           optedOut: reviewStorage.isOptedOut(),
           requestCount: reviewStorage.getRequestCount(),
           lastRequestAt: reviewStorage.getLastRequestAt(),
+          unseenCount: reviewStorage.getUnseenCount(),
+          lastUnseenAt: reviewStorage.getLastUnseenAt(),
           daysSinceInstall,
           sessionCount,
           totalActions,
@@ -59,13 +61,19 @@ export function useRatingPrompt() {
         }
 
         promoCoordinator.markAutoPromoShown()
-        reviewStorage.recordRequest({ index: decision.requestIndex, at: now })
         reviewStorage.setArmed(false)
         analyticsService.track('rating_ask_shown', {
           ...context,
           request_index: decision.requestIndex,
         })
-        await requestNativeReview()
+        const result = await requestNativeReview()
+        if (result === 'displayed') {
+          reviewStorage.recordRequest({ index: decision.requestIndex, at: now })
+          return decision
+        }
+        promoCoordinator.releaseAutoPromo()
+        if (result === 'app_backgrounded') reviewStorage.setArmed(true)
+        else reviewStorage.recordUnseen({ at: now })
         return decision
       } catch (err) {
         crashlyticsService.recordError(err, { source: 'useRatingPrompt.maybeAskForRating' })

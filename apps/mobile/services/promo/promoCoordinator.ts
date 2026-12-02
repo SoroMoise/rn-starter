@@ -37,6 +37,10 @@ export const promoCoordinator = {
     autoPromoShownThisSession = true
   },
 
+  releaseAutoPromo(): void {
+    autoPromoShownThisSession = false
+  },
+
   resetSession(): void {
     autoPromoShownThisSession = false
   },

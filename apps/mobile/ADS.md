@@ -136,8 +136,10 @@ the button names the reward before anything plays (`settings.watchAdButton`).
   environment. Anywhere else its button could only say that no ad is available, and before the
   store has answered a subscriber would see the offer flash. The ad-free window is the one gate it
   leaves out: the section answers it itself, the button showing the time left.
-- Reward: `AD_REWARDED_FREE_DURATION_MINUTES` (60) of no ads, added to whatever is left of an open
-  window and capped at `AD_REWARDED_FREE_MAX_MINUTES` (a day): `AdFreeProvider.activateAdFreeReward`.
+- Reward: `freeTier().adFreeMinutes` of no ads (`AD_REWARDED_FREE_DURATION_MINUTES`, 60, unless
+  `free_ad_free_minutes` is published), added to whatever is left of an open window and capped at
+  `AD_REWARDED_FREE_MAX_MINUTES` (a day): `AdFreeProvider.activateAdFreeReward`. The figure is fixed
+  for a launch (`services/freeTier.ts`), so the button names the window the video grants.
   While a window is open the button shows the time left instead of another offer.
 - The window suppresses every ad surface: banners through `useAdPlacementActive`, the interstitial
   through `recordAction`. It buys no ads and nothing else: it opens no premium feature.
@@ -186,7 +188,7 @@ take, and an incomplete env silently shipped a sibling app's release with no ads
 | `ADMOB_*_ID` | `UNIT_PENDING` | one unit per placement (§1) |
 | `AD_BANNER_INDEX_ENABLED` / `AD_BANNER_SETTINGS_ENABLED` | `true` | per-banner kill switch |
 | `AD_INTERSTITIAL_ENABLED` / `AD_REWARDED_ENABLED` | `true` | format kill switches |
-| `AD_REWARDED_FREE_DURATION_MINUTES` | `60` | ad-free window a completed video grants |
+| `AD_REWARDED_FREE_DURATION_MINUTES` | `60` | ad-free window a completed video grants, by default (read through `freeTier()`, §3) |
 | `AD_REWARDED_FREE_MAX_MINUTES` | `1440` | ceiling on the accumulated window |
 | `AD_BANNER_RESERVED_HEIGHT` | `60` | room a screen keeps below its last row while its banner shows, until a banner has reported its measured height (§4) |
 | `AD_NON_PERSONALIZED_ONLY` | `false` | every request asks for non-personalized ads only (`AD_REQUEST_OPTIONS`); `true` for an app whose audience a health or other sensitive condition defines |
@@ -197,7 +199,7 @@ take, and an incomplete env silently shipped a sibling app's release with no ads
 
 ### From Firebase Remote Config
 
-Three switches and the interstitial's cadence can be changed without a release
+Three switches, the interstitial's cadence and the rewarded window can be changed without a release
 (`constants/remoteConfig.ts`, read through `services/api/remoteTuning.ts`; README, *Firebase Remote
 Config*). A parameter that is absent, malformed or out of bounds leaves the constant above in
 force, and a value fetched at a launch applies from the next one. `adService` reads them when it
@@ -213,6 +215,7 @@ decides; the banners and the rewarded section when they render, which is never b
 | `interstitial_progressive_threshold` | 2 | 1 to 20 | `INTERSTITIAL_CADENCE.progressiveThreshold` |
 | `interstitial_ramp_up_days` | 7 | 0 to 60 | `INTERSTITIAL_CADENCE.rampUpDays` |
 | `interstitial_min_interval_s` | 90 | 30 to 3600 | `INTERSTITIAL_CADENCE.minIntervalMs`, in seconds |
+| `free_ad_free_minutes` | 60 | 5 to 1440 | `AD_REWARDED_FREE_DURATION_MINUTES`, through `freeTier()`: stored by one launch, read once by the next (README, *Firebase Remote Config*) |
 
 A switch only turns off what the code enables. **`ads_rewarded_enabled` is an emergency stop**:
 while it is off, the free plan loses the ad-free window its video grants.
@@ -230,6 +233,7 @@ window grants something, so it lives in the encrypted entitlement instance (`ser
 | `@ad_execution_count` | `KEYS.AD_EXECUTION_COUNT` | actions offered to the interstitial since the last one was seen |
 | `@ad_last_shown` | `KEYS.AD_LAST_SHOWN` | timestamp of the last interstitial seen, for the interval floor |
 | `@ad_free_until` | `KEYS.AD_FREE_UNTIL` | end of the rewarded ad-free window (encrypted instance) |
+| `@free_tier` | `KEYS.FREE_TIER` | the free tier the last Remote Config activation published, the window's length among it (encrypted instance) |
 
 The session's interruption budget and the visible surfaces are in memory (`promoCoordinator`),
 reset at every launch.
@@ -271,6 +275,7 @@ reset at every launch.
 | `components/ads/RewardedAdButton.tsx` | the Settings rewarded entry point |
 | `components/settings/AdFreeSection.tsx` | the Settings "Remove ads" section, rendered only where a video can be served |
 | `providers/AdFreeProvider.tsx` | the ad-free window: grant, accumulate, expire |
+| `services/freeTier.ts` | the window's length, fixed for a launch (`freeTier()`), and its sync from Remote Config (`syncFreeTier`) |
 
 ---
 

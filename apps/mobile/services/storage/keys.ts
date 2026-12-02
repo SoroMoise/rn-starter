@@ -1,5 +1,6 @@
 export const KEYS = {
   AD_FREE_UNTIL: '@ad_free_until',
+  FREE_TIER: '@free_tier',
   SUBSCRIPTION_EXPIRES_AT: '@subscription_expires_at',
   SUBSCRIPTION_IS_LIFETIME: '@subscription_is_lifetime',
 

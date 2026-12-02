@@ -1,4 +1,5 @@
-import { AD_REWARDED_FREE_DURATION_MINUTES, AD_REWARDED_FREE_MAX_MINUTES } from '@/constants/admob'
+import { AD_REWARDED_FREE_MAX_MINUTES } from '@/constants/admob'
+import { freeTier } from '@/services/freeTier'
 import { adFreeStorage } from '@/services/storage/domains/adFree'
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
@@ -53,7 +54,7 @@ export const AdFreeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const now = Date.now()
     const base = Math.max(adFreeStorage.getUntil() ?? 0, now)
     const until = Math.min(
-      base + AD_REWARDED_FREE_DURATION_MINUTES * 60 * 1000,
+      base + freeTier().adFreeMinutes * 60 * 1000,
       now + AD_REWARDED_FREE_MAX_MINUTES * 60 * 1000
     )
     adFreeStorage.setUntil(until)

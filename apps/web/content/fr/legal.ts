@@ -72,7 +72,7 @@ export const frLegal: LegalContent = {
       {
         title: 'Mesure d’audience et rapports de plantage',
         paragraphs: [
-          'Firebase Analytics nous indique, de façon agrégée, quelles fonctionnalités sont utilisées et où les utilisateurs s’arrêtent, pour orienter le développement là où il compte. Firebase Crashlytics signale les plantages pour que nous puissions les corriger. Firebase Remote Config nous permet d’ajuster quelques réglages de l’application sans mise à jour (quelles publicités sont actives et à quelle fréquence, quand l’application propose Pro ou demande une note) : au lancement, l’application demande ces réglages à Google, avec le même identifiant d’installation, et reçoit des nombres et des interrupteurs. Aucun des trois ne reçoit votre nom, votre adresse e-mail ou un identifiant de compte : l’application n’en définit jamais.',
+          'Firebase Analytics nous indique, de façon agrégée, quelles fonctionnalités sont utilisées et où les utilisateurs s’arrêtent, pour orienter le développement là où il compte. Firebase Crashlytics signale les plantages pour que nous puissions les corriger. Firebase Remote Config nous permet d’ajuster quelques réglages de l’application sans mise à jour (quelles publicités sont actives et à quelle fréquence, quand l’application propose Pro ou demande une note, et combien de temps une vidéo récompensée suspend les publicités) : au lancement, l’application demande ces réglages à Google, avec le même identifiant d’installation, et reçoit des nombres et des interrupteurs. Aucun des trois ne reçoit votre nom, votre adresse e-mail ou un identifiant de compte : l’application n’en définit jamais.',
         ],
       },
       {

@@ -7,7 +7,7 @@ A premium React Native / Expo monorepo boilerplate with production-grade monetiz
 ## What is inside
 
 - **Monetization**: a RevenueCat paywall rendered from the store's live offering, a contextual paywall paced by a generic action counter, AdMob (banner, interstitial, rewarded) behind Google's consent gate, a payment-problem banner and an offline allowance for subscribers
-- **Platform**: light / dark / system theme with RTL, 20 lazy-loaded languages (EN and FR as source of truth), local notifications ready to wire up (nothing asks or schedules until the app does), Play's in-app review card armed by an action, Play's flexible in-app update offered once per version, Firebase Analytics + Crashlytics, and Remote Config to tune the ad, paywall and rating cadences without a release
+- **Platform**: light / dark / system theme with RTL, 20 lazy-loaded languages (EN and FR as source of truth), local notifications ready to wire up (nothing asks or schedules until the app does), Play's in-app review card armed by an action, Play's flexible in-app update offered once per version, Firebase Analytics + Crashlytics, and Remote Config to tune the ad, paywall and rating cadences and the free tier without a release
 - **Navigation and UI**: Expo Router with a root stack over two tabs, an onboarding navigated by step name, a floating blurred tab bar, a bottom sheet and a centred dialog kept clear of the keyboard, settings rows, a thumb-sized wheel picker, a centred column on large screens, accessibility roles and labels throughout
 - **Backend (optional)**: a Cloudflare Worker (Hono) with API-key auth, a rate limiter, a server-side RevenueCat check and an FCM sender, removable in one command
 - **Website**: a static Next.js site in English and French carrying the privacy policy and terms the app links to
@@ -46,7 +46,8 @@ apps/mobile/
 │   ├── settings.tsx     # Settings tab
 │   └── licences.tsx     # Open-source licences (a stack route over the tabs)
 ├── components/          # ads/, layout/, licences/, onboarding/, paywall/, settings/, ui/
-├── constants/           # admob, config, legal, rating, remoteConfig, licences.generated.json (generated)
+├── constants/           # admob, config, freeTier, legal, rating, remoteConfig,
+│                        #   licences.generated.json (generated)
 ├── hooks/               # usePremium, useCappedByTier, useHardwareBack, useKeyboardHeight,
 │                        #   useResponsiveLayout, useSheetSnap, useTabBarPadding, ...
 ├── i18n/                # service.ts + languages/ (20 JSON files)
@@ -57,6 +58,7 @@ apps/mobile/
 │   │                    #   backendClient, contextualPaywall/, crashlyticsService, engagementService,
 │   │                    #   exampleService, paywallAnalytics, purchaseService, ratingService,
 │   │                    #   remoteConfigService, remoteTuning, rewardedAdService
+│   ├── freeTier.ts      # the free tier's figures, fixed for a launch (freeTier, syncFreeTier)
 │   ├── licences.ts      # loads and groups the generated licences list
 │   ├── notifications/   # permission, channel, daily reminders
 │   ├── promo/           # promoCoordinator (anti-stacking authority)
@@ -525,7 +527,7 @@ to exist**: a parameter that is absent, malformed or out of bounds leaves the co
 in force, which is also its default below. Create one in the Firebase Console (*Run › Remote
 Config*) only to change a value: an integer, or `false` for a switch. A launch fetches at most
 every 12 hours (every launch in a development build), and what it fetches applies from the next
-launch. Nothing there decides who is Pro.
+launch (a new install excepted, below). Nothing there decides who is Pro.
 
 | Parameter | Default | Bounds | What it tunes |
 |---|---|---|---|
@@ -546,11 +548,18 @@ launch. Nothing there decides who is Pro.
 | `rating_cooldown_days` | 14 | 1 to 180 | days after a rating ask, multiplied after each |
 | `rating_backoff_multiplier` | 3 | 1 to 5 | that multiplier |
 | `rating_soft_reset_days` | 180 | 30 to 730 | days after the last ask before a new streak |
+| `free_ad_free_minutes` | 60 | 5 to 1440 | minutes without ads a rewarded video grants |
 
 A switch turns off only what the code enables: `AD_*_ENABLED` set to `false` stays off whatever
 is published. The four rating cadence values are taken together: a set that breaks
 `rating_soft_reset_days > rating_cooldown_days × rating_backoff_multiplier^(rating_request_cap − 1)`
 falls back to the four defaults, since the cap would never bind.
+
+The free tier's figures (`free_*`) are what the app states and enforces, so they hold for a whole
+launch: `freeTier()` reads them once per launch, from what was last stored after an activation. A
+new install, with nothing stored, waits for its first fetch instead and applies it in its first
+session, unless a screen already read the tier; offline, it keeps the defaults until a launch that
+fetches.
 
 ### Environment variables: API (`apps/api/.dev.vars`)
 

@@ -72,7 +72,7 @@ export const enLegal: LegalContent = {
       {
         title: 'Analytics and crash reports',
         paragraphs: [
-          'Firebase Analytics tells us, in aggregate, which features are used and where people stop, so development goes where it matters. Firebase Crashlytics reports crashes so we can fix them. Firebase Remote Config lets us adjust a few of the app’s settings without an update (which ads are on and how often they come, when the app suggests Pro or asks for a rating): at launch the app asks Google for those settings, with the same installation identifier, and receives numbers and switches. None of the three is given your name, your e-mail address or an account identifier: the app never sets one.',
+          'Firebase Analytics tells us, in aggregate, which features are used and where people stop, so development goes where it matters. Firebase Crashlytics reports crashes so we can fix them. Firebase Remote Config lets us adjust a few of the app’s settings without an update (which ads are on and how often they come, when the app suggests Pro or asks for a rating, and how long a rewarded video suspends ads): at launch the app asks Google for those settings, with the same installation identifier, and receives numbers and switches. None of the three is given your name, your e-mail address or an account identifier: the app never sets one.',
         ],
       },
       {

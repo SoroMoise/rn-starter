@@ -16,6 +16,7 @@ export const REMOTE_KEYS = {
   ratingCooldownDays: 'rating_cooldown_days',
   ratingBackoffMultiplier: 'rating_backoff_multiplier',
   ratingSoftResetDays: 'rating_soft_reset_days',
+  freeAdFreeMinutes: 'free_ad_free_minutes',
 } as const
 
 export type RemoteKey = (typeof REMOTE_KEYS)[keyof typeof REMOTE_KEYS]

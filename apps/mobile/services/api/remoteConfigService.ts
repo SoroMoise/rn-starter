@@ -12,6 +12,8 @@ const REMOTE_SOURCE = 'remote'
 const FALSE_VALUES: readonly string[] = ['false', '0']
 
 let ready: Promise<void> | null = null
+let activated = false
+let fetched: Promise<boolean> = Promise.resolve(false)
 
 const readRemote = (key: RemoteKey): string | null => {
   try {
@@ -29,9 +31,16 @@ const start = async (): Promise<void> => {
       minimumFetchIntervalMillis: __DEV__ ? 0 : REMOTE_FETCH_INTERVAL_MS,
     })
     await activate(config)
+    activated = true
     // 24.0.0's modular fetchConfig calls a method its instance lacks and throws before any
     // request: no build that used it ever fetched.
-    fetchRemote(config).catch(() => crashlyticsService.log('remote config: fetch failed'))
+    fetched = fetchRemote(config).then(
+      () => true,
+      () => {
+        crashlyticsService.log('remote config: fetch failed')
+        return false
+      }
+    )
   } catch (error) {
     void crashlyticsService.recordError(error, { source: 'remote_config_init' })
   }
@@ -39,6 +48,19 @@ const start = async (): Promise<void> => {
 
 export const remoteConfigService = {
   init: (): Promise<void> => (ready ??= start()),
+
+  isActivated: (): boolean => activated,
+
+  async activateFetched(): Promise<boolean> {
+    await remoteConfigService.init()
+    if (!(await fetched)) return false
+    try {
+      await activate(getRemoteConfig())
+      return true
+    } catch {
+      return false
+    }
+  },
 
   number({
     key,

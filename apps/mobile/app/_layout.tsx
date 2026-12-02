@@ -17,6 +17,7 @@ import { analyticsService } from '@/services/api/analyticsService'
 import { contextualPaywallService } from '@/services/api/contextualPaywall'
 import { engagementService } from '@/services/api/engagementService'
 import { remoteConfigService } from '@/services/api/remoteConfigService'
+import { syncFreeTier } from '@/services/freeTier'
 import { ensureNotificationChannels } from '@/services/notifications'
 import { useOnboardingStore } from '@/stores/onboardingStore'
 import { useSettingsStore } from '@/stores/settingsStore'
@@ -100,7 +101,7 @@ function AppContent() {
   }, [isOnboardingCompleted, isPremium])
 
   useEffect(() => {
-    void remoteConfigService.init()
+    void syncFreeTier()
   }, [])
 
   useEffect(() => {

@@ -5,6 +5,7 @@ import {
   type InterstitialCadence,
 } from '@/constants/admob'
 import { CONTEXTUAL_PAYWALL_CONFIG } from '@/constants/contextualPaywall'
+import { DEFAULT_FREE_TIER, FREE_TIER_BOUNDS, type FreeTier } from '@/constants/freeTier'
 import { REVIEW_REQUEST_CONFIG } from '@/constants/rating'
 import { REMOTE_KEYS } from '@/constants/remoteConfig'
 import type { ContextualPaywallTuning } from '@/services/api/contextualPaywall/policy'
@@ -125,6 +126,14 @@ export const remoteTuning = {
       fallback: REVIEW_REQUEST_CONFIG.minActions,
       min: 1,
       max: 50,
+    }),
+  }),
+
+  freeTier: (): FreeTier => ({
+    adFreeMinutes: remoteConfigService.number({
+      key: REMOTE_KEYS.freeAdFreeMinutes,
+      fallback: DEFAULT_FREE_TIER.adFreeMinutes,
+      ...FREE_TIER_BOUNDS.adFreeMinutes,
     }),
   }),
 }

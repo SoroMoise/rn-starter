@@ -1,6 +1,5 @@
 import { GradientButton } from '@/components/ui/GradientButton'
 import { ThemedText } from '@/components/ui/ThemedText'
-import { AD_REWARDED_FREE_DURATION_MINUTES } from '@/constants/admob'
 import { GRADIENTS } from '@/constants/uiColors'
 import { useAdFreeRemainingMinutes } from '@/hooks/useAdFreeRemainingMinutes'
 import { useAdsConsent } from '@/hooks/useAdsConsent'
@@ -8,6 +7,7 @@ import { useContextualPaywall } from '@/hooks/useContextualPaywall'
 import { useAdFree } from '@/providers/AdFreeProvider'
 import { analyticsService } from '@/services/api/analyticsService'
 import { RewardedAdService } from '@/services/api/rewardedAdService'
+import { freeTier } from '@/services/freeTier'
 import { Language } from '@/types'
 import { formatMinutesAsDuration } from '@/utils/time'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -33,7 +33,8 @@ export function RewardedAdButton() {
     []
   )
 
-  const durationLabel = formatMinutesAsDuration(AD_REWARDED_FREE_DURATION_MINUTES, language)
+  const { adFreeMinutes } = freeTier()
+  const durationLabel = formatMinutesAsDuration(adFreeMinutes, language)
   const remainingLabel = formatMinutesAsDuration(adFreeRemainingMinutes, language)
 
   useEffect(() => {
@@ -62,7 +63,7 @@ export function RewardedAdButton() {
 
       analyticsService.track('rewarded_ad_result', {
         result: outcome === 'earned' ? 'completed' : outcome,
-        ad_free_duration_minutes: AD_REWARDED_FREE_DURATION_MINUTES,
+        ad_free_duration_minutes: adFreeMinutes,
       })
 
       if (outcome === 'earned') {

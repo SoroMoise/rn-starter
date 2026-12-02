@@ -60,7 +60,7 @@ apps/mobile/
 │   │                    #   remoteConfigService, remoteTuning, rewardedAdService
 │   ├── freeTier.ts      # the free tier's figures, fixed for a launch (freeTier, syncFreeTier)
 │   ├── licences.ts      # loads and groups the generated licences list
-│   ├── notifications/   # permission, channel, daily reminders
+│   ├── notifications/   # permission, channel, daily and dated reminders
 │   ├── promo/           # promoCoordinator (anti-stacking authority)
 │   └── storage/         # mmkv, adapter, keys, domains/
 ├── stores/              # onboardingStore, settingsStore

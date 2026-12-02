@@ -18,7 +18,7 @@ import { contextualPaywallService } from '@/services/api/contextualPaywall'
 import { engagementService } from '@/services/api/engagementService'
 import { remoteConfigService } from '@/services/api/remoteConfigService'
 import { syncFreeTier } from '@/services/freeTier'
-import { ensureNotificationChannels } from '@/services/notifications'
+import { renameNotificationChannels } from '@/services/notifications'
 import { useOnboardingStore } from '@/stores/onboardingStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import Constants from 'expo-constants'
@@ -105,9 +105,8 @@ function AppContent() {
   }, [])
 
   useEffect(() => {
-    if (!isOnboardingCompleted) return
-    void ensureNotificationChannels()
-  }, [isOnboardingCompleted])
+    void renameNotificationChannels()
+  }, [language])
 
   if (!isOnboardingCompleted) {
     /* eslint-disable-next-line @typescript-eslint/no-require-imports -- required while shown:

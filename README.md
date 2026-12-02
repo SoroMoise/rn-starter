@@ -167,7 +167,8 @@ does:
 ### The accounts, in order
 
 - [ ] **Firebase**: one project, with the Android app (your package id) and the iOS app (your
-  bundle id). Replace both config files: everything after this step reports its crashes.
+  bundle id). Replace both config files: everything after this step reports its crashes. Register
+  the custom dimensions before the first release (Analytics).
 - [ ] **Play Console**: create the app and upload the first build by hand to the internal track
   (Android release, *First release*), then create the subscriptions or products Pro is sold as.
   Play only lets you create them once a build that uses Play Billing is on a track.
@@ -185,6 +186,57 @@ does:
   label (Android release).
 - [ ] **Cloudflare**, if the app keeps `apps/api`: the Worker's secrets, RevenueCat's secret key
   among them (Configuration), then `BACKEND_URL` and `BACKEND_API_KEY` in `.env`.
+
+---
+
+## Analytics
+
+Every event and its parameters are typed in `AnalyticsEventMap`
+(`apps/mobile/services/api/analyticsService.ts`); a development build logs them to the console and
+sends nothing. Google Analytics shows a parameter in its reports only once it is registered as a
+custom dimension, and never for the events it received before: in the Firebase project's property,
+before the first release, register each row below (*Admin*, *Data display*, *Custom definitions*,
+*Create custom dimension*: the parameter as both name and event parameter or user property, the
+scope, the meaning as description). A parameter left out is still collected, and shows in no
+report.
+
+| Parameter | Scope | Sent with | Meaning |
+|---|---|---|---|
+| `is_premium` | User | user property | `true` while the install holds the Pro entitlement |
+| `preferred_language` | User | user property | The app's language |
+| `session_count` | Event | `app_session_started`, `paywall_shown`, `purchase_completed`, `rating_ask_*` | The app's cold-start count when the event was sent, 1 on the first launch |
+| `days_since_install` | Event | `app_session_started`, `purchase_completed`, `rating_ask_*` | Whole days since the first launch when the event was sent |
+| `step_name` | Event | `onboarding_step_viewed` | Onboarding step viewed |
+| `from_step_name` | Event | `onboarding_back_pressed` | Onboarding step the user went back from |
+| `step` | Event | `onboarding_pro_detected` | Onboarding step where an existing subscription was found |
+| `outcome` | Event | `onboarding_exit_intent_outcome`, `onboarding_pro_welcome_outcome`, `restore_purchases_completed` | How the onboarding's exit sheet, its Pro welcome or a restore ended |
+| `source` | Event | `paywall_*`, `purchase_*`, `restore_*`, `rating_sentiment_given`, `rating_later` | Where the paywall or purchase was opened from; for the rating, auto or manual |
+| `surface` | Event | `paywall_plan_selected`, `purchase_*`, `restore_*` | Screen the purchase or restore was made on: paywall, lifetime offer, onboarding step or its exit sheet |
+| `offering_id` | Event | `paywall_shown`, `purchase_started`, `purchase_completed` | RevenueCat offering shown or bought from, `none` outside one |
+| `plan` | Event | `paywall_plan_selected`, `purchase_*`, `subscription_*` | Plan period selected, bought or held: weekly, monthly, annual, lifetime or other |
+| `product_id` | Event | `paywall_plan_selected`, `paywall_lifetime_offer_shown`, `purchase_started`, `purchase_pending`, `purchase_completed` | Store product id |
+| `default_plan` | Event | `paywall_shown` | Plan the paywall preselected |
+| `selected_plan` | Event | `paywall_dismissed` | Plan selected when the paywall closed, or none |
+| `has_trial_offer` | Event | `paywall_shown` | Whether a plan on the paywall offered a free trial |
+| `trial_started` | Event | `purchase_completed` | Whether the purchase began a free trial |
+| `lifetime_offer_shown` | Event | `paywall_dismissed` | Whether the paywall closed after offering the lifetime purchase |
+| `error_code` | Event | `purchase_failed`, `restore_purchases_failed`, `review_flow_failed` | Store or review failure code |
+| `moment` | Event | `rating_ask_shown`, `rating_ask_suppressed` | Where the rating ask was considered |
+| `reason` | Event | `rating_ask_suppressed`, `store_listing_opened` | Why the rating ask was held back, or why the store listing opened |
+| `friction_reason` | Event | `rating_ask_suppressed` | Failure that muted the automatic promos |
+| `likely_displayed` | Event | `review_flow_launched` | Whether Play probably showed its review card |
+| `result` | Event | `rewarded_ad_result`, `app_update_answered` | How a rewarded video or the in-app update offer ended |
+| `link_type` | Event | `external_link_opened` | External link opened from Settings |
+| `theme` | Event | `app_session_started`, `settings_theme_changed` | Theme chosen: light, dark or auto |
+| `is_ad_free_active` | Event | `app_session_started` | Whether a rewarded ad-free window was running at launch |
+
+Not to register: `platform` and `app_version` (Google Analytics has its own *Platform* and *App
+version*), `currency` (read with the revenue), and the numbers measured rather than cut on
+(`duration_s`, `time_on_paywall_s`, `revenue`, `price`, counts), each a custom metric the day a
+report needs one. A standard property holds 50 event-scoped and 25 user-scoped dimensions.
+
+Also in the property, before the first release: *Data retention* set to the period the privacy
+policy states, and `purchase_completed` marked as a key event.
 
 ---
 

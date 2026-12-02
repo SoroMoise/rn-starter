@@ -239,7 +239,7 @@ The next version comes from the Conventional Commits since `.last_release_commit
 | at least one `feat:` | minor (`1.1.0`) |
 | anything else | patch (`1.0.1`) |
 
-The base is `const version` in `apps/mobile/app.config.js`, and `versionCode` follows that file's formula. Once the build is on Play, the workflow pushes `chore(release): vX.Y.Z [skip ci]` to `main` with the new version and marker; the git history is the changelog. The pull request's title becomes the release's name in the Play Console, cut at 50 characters, so lead with what the release does.
+The base is `const version` in `apps/mobile/app.config.js`, and `versionCode` follows that file's formula. Once the build is on Play, the workflow pushes `chore(release): vX.Y.Z [skip ci]` to `main` with the new version and marker; the git history is the changelog. It then tags that commit `vX.Y.Z` and publishes a GitHub release titled `vX.Y.Z: <pull request title>` (the whole title), naming the pull request; a release that never reached Play, or whose bump was refused, gets neither. The pull request's title becomes the release's name in the Play Console, cut at 50 characters, so lead with what the release does.
 
 ### First release
 
@@ -268,7 +268,8 @@ A release build made on your machine (`build:aab`, `build:install`) refuses the 
 
 ### When a release fails
 
-- **`main` refuses direct pushes.** The version commit is pushed with the workflow's own `GITHUB_TOKEN`, which neither a ruleset nor branch protection can exempt. On a protected `main` the build reaches Play, the bump is refused, and the next run recomputes the same version, which Play rejects. Leave `main` open to that push, or give the checkout step (`actions/checkout`'s `token`) a GitHub App token or a PAT the rule lets through.
+- **`main` refuses direct pushes.** The version commit is pushed with the workflow's own `GITHUB_TOKEN`, which neither a ruleset nor branch protection can exempt. On a protected `main` the build reaches Play, the bump is refused, and the next run recomputes the same version, which Play rejects. Leave `main` open to that push, or give the checkout step (`actions/checkout`'s `token`) a GitHub App token or a PAT the rule lets through. The tag is pushed the same way, so a ruleset over tags needs the same treatment.
+- **The tag or the GitHub release failed.** The build is on Play and `main` is bumped: create the release by hand on the bump commit (`gh release create vX.Y.Z --target <bump commit> --title "vX.Y.Z: <pull request title>"`). Do not re-run: the bump commit counts as a new change, and the run would publish an empty patch.
 - **All three publish attempts failed.** Read the first attempt and the job summary before re-running: an attempt can commit its Play edit and still report failure, and the later ones then die on `apkUpgradeVersionConflict`. Bump `app.config.js` and `.last_release_commit` by hand to match what the Play Console holds: a plain re-run recomputes the same rejected version.
 
 The AAB is kept as a build artifact only when no attempt landed; `.github/workflows/purge-artifacts.yml` clears them on demand, since Actions storage is billed on a private repository.

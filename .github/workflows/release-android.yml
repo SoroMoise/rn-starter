@@ -507,3 +507,39 @@ jobs:
           git commit -m "chore(release): v$NEW_VERSION [skip ci]"
           git push origin HEAD:main \
             || { git fetch origin main && git rebase origin/main && git push origin HEAD:main; }
+
+      # The tag sits on the bump commit pushed above, so a release that never reached Play, or
+      # whose bump was refused, gets neither tag nor GitHub release. A release by hand has no PR
+      # and carries the version alone. Each is skipped when it already exists.
+      - name: Tag the release and publish it on GitHub
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_VERSION: ${{ steps.version.outputs.version }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          PR_TITLE: ${{ inputs.pr_title }}
+        run: |
+          tag="v$NEW_VERSION"
+          title="$(printf '%s' "${PR_TITLE:-}" | tr -d '\r\n' | sed 's/  */ /g; s/^ //; s/ $//')"
+          if [ -n "$title" ]; then
+            release_title="$tag: $title"
+          else
+            release_title="$tag"
+          fi
+          if [ -n "$PR_NUMBER" ]; then
+            notes="Released from #$PR_NUMBER."
+          else
+            notes="Released by hand."
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null 2>&1; then
+            echo "Tag $tag already exists, left as is"
+          else
+            git tag -a "$tag" -m "$release_title"
+            git push origin "$tag"
+          fi
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "GitHub release $tag already exists, left as is"
+          else
+            gh release create "$tag" --verify-tag --title "$release_title" --notes "$notes"
+          fi
+          echo "GitHub release: $release_title" >> "$GITHUB_STEP_SUMMARY"

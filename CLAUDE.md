@@ -136,6 +136,7 @@ Static export (README, *Website*); an app may reshape it freely, keeping `/priva
 - **The site never names a competitor, quotes a price or shows a rating; no `aggregateRating` or `offers` in JSON-LD.**
 - **The privacy policy describes what the app does** and changes in the same commit as a new SDK, permission or data sent. The site sets no cookie and loads nothing third-party.
 - **The site pins the mobile app's exact React** (`node-linker=hoisted`): no Tailwind v4.
+- **The 404 is `app/global-not-found.tsx`** (`experimental.globalNotFound`): a `not-found.tsx` nests a second `<html>`.
 
 ## Known gaps: do not "fix" blindly
 

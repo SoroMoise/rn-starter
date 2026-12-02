@@ -337,6 +337,11 @@ domain, and leave the rest to the file (install, build, clean URLs, security hea
 `scripts/vercel-ignore-build.sh`, which skips a deployment unless the site or a root install input
 changed since the last one, or since the commit it left `main` from (the last one GitHub made in its history) on a branch's first push).
 
+Vercel's **Hobby** plan is for non-commercial use only, and a site that promotes an app earning from
+ads or subscriptions is commercial: it needs a Pro plan, or Vercel may pause every deployment of the
+account (an app built on this starter had its site paused that way on 2026-11-24 and moved to
+Cloudflare). On another host, the rules below apply.
+
 Elsewhere `out/` is plain files, and the host must:
 
 - **Serve `/privacy` from `privacy.html`**, beside the `privacy/` folder the export also writes.

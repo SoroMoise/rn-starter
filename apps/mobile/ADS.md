@@ -45,6 +45,9 @@ are testable without a real unit.
    plugin block) with the app's own: the SDK crashes at launch without one, which is why the
    template ships the sample ones rather than nothing. The release workflow refuses to publish
    while the Android one is still Google's, and warns while every Android unit is still pending.
+   The app id is the AdMob app **linked to the Play listing** (AdMob, *Apps › App settings › Add
+   app store details*): the units of an AdMob app with no store listing only get limited serving
+   and are not matched to the site's `app-ads.txt`.
 2. Create one unit per placement in the AdMob console and paste each into `constants/admob.ts`.
    A placement with no unit stays `UNIT_PENDING`; never lend it another placement's unit.
 3. Update the inventory above.

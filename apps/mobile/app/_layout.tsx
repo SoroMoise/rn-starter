@@ -2,7 +2,6 @@ import { useThemeColor } from '@/components/Themed'
 import { AppUpdateCard } from '@/components/layout/AppUpdateCard'
 import { RatingAskHost } from '@/components/layout/RatingAskHost'
 import { TelemetryEffects } from '@/components/layout/TelemetryEffects'
-import { OnboardingScreen } from '@/components/onboarding/OnboardingScreen'
 import { RTLRestartBanner } from '@/components/ui/RTLRestartBanner'
 import { usePremium } from '@/hooks/usePremium'
 import '@/i18n/service'
@@ -101,7 +100,15 @@ function AppContent() {
     void ensureNotificationChannels()
   }, [isOnboardingCompleted])
 
-  if (!isOnboardingCompleted) return <OnboardingScreen />
+  if (!isOnboardingCompleted) {
+    /* eslint-disable-next-line @typescript-eslint/no-require-imports -- required while shown:
+       imported, its steps and the libraries only they use would be evaluated at every launch of
+       an onboarded user (no inline requires in this SDK) */
+    const { OnboardingScreen } = require('@/components/onboarding/OnboardingScreen') as {
+      OnboardingScreen: typeof import('@/components/onboarding/OnboardingScreen').OnboardingScreen
+    }
+    return <OnboardingScreen />
+  }
 
   return (
     <>

@@ -106,7 +106,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 - **Read the colour scheme with `useThemedColor()`, never `settings.theme`** (it stores `'auto'`).
 - **Brand colours are roles, never hues** (`constants/palette.js`). Text: 700+ in light, never 500; no text under 4.5:1.
 - **Silent traps:** system bars through `AppSystemBars` (it writes both on every change and every return to the foreground), never `<StatusBar>`, whose cache skips a style it believes set; an Android `Modal` copies the status bar's appearance once, when it opens, so one over a surface the icons can't be read on sets the style a frame before it presents; state variants (`active:`) go on the `Pressable` itself; a `Pressable` never takes a `style` function; a horizontal `ScrollView` in a column takes `flexGrow: 0`; a `BlurView` needs `experimentalBlurMethod="dimezisBlurView"` and a react-native-screens `Screen` above it, which expo-blur finds by class name (R8 keeps that name, `app.config.js`): one beside the navigator draws the whole window, stack included, and leaves a pushed screen black, so it takes `"none"`; a view sized from its content's measurement ignores a report within a pixel of its height; no `KeyboardAvoidingView` in a `Modal` (`ModalDialog` pads itself).
-- **Metro doesn't tree-shake**: run `pnpm --filter mobile analyze` around a dependency change; `date-fns` per function.
+- **Metro doesn't tree-shake**: run `pnpm --filter mobile analyze` around a dependency change; `date-fns` per function. With no inline requires in this SDK, an import in `app/_layout.tsx`, a provider, a root host or Home is evaluated at every launch: the onboarding is `require`d only while it shows.
 
 ## Accessibility
 

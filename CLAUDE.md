@@ -25,6 +25,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 - **`withCrashlyticsMapping` uploads only when `CI=true`** (a local build must not replace the live mapping).
 - **Import an icon family by subpath** (`@expo/vector-icons/Ionicons`): `withAndroidFontFilter` strips fonts outside `KEEP_FONTS`.
 - **A declared permission is a promise on the store listing**: a permission in `android.blockedPermissions` fails at runtime, never at build; the feature needing it unblocks it. `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` are never blocked.
+- **A hardware feature Play infers is made optional by `withOptionalHardwareFeatures`** (left required, the portrait lock's `screen.portrait` and NetInfo's `wifi` keep the app off Chromebooks, Android XR and devices without Wi-Fi); one the Play Console names next joins its list. The portrait lock stays.
 - **A Play declaration is a form, not a design constraint**: never narrow a feature to avoid one; what binds is a plain disclosure before the system dialog.
 
 ### Continuous delivery

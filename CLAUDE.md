@@ -76,7 +76,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 - **A sensitive audience (health) gets non-personalized ads only**: `AD_NON_PERSONALIZED_ONLY`, an `apps/mobile/firebase.json` turning off Analytics ad-personalization and adid collection, and the privacy policy rewritten.
 - **An action is counted, then offered to one promo, in fixed order**: `recordAction()` → contextual paywall → interstitial → rating ask; the first that takes it ends the chain. Don't flip it.
 - **Only a closed interstitial resets the cadence**. A banner mounts once per visit.
-- **`openPaywall` is the single choke point** (resolves `false` for a subscriber and before onboarding ends).
+- **`openPaywall` is the single choke point** (resolves `false` for a subscriber, before onboarding ends and while the paywall is already up, so a double tap counts one `paywall_shown`), and shows it before awaiting its analytics, which a throw then never blocks.
 - **The offer is data, not code**: plans, prices and trials come from `offerings.current`; never hardcode a product id or a trial length. A trial is one only when `introPrice.price === 0`; an empty offer says so, never a disabled button.
 - **Every buy button states its charge beside it** (`legalNote`). **No social proof the store can't back, no urgency it doesn't enforce** (a countdown over a fixed price).
 - **A one-time purchase is offered when the subscription is turned down, never beside it** (unless `lifetimePlacement: 'inline'`).

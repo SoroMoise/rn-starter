@@ -110,6 +110,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
 
   const appState = useRef(AppState.currentState)
   const isConfiguredRef = useRef(false)
+  const isPaywallOpenRef = useRef(false)
   const paywallSourceRef = useRef<PaywallSource>('settings')
   const plansRef = useRef<OfferingPlan[]>([])
 
@@ -348,24 +349,26 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
 
   const openPaywall = useCallback(
     async ({ source }: { source: PaywallSource }): Promise<boolean> => {
-      if (isPremium) return false
+      if (isPremium || isPaywallOpenRef.current) return false
       if (!useOnboardingStore.getState().isCompleted) return false
 
+      isPaywallOpenRef.current = true
       paywallSourceRef.current = source
+      promoCoordinator.setPaywallVisible(true)
+      setPaywallVisible(true)
       await paywallAnalytics.trackShown({
         source,
         offeringId: offering?.identifier ?? NO_OFFERING,
         plans,
         defaultPlan,
       })
-      promoCoordinator.setPaywallVisible(true)
-      setPaywallVisible(true)
       return true
     },
     [isPremium, offering, plans, defaultPlan]
   )
 
   const closePaywall = useCallback(() => {
+    isPaywallOpenRef.current = false
     promoCoordinator.setPaywallVisible(false)
     setPaywallVisible(false)
   }, [])

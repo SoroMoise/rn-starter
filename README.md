@@ -447,7 +447,8 @@ reports no deployment to GitHub and IndexNow (below) never runs.
 Vercel's **Hobby** plan is for non-commercial use only, and a site that promotes an app earning from
 ads or subscriptions is commercial: it needs a Pro plan, or Vercel may pause every deployment of the
 account (an app built on this starter had its site paused that way on 2026-11-24 and moved to
-Cloudflare). On another host, the rules below apply.
+Cloudflare: *Moving to Cloudflare Workers*, below, is that move). On another host, the rules below
+apply.
 
 Elsewhere `out/` is plain files, and the host must:
 
@@ -468,21 +469,128 @@ template ships none, so no two apps share one. To make one by hand:
 key=$(openssl rand -hex 16) && echo "$key" > "apps/web/public/$key.txt"
 ```
 
-After every successful Production deployment Vercel reports to GitHub, `.github/workflows/indexnow.yml` runs `apps/web/scripts/indexnow.mjs`: it checks that the key
-file answers on `SITE.url`, reads the live `sitemap.xml` and submits the URLs whose `lastmod` is less
+After every successful Production deployment Vercel reports to GitHub,
+`.github/workflows/indexnow.yml` runs `apps/web/scripts/indexnow.mjs`: it checks that the key file
+answers on `SITE.url`, reads the live `sitemap.xml` and submits the URLs whose `lastmod` is less
 than 7 days old. Only the guides and the legal pages carry a `lastmod` (the others have no honest
 date), so the rest go through a run by hand from the Actions tab with **all** ticked, which submits
 every URL. It submits nothing while no key exists or `SITE` holds a placeholder (every page is
 `noindex` then), and a failed submission never fails the deployment's check: a first deployment can
 precede the domain, and the live site is unreachable until it points at the host.
 
+### Moving to Cloudflare Workers
+
+Cloudflare serves `out/` as a Worker's static assets: no Worker code runs and every request is a
+file. The template ships Vercel's files only (Vercel would serve a `public/_headers` as a plain
+file), and the move replaces them in one commit, so the rules are never live in two copies:
+
+1. Add `apps/web/wrangler.jsonc`, named after the app (a Worker is addressed by its name on the
+   account, and Workers Builds refuses a name that differs from the Worker's in the dashboard):
+
+   ```jsonc
+   {
+     "name": "<app-slug>-web",
+     "compatibility_date": "2026-11-26",
+     "assets": {
+       "directory": "./out",
+       "html_handling": "drop-trailing-slash",
+       "not_found_handling": "404-page"
+     },
+     "workers_dev": false,
+     "preview_urls": true
+   }
+   ```
+
+2. Add `apps/web/public/_headers`, which the export copies into `out/` and Cloudflare reads
+   without serving it. Below is `vercel.json` as the template ships it, with the IndexNow key in
+   place of `<key>` (`ls apps/web/public`); carry over any rule changed since:
+
+   ```
+   /*
+     X-Content-Type-Options: nosniff
+     X-Frame-Options: SAMEORIGIN
+     Referrer-Policy: strict-origin-when-cross-origin
+     Permissions-Policy: camera=(), microphone=(), geolocation=()
+     Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+     Strict-Transport-Security: max-age=63072000; includeSubDomains
+
+   /manifest.webmanifest
+     X-Robots-Tag: noindex
+
+   /llms.txt
+     X-Robots-Tag: noindex
+
+   /llms-full.txt
+     X-Robots-Tag: noindex
+
+   /<key>.txt
+     X-Robots-Tag: noindex
+
+   /_next/static/*
+     Cache-Control: public, max-age=31536000, immutable
+   ```
+
+3. Add the deploy script to `apps/web/package.json`; it submits to IndexNow once the new version
+   is live, and a failed submission leaves the deployment standing:
+
+   ```json
+   "deploy": "npx wrangler@4 deploy && { node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.mjs || echo 'IndexNow submission failed: the deployment stands'; }"
+   ```
+
+4. Add `.wrangler` (Wrangler's local state) to `apps/web/.gitignore`.
+5. Delete `apps/web/vercel.json` and `apps/web/scripts/vercel-ignore-build.sh`. In
+   `.github/workflows/indexnow.yml`, delete the `deployment_status:` trigger, the job's `if:` and
+   the step's `continue-on-error`: the deploy command submits instead, and the workflow stays for
+   the run by hand.
+6. In `CLAUDE.md`, *Web*, the first two rules become: "`apps/web/public/_headers` and
+   `apps/web/wrangler.jsonc` are the one copy of what the export can't carry (headers, cache
+   rules, clean URLs, the 404); `lib/routes.ts` the only list of pages" and "A file above
+   `apps/web` the site starts reading joins the Workers Builds watch paths (README, *Website*)".
+   Rewrite this Hosting section for Cloudflare.
+
+Before pushing, `pnpm build:web`, then `npx wrangler@4 dev` in `apps/web`, serves `out/` under
+these rules on `http://localhost:8787`.
+
+Each rule of `vercel.json` lands here:
+
+| `vercel.json` | On Cloudflare |
+|---|---|
+| `installCommand`, `buildCommand` | the build command below (the same filtered install, for the same reason) |
+| `ignoreCommand` | the build watch paths below, the inputs `vercel-ignore-build.sh` compares |
+| `cleanUrls`, `trailingSlash: false` | `html_handling: "drop-trailing-slash"`: `/privacy` answers 200 from `privacy.html`; `/privacy/` and `/privacy.html` redirect to `/privacy` |
+| the 404 (`404.html` with a 404 status) | `not_found_handling: "404-page"` |
+| `headers`: security headers on `/(.*)` | `_headers`, `/*` |
+| `headers`: `X-Robots-Tag` on the manifest, `llms*.txt` and the key | `_headers`, one block per file (the key's by its name) |
+| `headers`: `Cache-Control` on `/_next/static/(.*)` | `_headers`, `/_next/static/*` |
+| redirects | none beyond the clean URLs' above; one an app adds goes in `apps/web/public/_redirects`, and a domain move's in a Redirect Rule on the old domain's zone |
+
+Then, in the Cloudflare dashboard, *Workers & Pages › Create › Import a repository*, and the
+Worker's *Settings › Build*:
+
+| Setting | Value |
+|---|---|
+| Git repository | this repository, production branch `main` |
+| Root directory | `/` (the lockfile, `pnpm-workspace.yaml`, `.npmrc` and `patches/` sit above `apps/web`) |
+| Build command | `pnpm install --frozen-lockfile --filter web --config.node-linker=isolated && pnpm --filter web build` |
+| Deploy command | `pnpm --filter web run deploy` |
+| Non-production branch deploy command | `cd apps/web && npx wrangler@4 versions upload` (a branch uploads a preview version, never the live site) |
+| Build watch paths | include `apps/web/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, `patches/*`: a push touching none of them builds nothing; a file above `apps/web` the site starts reading joins the list |
+| Build variables | `NODE_VERSION=22` (as `engines` in `apps/web/package.json`), `SKIP_DEPENDENCY_INSTALL=1` (the build command installs the site alone; without it the whole workspace, the app included, is installed first) |
+| Domain | *Settings › Domains & Routes*, a Custom Domain: its DNS must be on Cloudflare, which then creates the record and the certificate |
+| Web Analytics | off: the privacy policy says the site runs no analytics |
+
+IndexNow then runs from the deploy command, after `wrangler deploy`, with the same checks and the
+same skips; the first deployments, before the Custom Domain answers, fail the submission and keep
+the deployment. Once live, the build log of the next deployment shows the submission (*After it
+goes live*). The warning on `Strict-Transport-Security` above still holds.
+
 ### After it goes live
 
 - [ ] **Google Search Console** and **Bing Webmaster Tools**: verify the domain and submit
   `/sitemap.xml`. Bing's index also feeds several assistants' web search.
 - [ ] **IndexNow**: run the IndexNow workflow once by hand with **all** ticked, check that Bing
-  Webmaster Tools › IndexNow lists the submissions, and that the next Production deployment starts
-  the workflow on its own.
+  Webmaster Tools › IndexNow lists the submissions, and that the next Production deployment
+  submits on its own (on Vercel it starts the workflow; on Cloudflare its deploy log shows it).
 - [ ] **AdMob**: `/app-ads.txt` answers 200 with the publisher line, and the app's *app-ads.txt*
   status in AdMob says it is verified (it can take a day). Where the developer website is a
   subdomain, publish the same file at the root of the parent domain too.

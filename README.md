@@ -181,8 +181,8 @@ does:
   `AD_NON_PERSONALIZED_ONLY` and its privacy-policy wording (`ADS.md` §1).
 - [ ] **The website**: `apps/web` live with its legal pages filled in (Website). The Play listing
   asks for the privacy policy's URL, and the data safety form must say what the policy says.
-- [ ] **Release automation**: the Play service account and the repository secrets (Android
-  release).
+- [ ] **Release automation**: the Play service account, the repository secrets and the `release`
+  label (Android release).
 - [ ] **Cloudflare**, if the app keeps `apps/api`: the Worker's secrets, RevenueCat's secret key
   among them (Configuration), then `BACKEND_URL` and `BACKEND_API_KEY` in `.env`.
 
@@ -227,6 +227,8 @@ pnpm --filter mobile preb:android --clean
 
 `.github/workflows/release-android.yml` versions, builds, signs and publishes the Android app to the Play Console's **internal** track, with no local machine. It runs when a pull request carrying the **`release`** label is **merged** into `main`, or by hand (`workflow_dispatch`). Closing a pull request, or merging one without the label, releases nothing. A labelled merge appears as two runs: a short relay, then the build it starts on `main`, whose Gradle, pnpm and compiler caches are shared between releases.
 
+The label does not exist in a new repository, and no pull request can carry one that does not: create it once, in the repository's *Labels* (`release`, with a description such as "Merging this PR into main publishes to the Play internal track"). Until then only a run by hand releases.
+
 ### Versioning
 
 The next version comes from the Conventional Commits since `.last_release_commit`:
@@ -243,10 +245,10 @@ The base is `const version` in `apps/mobile/app.config.js`, and `versionCode` fo
 
 The Play Developer API only publishes to an app that already holds a build, so the first one goes up by hand:
 
-1. Generate the upload keystore (the command is in `apps/mobile/keystore.properties.example`), copy that file to `keystore.properties` and fill it in. Keep the keystore out of the repository and somewhere it cannot be lost: every later build must be signed with it.
+1. Generate the upload keystore (the command is in `apps/mobile/keystore.properties.example`), copy that file to `keystore.properties` and fill it in. Keep the keystore out of the repository and somewhere it cannot be lost: every later build must be signed with it. `STORE_FILE` may be an absolute path to where it is kept. keytool's default PKCS12 store has a single password, so `STORE_PASSWORD` and `KEY_PASSWORD` hold the same value: different ones fail the build at signing, with an error that does not name the password.
 2. `pnpm --filter mobile preb:android`, then `pnpm --filter mobile build:aab`; check the bundle with `scripts/check-16kb-alignment.sh apps/mobile/android/app/build/outputs/bundle/release/app-release.aab` (Play refuses a 64-bit native library not aligned to 16 KB, and the workflow runs the same check), and upload `app-release.aab` to the internal track in the Play Console. It is `1.0.0`, versionCode `1000000`. `build:aab` first writes the app's open-source licences list, Android libraries included: commit `apps/mobile/constants/licences.generated.json` as it leaves it, since the repository's copy carries no Android list until this first local build.
 3. Record it with `git rev-parse HEAD > .last_release_commit` and commit the file, so the workflow's first run counts only what came after.
-4. In Google Cloud, create a service account with a JSON key and enable the Google Play Android Developer API; in the Play Console, invite its email under *Users and permissions* with release rights on the app.
+4. In Google Cloud, create a service account with a JSON key and enable the Google Play Android Developer API; in the Play Console, invite its email under *Users and permissions* with release rights on the app: at least the permission to release to testing tracks, since the workflow publishes to the internal track.
 
 ### Repository secrets
 
@@ -257,7 +259,7 @@ The Play Developer API only publishes to an app that already holds a build, so t
 | `ANDROID_KEYSTORE_BASE64` | the upload keystore | `base64 -w0 apps/mobile/release.keystore` (macOS: `base64 -i`) |
 | `ANDROID_KEYSTORE_PASSWORD` | the keystore's password | `STORE_PASSWORD` in `keystore.properties` |
 | `ANDROID_KEY_ALIAS` | the key's alias | `KEY_ALIAS` |
-| `ANDROID_KEY_PASSWORD` | the key's password | `KEY_PASSWORD` |
+| `ANDROID_KEY_PASSWORD` | the key's password | `KEY_PASSWORD` (the store's own, with a PKCS12 keystore) |
 | `PLAY_SERVICE_ACCOUNT_JSON` | the Play Developer API key | the service account's JSON key |
 
 The workflow also refuses to publish with Google's sample AdMob app id still in `app.config.js`, with the template's placeholder site or support address still in `apps/mobile/constants/legal.ts`, or with a bundle whose 64-bit native libraries (`arm64-v8a`; `armeabi-v7a` is outside Play's rule) are not aligned to 16 KB. It only **warns** when `REVENUECAT_ANDROID_API_KEY` is missing, empty or still `goog_XXXX`: that build's paywall sells nothing, but Play lets the Pro products be created only once a build is on a track. It regenerates the licences list before the bundle, so each release ships the notices of what it carries; that file is a build input and is not committed back.

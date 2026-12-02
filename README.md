@@ -31,6 +31,7 @@ rn-starter/
 │   ├── remove-api.sh    # Takes out apps/api, packages/shared and the app's network layer
 │   ├── generate-brand-assets.py  # Draws the icon, splash, notification icon and favicon
 │   ├── generate-licences.mjs     # Writes the in-app open-source licences list
+│   ├── check-16kb-alignment.sh   # Fails on a 64-bit native library of an AAB not aligned to 16 KB
 │   └── licences/        # Its Gradle init script and the licence texts packages do not ship
 └── turbo.json
 ```
@@ -243,7 +244,7 @@ The base is `const version` in `apps/mobile/app.config.js`, and `versionCode` fo
 The Play Developer API only publishes to an app that already holds a build, so the first one goes up by hand:
 
 1. Generate the upload keystore (the command is in `apps/mobile/keystore.properties.example`), copy that file to `keystore.properties` and fill it in. Keep the keystore out of the repository and somewhere it cannot be lost: every later build must be signed with it.
-2. `pnpm --filter mobile preb:android`, then `pnpm --filter mobile build:aab`, and upload `apps/mobile/android/app/build/outputs/bundle/release/app-release.aab` to the internal track in the Play Console. It is `1.0.0`, versionCode `1000000`. `build:aab` first writes the app's open-source licences list, Android libraries included: commit `apps/mobile/constants/licences.generated.json` as it leaves it, since the repository's copy carries no Android list until this first local build.
+2. `pnpm --filter mobile preb:android`, then `pnpm --filter mobile build:aab`; check the bundle with `scripts/check-16kb-alignment.sh apps/mobile/android/app/build/outputs/bundle/release/app-release.aab` (Play refuses a 64-bit native library not aligned to 16 KB, and the workflow runs the same check), and upload `app-release.aab` to the internal track in the Play Console. It is `1.0.0`, versionCode `1000000`. `build:aab` first writes the app's open-source licences list, Android libraries included: commit `apps/mobile/constants/licences.generated.json` as it leaves it, since the repository's copy carries no Android list until this first local build.
 3. Record it with `git rev-parse HEAD > .last_release_commit` and commit the file, so the workflow's first run counts only what came after.
 4. In Google Cloud, create a service account with a JSON key and enable the Google Play Android Developer API; in the Play Console, invite its email under *Users and permissions* with release rights on the app.
 
@@ -259,7 +260,7 @@ The Play Developer API only publishes to an app that already holds a build, so t
 | `ANDROID_KEY_PASSWORD` | the key's password | `KEY_PASSWORD` |
 | `PLAY_SERVICE_ACCOUNT_JSON` | the Play Developer API key | the service account's JSON key |
 
-The workflow also refuses to publish with Google's sample AdMob app id still in `app.config.js`, or with the template's placeholder site or support address still in `apps/mobile/constants/legal.ts`. It regenerates the licences list before the bundle, so each release ships the notices of what it carries; that file is a build input and is not committed back.
+The workflow also refuses to publish with Google's sample AdMob app id still in `app.config.js`, with the template's placeholder site or support address still in `apps/mobile/constants/legal.ts`, or with a bundle whose 64-bit native libraries (`arm64-v8a`; `armeabi-v7a` is outside Play's rule) are not aligned to 16 KB. It regenerates the licences list before the bundle, so each release ships the notices of what it carries; that file is a build input and is not committed back.
 
 A release build made on your machine (`build:aab`, `build:install`) refuses the same development overrides as the workflow, wherever they are set: `.env`, `.env.local` or the shell: it stops before compiling and names the variable. Set it back to empty (or `false` for `FORCE_*`) and build again.
 

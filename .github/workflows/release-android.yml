@@ -292,6 +292,13 @@ jobs:
         working-directory: apps/mobile/android
         run: ./gradlew :app:bundleRelease
 
+      # Play refuses a bundle holding a 64-bit native library linked for 4 KB pages, and a 16 KB
+      # device cannot load one. Prebuilt packages ship libraries too, so the finished bundle is the
+      # one place that covers them all. It runs before the first publish attempt, so a refused
+      # bundle is never uploaded, nor kept as an artifact Play would refuse by hand as well.
+      - name: Check the native libraries are 16 KB aligned
+        run: bash scripts/check-16kb-alignment.sh apps/mobile/android/app/build/outputs/bundle/release/app-release.aab
+
       # Saved whatever the outcome: a publish that fails must not cost the next run
       # its compiled objects, and a build that fails has still compiled some.
       - name: Save the compiler cache

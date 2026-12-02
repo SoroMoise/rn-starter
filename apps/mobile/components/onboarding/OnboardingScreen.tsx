@@ -48,7 +48,7 @@ export function OnboardingScreen() {
   const setLanguage = useSettingsStore((s) => s.setLanguage)
   const currentLanguage = useSettingsStore((s) => s.settings.language)
 
-  const { isPremium, isInitialized: isSubscriptionInitialized } = usePremium()
+  const { isPremium, isInitialized: isSubscriptionInitialized, isLoadingPurchase } = usePremium()
 
   const steps = useMemo(buildSteps, [])
   const currentStep = Math.max(0, steps.indexOf(stepKind))
@@ -173,14 +173,21 @@ export function OnboardingScreen() {
     goToStep(previous)
   }, [currentStep, goToStep, stepKind, steps])
 
+  const skipWithBackKey = useCallback(() => {
+    if (isLoadingPurchase) return
+    analyticsService.logOnboardingBackPressed({ fromStep: currentStep, fromStepName: stepKind })
+    openExitIntent()
+  }, [currentStep, isLoadingPurchase, openExitIntent, stepKind])
+
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (currentStep === 0) return false
-      handlePrevious()
+      if (stepKind === 'premium') skipWithBackKey()
+      else handlePrevious()
       return true
     })
     return () => subscription.remove()
-  }, [currentStep, handlePrevious])
+  }, [currentStep, handlePrevious, skipWithBackKey, stepKind])
 
   const handleLanguageChange = useCallback(
     (language: Language) => {

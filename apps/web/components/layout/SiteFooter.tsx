@@ -49,7 +49,7 @@ export function SiteFooter({ locale, route }: { locale: Locale; route: RouteKey 
       <div className="container">
         <div className="footer-top">
           <div className="footer-brand">
-            <Link href={ROUTES.home[locale]} className="brand">
+            <Link href={ROUTES.home[locale]} className="brand" prefetch={false}>
               <AppIcon size={32} />
               <span>{SITE.name}</span>
             </Link>
@@ -70,7 +70,11 @@ export function SiteFooter({ locale, route }: { locale: Locale; route: RouteKey 
                       {link.plain ? (
                         <a href={link.href}>{link.label}</a>
                       ) : (
-                        <Link href={link.href} hrefLang={link.lang} lang={link.lang}>
+                        <Link
+                          href={link.href}
+                          hrefLang={link.lang}
+                          lang={link.lang}
+                          prefetch={false}>
                           {link.label}
                         </Link>
                       )}

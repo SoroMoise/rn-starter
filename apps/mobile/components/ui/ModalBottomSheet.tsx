@@ -5,6 +5,7 @@ import {
 } from '@/components/ui/modalSheet/contexts'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { useThemeColor } from '@/components/Themed'
+import { useOverlayHold } from '@/hooks/useOverlayHold'
 import { useSheetSnap } from '@/hooks/useSheetSnap'
 import { ModalToastViewport } from '@/providers/ToastProvider'
 import { SHEET_TOP_OFFSET } from '@utils/snapBottomSheet'
@@ -62,6 +63,7 @@ export const ModalBottomSheet = forwardRef<ModalBottomSheetRef, ModalBottomSheet
     const colors = useThemeColor()
     const sheet = useSheetSnap({ visible, initialSnap, dragLock, onClose })
     const { close, hasSnapPoints, snapToFull } = sheet
+    useOverlayHold(visible)
 
     const handleRequestClose = useCallback(() => {
       if (onHardwareBack?.()) return

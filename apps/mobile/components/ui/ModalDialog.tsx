@@ -1,6 +1,7 @@
 import { ThemedText } from '@/components/ui/ThemedText'
 import { UI_CONFIG } from '@/constants/config'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
+import { useOverlayHold } from '@/hooks/useOverlayHold'
 import { ModalToastViewport } from '@/providers/ToastProvider'
 import { triggerLight } from '@utils/haptics'
 import React, { useCallback } from 'react'
@@ -32,6 +33,7 @@ export function ModalDialog({
   const { t } = useTranslation()
   const { height } = useWindowDimensions()
   const keyboardHeight = useKeyboardHeight({ enabled: visible })
+  useOverlayHold(visible)
 
   const availableHeight = height - keyboardHeight
 

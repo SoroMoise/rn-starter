@@ -61,7 +61,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 - **expo-notifications' keep rule goes through `extraProguardRules`** (`app.config.js`): 0.32 never hands it to R8, which then breaks every scheduled notification in a release only. Drop it once the package registers it as a consumer file (57.0.3).
 - **`promoCoordinator` decides every interruptive surface**: no stacking, one automatic interruption per session; a user-opened paywall spends none. A failure not the user's own mutes automatic promos for 10 min (`markFriction`).
 - **Reminders are inexact**: Play grants `USE_EXACT_ALARM` only to alarm, timer and calendar apps.
-- **In-app updates: nothing installs on its own** (only the user's *Restart* calls `completeUpdate`).
+- **In-app updates: nothing installs on its own** (only the user's *Restart* calls `completeUpdate`). **Play's sheet waits while a sheet or dialog is up** (`overlayStore`'s count, raised by `useOverlayHold` in `ModalBottomSheet` and `ModalDialog`; tried again every 2 s): a new modal shell holds it too.
 
 ## Data fetching
 

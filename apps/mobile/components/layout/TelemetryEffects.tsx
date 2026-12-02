@@ -18,6 +18,8 @@ export function TelemetryEffects() {
   const language = useSettingsStore((s) => s.settings.language)
   const theme = useSettingsStore((s) => s.settings.theme)
 
+  useEffect(() => analyticsService.markTestLab(), [])
+
   useEffect(() => {
     analyticsService.logScreenView(screen)
   }, [screen, pathname])

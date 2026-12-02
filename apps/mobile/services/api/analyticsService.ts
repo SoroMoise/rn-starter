@@ -14,6 +14,7 @@ import {
   setUserId as setAnalyticsUserId,
   setUserProperty as setAnalyticsUserProperty,
 } from '@react-native-firebase/analytics'
+import { isTestLab } from 'app-environment'
 import Constants from 'expo-constants'
 
 let _analytics: ReturnType<typeof getAnalytics> | null = null
@@ -261,6 +262,10 @@ export const analyticsService = {
     if (patch.isPremium !== undefined) {
       void this.setUserProperty({ name: 'is_premium', value: String(patch.isPremium) })
     }
+  },
+
+  markTestLab(): void {
+    if (isTestLab) void this.setUserProperty({ name: 'test_lab', value: 'true' })
   },
 
   async setUserProperty({ name, value }: { name: string; value: string | null }): Promise<void> {

@@ -205,6 +205,7 @@ report.
 | `is_premium` | User | user property | `true` while the install holds the Pro entitlement |
 | `preferred_language` | User | user property | The app's language |
 | `store_tester` | User | user property | `true` once RevenueCat reports a sandbox purchase on the install: a store license tester, left out of revenue analyses |
+| `test_lab` | User | user property | `true` on a Firebase Test Lab device: a run of Play's pre-launch report, left out of every analysis |
 | `session_count` | Event | the funnel events, `app_session_started`, `rating_ask_*` | The app's cold-start count when the event was sent, 1 on the first launch |
 | `days_since_install` | Event | the funnel events, `app_session_started`, `rating_ask_*` | Whole days since the first launch when the event was sent |
 | `step_name` | Event | `onboarding_step_viewed` | Onboarding step viewed |
@@ -245,13 +246,15 @@ properties of the same names are overwritten at every launch and cut no funnel: 
 registered. Two explorations to save once data arrives: activation, `first_open` then
 `onboarding_completed` then `action_performed`, the last two on `session_count` = 1; purchase,
 `paywall_shown` then `purchase_started` then `purchase_completed`, broken down by `source`.
-Either leaves out the installs whose `store_tester` is `true`, the team's own phones among them.
+Both leave out the installs whose `store_tester` or `test_lab` is `true`: the team's own phones,
+and the devices Play's pre-launch report installs every uploaded build on and taps through.
 
 Also in the property, before the first release: *Data retention* set to the period the privacy
 policy states, and `purchase_completed` marked as a key event. Then, on a release build (a
 development build sends nothing), `adb shell setprop debug.firebase.analytics.app <package id>`
 and check in *DebugView* that the funnel events carry `session_count` and `days_since_install`,
-and that a license tester's purchase sets `store_tester` and sends `sandbox` = `true`.
+and that a license tester's purchase sets `store_tester` and sends `sandbox` = `true`. `test_lab`
+shows on no phone: it appears with the pre-launch report's installs, a day or so after an upload.
 
 ---
 

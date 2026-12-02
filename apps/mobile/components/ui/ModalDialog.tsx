@@ -16,6 +16,7 @@ interface ModalDialogProps {
   onClose: () => void
   title: string
   subtitle?: string
+  icon?: React.ReactNode
   children: React.ReactNode
   footer?: React.ReactNode
   showCloseButton?: boolean
@@ -26,6 +27,7 @@ export function ModalDialog({
   onClose,
   title,
   subtitle,
+  icon,
   children,
   footer,
   showCloseButton = true,
@@ -64,6 +66,7 @@ export function ModalDialog({
             className="w-full shrink self-center overflow-hidden rounded-3xl bg-gray-50 dark:bg-gray-900">
             <View className="flex-row items-start justify-between px-5 pb-3 pt-5">
               <View className="flex-1 pe-3">
+                {icon ? <View className="mb-3">{icon}</View> : null}
                 <ThemedText variant="title">{title}</ThemedText>
                 {subtitle ? (
                   <ThemedText variant="label" color="muted" className="mt-0.5">

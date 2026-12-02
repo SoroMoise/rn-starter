@@ -150,7 +150,8 @@
       "title": "Update ready",
       "body": "Restart the app to finish installing the new version.",
       "restart": "Restart",
-      "later": "Later"
+      "later": "Later",
+      "openHint": "Shows the details, with the option to install later"
     }
   },
   "paywall": {

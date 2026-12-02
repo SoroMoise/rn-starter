@@ -1,5 +1,5 @@
 import { useThemeColor } from '@/components/Themed'
-import { AppUpdateCard } from '@/components/layout/AppUpdateCard'
+import { AppUpdateIsland } from '@/components/layout/AppUpdateIsland'
 import { NotificationTapHost } from '@/components/layout/NotificationTapHost'
 import { RatingAskHost } from '@/components/layout/RatingAskHost'
 import { TelemetryEffects } from '@/components/layout/TelemetryEffects'
@@ -125,7 +125,7 @@ function AppContent() {
       <RootStack />
       <NotificationTapHost />
       <TrialReminderHost />
-      <AppUpdateCard />
+      <AppUpdateIsland />
       {isSessionStarted && <RatingAskHost />}
     </>
   )

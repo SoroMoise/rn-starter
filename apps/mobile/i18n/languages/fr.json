@@ -150,7 +150,8 @@
       "title": "Mise à jour prête",
       "body": "Redémarrez l'app pour terminer l'installation de la nouvelle version.",
       "restart": "Redémarrer",
-      "later": "Plus tard"
+      "later": "Plus tard",
+      "openHint": "Affiche les détails, avec la possibilité d'installer plus tard"
     }
   },
   "paywall": {

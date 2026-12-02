@@ -2,6 +2,22 @@ import { REVIEW_REQUEST_CONFIG, STRONG_RATING_MOMENTS, type RatingMoment } from 
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+export type ReviewCadence = Record<
+  'requestCap' | 'cooldownDays' | 'backoffMultiplier' | 'softResetDays',
+  number
+>
+
+export type ReviewTuning = ReviewCadence &
+  Record<'minDaysSinceInstall' | 'minSessions' | 'minActions', number>
+
+export const capBinds = ({
+  requestCap,
+  cooldownDays,
+  backoffMultiplier,
+  softResetDays,
+}: ReviewCadence): boolean =>
+  softResetDays > cooldownDays * Math.pow(backoffMultiplier, requestCap - 1)
+
 export type ReviewRequestState = {
   moment: RatingMoment
   nativeReviewAvailable: boolean
@@ -17,6 +33,7 @@ export type ReviewRequestState = {
   canPresentAutoPromo: boolean
   hadFriction: boolean
   isOnline: boolean
+  tuning: ReviewTuning
   now: number
 }
 
@@ -55,7 +72,7 @@ function unseenWaitMs(unseenCount: number): number {
 }
 
 export function evaluateReviewRequest(state: ReviewRequestState): ReviewRequestDecision {
-  const c = REVIEW_REQUEST_CONFIG
+  const c = { ...REVIEW_REQUEST_CONFIG, ...state.tuning }
 
   if (!state.nativeReviewAvailable) return { show: false, reason: 'review_unavailable' }
   if (state.optedOut) return { show: false, reason: 'opted_out' }

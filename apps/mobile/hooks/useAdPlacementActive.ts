@@ -1,5 +1,6 @@
 import { useCanServeAd } from '@/hooks/useCanServeAd'
 import { useAdFree } from '@/providers/AdFreeProvider'
+import { remoteTuning } from '@/services/api/remoteTuning'
 
 export function useAdPlacementActive({
   unitId,
@@ -8,7 +9,7 @@ export function useAdPlacementActive({
   unitId: string | null
   enabled?: boolean
 }): boolean {
-  const canServe = useCanServeAd({ unitId, enabled })
+  const canServe = useCanServeAd({ unitId, enabled: enabled && remoteTuning.areBannersOn() })
   const { isAdFreeActive } = useAdFree()
 
   return canServe && !isAdFreeActive

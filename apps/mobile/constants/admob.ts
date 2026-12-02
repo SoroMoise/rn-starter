@@ -48,6 +48,15 @@ export const AD_REWARDED_ENABLED: boolean = true
 export const AD_REWARDED_FREE_DURATION_MINUTES: number = 60
 export const AD_REWARDED_FREE_MAX_MINUTES: number = 24 * 60
 
+export const INTERSTITIAL_CADENCE = {
+  initialThreshold: 4,
+  progressiveThreshold: 2,
+  rampUpDays: 7,
+  minIntervalMs: 90 * 1000,
+} as const
+
+export type InterstitialCadence = Record<keyof typeof INTERSTITIAL_CADENCE, number>
+
 export const AD_BANNER_RESERVED_HEIGHT: number = 60
 
 export const AD_NON_PERSONALIZED_ONLY: boolean = false

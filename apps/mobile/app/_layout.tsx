@@ -16,6 +16,7 @@ import { consentService } from '@/services/api/consentService'
 import { analyticsService } from '@/services/api/analyticsService'
 import { contextualPaywallService } from '@/services/api/contextualPaywall'
 import { engagementService } from '@/services/api/engagementService'
+import { remoteConfigService } from '@/services/api/remoteConfigService'
 import { ensureNotificationChannels } from '@/services/notifications'
 import { useOnboardingStore } from '@/stores/onboardingStore'
 import { useSettingsStore } from '@/stores/settingsStore'
@@ -92,8 +93,15 @@ function AppContent() {
   useEffect(() => {
     if (!isOnboardingCompleted || isPremium) return
     if (!adsAllowedInEnvironment()) return
-    void consentService.gather().then(() => AdService.initialize())
+    void remoteConfigService
+      .init()
+      .then(() => consentService.gather())
+      .then(() => AdService.initialize())
   }, [isOnboardingCompleted, isPremium])
+
+  useEffect(() => {
+    void remoteConfigService.init()
+  }, [])
 
   useEffect(() => {
     if (!isOnboardingCompleted) return

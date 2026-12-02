@@ -3,6 +3,7 @@ import { getIsOnline } from '@/hooks/useNetworkStatus'
 import { analyticsService } from '@/services/api/analyticsService'
 import { crashlyticsService } from '@/services/api/crashlyticsService'
 import { isNativeReviewAvailable, requestNativeReview } from '@/services/api/ratingService'
+import { remoteTuning } from '@/services/api/remoteTuning'
 import { evaluateReviewRequest, type ReviewRequestDecision } from '@/services/api/reviewPolicy'
 import { promoCoordinator } from '@/services/promo/promoCoordinator'
 import { sessionSignals } from '@/services/promo/sessionSignals'
@@ -39,6 +40,7 @@ export function useRatingPrompt() {
           canPresentAutoPromo: promoCoordinator.canPresentAutoPromo(),
           hadFriction: sessionSignals.hadFriction(),
           isOnline: getIsOnline(),
+          tuning: remoteTuning.review(),
           now,
         })
 

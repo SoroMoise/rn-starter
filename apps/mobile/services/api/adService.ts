@@ -1,21 +1,18 @@
 import {
-  AD_INTERSTITIAL_ENABLED,
   AD_REQUEST_OPTIONS,
   ADMOB_INTERSTITIAL_ID,
+  type InterstitialCadence,
 } from '@/constants/admob'
 import { adsAllowedInEnvironment } from '@/services/api/adEnvironment'
 import { reportAdFailure } from '@/services/api/adFailures'
 import { consentService } from '@/services/api/consentService'
 import { engagementService } from '@/services/api/engagementService'
 import { presentFullScreenAd, type PresentationOutcome } from '@/services/api/fullScreenAd'
+import { remoteTuning } from '@/services/api/remoteTuning'
 import { promoCoordinator } from '@/services/promo/promoCoordinator'
 import { adsStorage } from '@/services/storage/domains/ads'
 import { AdEventType, InterstitialAd } from 'react-native-google-mobile-ads'
 
-const MIN_INTERVAL_MS = 90 * 1000
-const INITIAL_EXECUTIONS_THRESHOLD = 4
-const PROGRESSIVE_EXECUTIONS_THRESHOLD = 2
-const INTERSTITIAL_RAMP_UP_DAYS = 7
 const MAX_LOAD_RETRIES = 3
 const BASE_RETRY_DELAY_MS = 30_000
 
@@ -36,7 +33,7 @@ class AdServiceClass {
   private ensureInitialized() {
     if (this.isInitialized) return
     if (this.isPremium) return
-    if (!AD_INTERSTITIAL_ENABLED) return
+    if (!remoteTuning.isInterstitialOn()) return
     if (ADMOB_INTERSTITIAL_ID === null) return
     // An ad served ahead of the UMP form is the violation itself, not a missed
     // impression: it carries data the user has not agreed to hand over.
@@ -107,30 +104,31 @@ class AdServiceClass {
     }
   }
 
-  private getExecutionsThreshold(): number {
+  private getExecutionsThreshold(cadence: InterstitialCadence): number {
     const daysSinceInstall = engagementService.getSessionContext()?.daysSinceInstall ?? 0
 
-    return daysSinceInstall >= INTERSTITIAL_RAMP_UP_DAYS
-      ? PROGRESSIVE_EXECUTIONS_THRESHOLD
-      : INITIAL_EXECUTIONS_THRESHOLD
+    return daysSinceInstall >= cadence.rampUpDays
+      ? cadence.progressiveThreshold
+      : cadence.initialThreshold
   }
 
   async shouldShowInterstitialAd(): Promise<boolean> {
     if (this.isPremium) return false
-    if (!AD_INTERSTITIAL_ENABLED) return false
+    if (!remoteTuning.isInterstitialOn()) return false
     if (!promoCoordinator.canPresentAutoPromo()) return false
     if (!consentService.canRequestAds()) return false
     this.ensureInitialized()
 
+    const cadence = remoteTuning.interstitial()
     const executionCount = adsStorage.getAdExecutionCount()
     const lastShown = adsStorage.getAdLastShown()
-    const threshold = this.getExecutionsThreshold()
+    const threshold = this.getExecutionsThreshold(cadence)
 
     const now = Date.now()
     const timeSinceLastAd = now - lastShown
 
     const shouldShow =
-      executionCount >= threshold && timeSinceLastAd >= MIN_INTERVAL_MS && this.isAdLoaded
+      executionCount >= threshold && timeSinceLastAd >= cadence.minIntervalMs && this.isAdLoaded
 
     return shouldShow
   }

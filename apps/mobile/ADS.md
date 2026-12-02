@@ -2,8 +2,8 @@
 
 Everything the app shows as an ad: where each surface lives, which AdMob unit it uses, how often it
 fires, and what it must never do. `CLAUDE.md` summarises this; **this file
-is the reference**: keep it in sync with `constants/admob.ts` in the same change as any surface,
-unit or frequency.
+is the reference**: keep it in sync with `constants/admob.ts` and `services/api/remoteTuning.ts` in
+the same change as any surface, unit or frequency.
 
 Ads exist for free users only. A subscription (`isPremium`), the rewarded ad-free window
 (`isAdFreeActive`), an unresolved UMP consent and a Firebase Test Lab device each suppress every
@@ -77,12 +77,15 @@ recordAction({ allowPromos, allowInterstitial })
 
 `shouldShowInterstitialAd()` says yes only when all of these hold:
 
-- the format is enabled and the user is not a subscriber;
+- the format is enabled (`AD_INTERSTITIAL_ENABLED`, and `ads_interstitial_enabled` not off) and
+  the user is not a subscriber;
 - the session's automatic interruption is unspent and no other surface is up (`promoCoordinator`);
 - consent allows requests, and an ad is loaded;
-- at least `INITIAL_EXECUTIONS_THRESHOLD` (4) actions since the last ad during the first
-  `INTERSTITIAL_RAMP_UP_DAYS` (7) days after install, `PROGRESSIVE_EXECUTIONS_THRESHOLD` (2) after;
-- at least `MIN_INTERVAL_MS` (90 s) since the last ad.
+- at least `INTERSTITIAL_CADENCE.initialThreshold` (4) actions since the last ad during the first
+  `rampUpDays` (7) days after install, `progressiveThreshold` (2) after;
+- at least `minIntervalMs` (90 s) since the last ad.
+
+Each figure can be replaced from Firebase Remote Config, within bounds (§5).
 
 With one interruption per session, the thresholds decide how far into a session its interruption
 can come, and the interval only matters across a quick relaunch.
@@ -152,7 +155,7 @@ the button names the reward before anything plays (`settings.watchAdButton`).
 
 | Gate | Where | Effect |
 |------|-------|--------|
-| Kill switch | `AD_*_ENABLED` in `constants/admob.ts` | placement off entirely |
+| Kill switch | `AD_*_ENABLED` in `constants/admob.ts`, then the format's Remote Config switch (`remoteTuning`, §5) | placement off entirely |
 | Unit exists | `UNIT_PENDING` → `null` | placement silent, no request |
 | Environment | `adsAllowedInEnvironment()` (`services/api/adEnvironment.ts`) | nothing is requested on a Firebase Test Lab device |
 | Tier | `isPremium` (RevenueCat), mirrored into `AdService.setPremium` by `SubscriptionProvider` | no ads at all; a purchase mid-process drops a preloaded interstitial and its pending retries |
@@ -188,9 +191,31 @@ take, and an incomplete env silently shipped a sibling app's release with no ads
 | `AD_BANNER_RESERVED_HEIGHT` | `60` | room a screen keeps below its last row while its banner shows, until a banner has reported its measured height (§4) |
 | `AD_NON_PERSONALIZED_ONLY` | `false` | every request asks for non-personalized ads only (`AD_REQUEST_OPTIONS`); `true` for an app whose audience a health or other sensitive condition defines |
 
-`services/api/adService.ts` holds the interstitial cadence (§2): `INITIAL_EXECUTIONS_THRESHOLD` (4),
-`PROGRESSIVE_EXECUTIONS_THRESHOLD` (2), `INTERSTITIAL_RAMP_UP_DAYS` (7), `MIN_INTERVAL_MS` (90 s).
+`INTERSTITIAL_CADENCE`, in the same file, holds the interstitial's cadence (§2): `initialThreshold`
+(4), `progressiveThreshold` (2), `rampUpDays` (7), `minIntervalMs` (90 s).
 `services/api/fullScreenAd.ts` holds `PRESENTATION_TIMEOUT_MS` (10 s).
+
+### From Firebase Remote Config
+
+Three switches and the interstitial's cadence can be changed without a release
+(`constants/remoteConfig.ts`, read through `services/api/remoteTuning.ts`; README, *Firebase Remote
+Config*). A parameter that is absent, malformed or out of bounds leaves the constant above in
+force, and a value fetched at a launch applies from the next one. `adService` reads them when it
+decides; the banners and the rewarded section when they render, which is never before
+`remoteConfigService.init()`, since consent, and with it every ad, waits for it.
+
+| Parameter | Default | Bounds | Replaces |
+|-----------|---------|--------|----------|
+| `ads_banners_enabled` | on | `false` or `0` turns it off | both banners, on top of `AD_BANNER_*_ENABLED` |
+| `ads_interstitial_enabled` | on | `false` or `0` turns it off | on top of `AD_INTERSTITIAL_ENABLED` |
+| `ads_rewarded_enabled` | on | `false` or `0` turns it off | on top of `AD_REWARDED_ENABLED` |
+| `interstitial_initial_threshold` | 4 | 1 to 20 | `INTERSTITIAL_CADENCE.initialThreshold` |
+| `interstitial_progressive_threshold` | 2 | 1 to 20 | `INTERSTITIAL_CADENCE.progressiveThreshold` |
+| `interstitial_ramp_up_days` | 7 | 0 to 60 | `INTERSTITIAL_CADENCE.rampUpDays` |
+| `interstitial_min_interval_s` | 90 | 30 to 3600 | `INTERSTITIAL_CADENCE.minIntervalMs`, in seconds |
+
+A switch only turns off what the code enables. **`ads_rewarded_enabled` is an emergency stop**:
+while it is off, the free plan loses the ad-free window its video grants.
 
 ---
 
@@ -224,7 +249,7 @@ reset at every launch.
 
 | File | Responsibility |
 |------|----------------|
-| `constants/admob.ts` | unit ids, kill switches, reward constants, the request options every ad carries (`AD_REQUEST_OPTIONS`, from `AD_NON_PERSONALIZED_ONLY`); the only place any of them appear |
+| `constants/admob.ts` | unit ids, kill switches, reward constants, the interstitial's cadence, the request options every ad carries (`AD_REQUEST_OPTIONS`, from `AD_NON_PERSONALIZED_ONLY`); the only place any of them appear |
 | `app.config.js` | the AdMob app ids (plugin block); the consent test aid (`extra.consentDebug`) |
 | `.github/workflows/release-android.yml` | refuses a release that still carries Google's sample app id, warns when no unit is configured |
 | `plugins/withReleaseEnvGuard.js` | a release build, local or CI, refuses a consent test aid (`scripts/check-release-env.js`) |
@@ -232,6 +257,7 @@ reset at every launch.
 | `services/api/adEnvironment.ts` | no request from a Firebase Test Lab device |
 | `modules/app-environment/` | the native side of it: reads the `firebase.test.lab` system setting |
 | `services/api/adService.ts` | interstitial: preload, cadence, show; `setPremium` |
+| `services/api/remoteTuning.ts` | the Remote Config switches and cadence, bounded, over the constants (§5) |
 | `services/api/rewardedAdService.ts` | rewarded: one preloaded ad per unit, addressed by placement; `show` resolves `earned` / `dismissed` / `failed` |
 | `services/api/fullScreenAd.ts` | `presentFullScreenAd`: settles a full-screen ad once it is gone |
 | `services/api/adFailures.ts` | `reportAdFailure`, a failed load or show sorted by its code: the two services' loads, `presentFullScreenAd`'s show and its deadline, `AdBanner`'s load |

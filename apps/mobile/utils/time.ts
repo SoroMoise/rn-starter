@@ -37,6 +37,17 @@ export function formatShortDate(date: Date | number, language: Language = 'en'):
   })
 }
 
+export function formatDayMonth({
+  date,
+  language,
+}: {
+  date: Date | number
+  language: Language
+}): string {
+  const dateObj = typeof date === 'number' ? new Date(date) : date
+  return dateObj.toLocaleDateString(getIntlLocale(language), { day: 'numeric', month: 'long' })
+}
+
 export function formatDateTime(date: Date | number, language: Language = 'en'): string {
   const dateObj = typeof date === 'number' ? new Date(date) : date
   return dateObj.toLocaleString(getIntlLocale(language), {

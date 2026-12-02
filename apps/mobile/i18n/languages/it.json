@@ -99,10 +99,7 @@
     },
     "premium": {
       "headline": "Vai oltre con Pro",
-      "timelineHeader": "Come funziona la prova",
-      "ctaSkip": "Continua gratis",
-      "dayUnlock": "Giorno 0: Pro sbloccato subito",
-      "dayBilling": "Giorno {{day}}: parte l'addebito, annulla quando vuoi"
+      "ctaSkip": "Continua gratis"
     },
     "exitIntent": {
       "title": "Un attimo, prova Pro gratis",

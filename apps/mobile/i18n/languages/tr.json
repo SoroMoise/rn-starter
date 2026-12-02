@@ -99,10 +99,7 @@
     },
     "premium": {
       "headline": "Pro ile daha ileri gidin",
-      "timelineHeader": "Deneme süreniz nasıl işler",
-      "ctaSkip": "Ücretsiz devam et",
-      "dayUnlock": "0. gün: Pro anında açılır",
-      "dayBilling": "{{day}}. gün: ödeme başlar, istediğiniz zaman iptal edin"
+      "ctaSkip": "Ücretsiz devam et"
     },
     "exitIntent": {
       "title": "Bir saniye, Pro'yu ücretsiz deneyin",

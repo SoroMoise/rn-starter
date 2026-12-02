@@ -7,6 +7,7 @@ import {
   PaywallPurchaseFooter,
   type PaywallPurchase,
 } from '@/components/paywall/PaywallPurchaseFooter'
+import { PaywallTrialTimeline } from '@/components/paywall/PaywallTrialTimeline'
 import { PriceRetryNotice } from '@/components/paywall/PriceRetryNotice'
 import { ThemedText } from '@/components/ui/ThemedText'
 import Colors from '@/constants/Colors'
@@ -180,6 +181,8 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
                   />
                 ))}
               </View>
+
+              <PaywallTrialTimeline plan={selectedPlan} className="mb-4" />
 
               {isFooterPinned ? null : <PaywallPurchaseFooter purchase={purchase} pinned={false} />}
             </>

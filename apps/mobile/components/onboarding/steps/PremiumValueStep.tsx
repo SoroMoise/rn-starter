@@ -1,5 +1,6 @@
 import { PaywallLegalLinks } from '@/components/paywall/PaywallLegalLinks'
 import { PaywallPerks } from '@/components/paywall/PaywallPerks'
+import { PaywallTrialTimeline } from '@/components/paywall/PaywallTrialTimeline'
 import { PaywallTrustRow } from '@/components/paywall/PaywallTrustRow'
 import { PriceRetryNotice } from '@/components/paywall/PriceRetryNotice'
 import { DirectionalIcon } from '@/components/ui/DirectionalIcon'
@@ -31,15 +32,6 @@ export function PremiumValueStep({ onTriggerSkip }: PremiumValueStepProps) {
   const { isLoadingPrices } = usePremium()
   const { selectedPlan, ctaLabel, legalNote, isLoadingPurchase, purchaseSelected } =
     usePaywallPlans(ONBOARDING_PREMIUM_ORIGIN)
-
-  const trialDays = selectedPlan?.hasTrial ? (selectedPlan.trialDays ?? null) : null
-  const timeline =
-    trialDays === null
-      ? []
-      : [
-          { dot: UI_COLORS.accent[500], icon: 'lock-open' as const, key: 'dayUnlock', day: 0 },
-          { dot: '#6b7280', icon: 'card' as const, key: 'dayBilling', day: trialDays },
-        ]
 
   const handleStart = useCallback(() => {
     triggerLight()
@@ -78,27 +70,7 @@ export function PremiumValueStep({ onTriggerSkip }: PremiumValueStepProps) {
           <PaywallPerks />
         </View>
 
-        {timeline.length > 0 && (
-          <View className={OFFER_PANEL_CLASS}>
-            <ThemedText variant="caption" color="muted" className="mb-3 uppercase">
-              {t('onboarding.premium.timelineHeader')}
-            </ThemedText>
-            {timeline.map((row, index) => (
-              <View
-                key={row.key}
-                className={`flex-row items-center gap-3 ${index >= timeline.length - 1 ? 'mb-0' : 'mb-2'}`}>
-                <View
-                  className="h-6 w-6 items-center justify-center rounded-full"
-                  style={{ backgroundColor: row.dot }}>
-                  <Ionicons name={row.icon} size={12} color="#ffffff" />
-                </View>
-                <ThemedText variant="label" color="muted" className="flex-1">
-                  {t(`onboarding.premium.${row.key}`, { day: row.day })}
-                </ThemedText>
-              </View>
-            ))}
-          </View>
-        )}
+        <PaywallTrialTimeline plan={selectedPlan} className="mt-6" />
 
         <View className="mt-auto pt-5">
           {selectedPlan ? (

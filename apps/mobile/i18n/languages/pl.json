@@ -99,10 +99,7 @@
     },
     "premium": {
       "headline": "Zyskaj więcej z Pro",
-      "timelineHeader": "Jak działa Twój okres próbny",
-      "ctaSkip": "Kontynuuj za darmo",
-      "dayUnlock": "Dzień 0: Pro odblokowane od razu",
-      "dayBilling": "Dzień {{day}}: początek płatności, możesz anulować w dowolnej chwili"
+      "ctaSkip": "Kontynuuj za darmo"
     },
     "exitIntent": {
       "title": "Chwila, wypróbuj Pro za darmo",

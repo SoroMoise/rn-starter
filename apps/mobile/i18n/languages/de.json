@@ -99,10 +99,7 @@
     },
     "premium": {
       "headline": "Mit Pro geht mehr",
-      "timelineHeader": "So läuft deine Testphase",
-      "ctaSkip": "Kostenlos weitermachen",
-      "dayUnlock": "Tag 0 – Pro sofort freigeschaltet",
-      "dayBilling": "Tag {{day}} – Abrechnung startet, jederzeit kündbar"
+      "ctaSkip": "Kostenlos weitermachen"
     },
     "exitIntent": {
       "title": "Moment – teste Pro gratis",

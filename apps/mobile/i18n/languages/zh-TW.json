@@ -99,10 +99,7 @@
     },
     "premium": {
       "headline": "Pro 帶您更進一步",
-      "timelineHeader": "試用流程",
-      "ctaSkip": "繼續使用免費版",
-      "dayUnlock": "第 0 天：Pro 立即解鎖",
-      "dayBilling": "第 {{day}} 天：開始收費，隨時可取消"
+      "ctaSkip": "繼續使用免費版"
     },
     "exitIntent": {
       "title": "等一下，免費試用 Pro",

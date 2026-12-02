@@ -99,10 +99,7 @@
     },
     "premium": {
       "headline": "انطلق أبعد مع Pro",
-      "timelineHeader": "كيف تعمل فترة التجربة",
-      "ctaSkip": "المتابعة مجانًا",
-      "dayUnlock": "اليوم 0: يُفتح Pro فورًا",
-      "dayBilling": "اليوم {{day}}: يبدأ الخصم، ويمكنك الإلغاء في أي وقت"
+      "ctaSkip": "المتابعة مجانًا"
     },
     "exitIntent": {
       "title": "لحظة، جرّب Pro مجانًا",

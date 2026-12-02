@@ -99,10 +99,7 @@
     },
     "premium": {
       "headline": "Allez plus loin avec Pro",
-      "timelineHeader": "Comment fonctionne l'essai",
-      "ctaSkip": "Continuer gratuitement",
-      "dayUnlock": "Aujourd'hui : Pro est débloqué tout de suite",
-      "dayBilling": "Jour {{day}} : début du prélèvement, résiliable à tout moment"
+      "ctaSkip": "Continuer gratuitement"
     },
     "exitIntent": {
       "title": "Un instant, essayez Pro gratuitement",
@@ -208,6 +205,12 @@
     "trustTrial": "Rien à payer pendant l'essai",
     "trustCancel": "Résiliable à tout moment",
     "trustOneTime": "Paiement unique",
+    "timeline": {
+      "today": "Aujourd'hui",
+      "todayBody": "Toutes les fonctions Pro débloquées. Rien à payer.",
+      "reminderBody": "Nous vous prévenons avant la fin de l'essai, si les notifications sont activées.",
+      "chargeBody": "Fin de l'essai. Premier prélèvement de {{price}}, sauf si vous résiliez avant."
+    },
     "lifetimeOffer": {
       "title": "Pas fan des abonnements ?",
       "body": "Payez une fois et gardez Pro pour de bon, avec toutes les fonctions Pro à venir. Rien à renouveler, rien à résilier.",

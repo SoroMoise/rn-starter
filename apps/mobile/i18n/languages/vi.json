@@ -99,10 +99,7 @@
     },
     "premium": {
       "headline": "Tiến xa hơn với Pro",
-      "timelineHeader": "Bản dùng thử hoạt động thế nào",
-      "ctaSkip": "Tiếp tục miễn phí",
-      "dayUnlock": "Ngày 0: mở khóa Pro ngay lập tức",
-      "dayBilling": "Ngày {{day}}: bắt đầu tính phí, hủy bất cứ lúc nào"
+      "ctaSkip": "Tiếp tục miễn phí"
     },
     "exitIntent": {
       "title": "Khoan đã, dùng thử Pro miễn phí",

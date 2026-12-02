@@ -99,10 +99,7 @@
     },
     "premium": {
       "headline": "Kom verder met Pro",
-      "timelineHeader": "Zo werkt je proefperiode",
-      "ctaSkip": "Gratis verdergaan",
-      "dayUnlock": "Dag 0: Pro meteen ontgrendeld",
-      "dayBilling": "Dag {{day}}: de betaling start, opzeggen kan altijd"
+      "ctaSkip": "Gratis verdergaan"
     },
     "exitIntent": {
       "title": "Wacht even, probeer Pro gratis",

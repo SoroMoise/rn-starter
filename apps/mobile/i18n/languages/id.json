@@ -99,10 +99,7 @@
     },
     "premium": {
       "headline": "Melangkah lebih jauh dengan Pro",
-      "timelineHeader": "Cara kerja uji coba Anda",
-      "ctaSkip": "Lanjut gratis",
-      "dayUnlock": "Hari 0: Pro langsung terbuka",
-      "dayBilling": "Hari {{day}}: penagihan dimulai, batalkan kapan saja"
+      "ctaSkip": "Lanjut gratis"
     },
     "exitIntent": {
       "title": "Sebentar, coba Pro gratis",

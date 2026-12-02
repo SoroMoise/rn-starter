@@ -99,10 +99,7 @@
     },
     "premium": {
       "headline": "Vá mais longe com o Pro",
-      "timelineHeader": "Como funciona o teste",
-      "ctaSkip": "Continuar grátis",
-      "dayUnlock": "Dia 0: Pro desbloqueado na hora",
-      "dayBilling": "Dia {{day}}: a cobrança começa, cancele quando quiser"
+      "ctaSkip": "Continuar grátis"
     },
     "exitIntent": {
       "title": "Só um instante, experimente o Pro grátis",

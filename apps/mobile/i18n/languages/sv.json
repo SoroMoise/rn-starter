@@ -99,10 +99,7 @@
     },
     "premium": {
       "headline": "Kom längre med Pro",
-      "timelineHeader": "Så fungerar din provperiod",
-      "ctaSkip": "Fortsätt gratis",
-      "dayUnlock": "Dag 0: Pro upplåst direkt",
-      "dayBilling": "Dag {{day}}: betalningen startar, avsluta när du vill"
+      "ctaSkip": "Fortsätt gratis"
     },
     "exitIntent": {
       "title": "Vänta – testa Pro gratis",

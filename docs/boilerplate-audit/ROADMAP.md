@@ -384,8 +384,8 @@ what an app porting the change onto a released build owes its users instead.
 **The onboarding sells the default plan; choosing a plan is the paywall's job.** The audit had two
 items on the premium step: bg-remover's, which lists every plan like its paywall, and deep-focus's,
 one CTA over the offering's default plan with the trial frieze. The step keeps the second and
-shares everything else with the paywall: `usePaywallPlans`, the perks, the trust lines, the legal
-note, the links, so it cannot describe the plan differently.
+shares everything else with the paywall: `usePaywallPlans`, the perks, the trial's timeline, the
+trust lines, the legal note, the links, so it cannot describe the plan differently.
 
 **`PRO_BENEFITS` names only what the starter gates, which is its ads.** Every other line the two old
 lists sold (reminders, priority support, push notifications, "every premium feature", a widget)

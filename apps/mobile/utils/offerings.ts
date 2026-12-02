@@ -1,3 +1,4 @@
+import { add } from 'date-fns/add'
 import {
   PACKAGE_TYPE,
   PRODUCT_CATEGORY,
@@ -67,6 +68,26 @@ function readFreeTrial(pkg: PurchasesPackage): { hasTrial: boolean; trialDays: n
   const daysPerUnit = DAYS_PER_UNIT[intro.periodUnit?.toUpperCase()]
   const days = daysPerUnit ? Math.round(daysPerUnit * intro.periodNumberOfUnits) : null
   return { hasTrial: true, trialDays: days && days > 0 ? days : null }
+}
+
+const DURATION_BY_UNIT: Record<string, 'days' | 'weeks' | 'months' | 'years'> = {
+  DAY: 'days',
+  WEEK: 'weeks',
+  MONTH: 'months',
+  YEAR: 'years',
+}
+
+export function trialEndsAt({
+  plan,
+  startedAtMs,
+}: {
+  plan: OfferingPlan
+  startedAtMs: number
+}): number | null {
+  const intro = plan.hasTrial ? plan.pkg.product.introPrice : null
+  const unit = intro ? DURATION_BY_UNIT[intro.periodUnit?.toUpperCase()] : undefined
+  if (!intro || !unit || intro.periodNumberOfUnits <= 0) return null
+  return add(startedAtMs, { [unit]: intro.periodNumberOfUnits }).getTime()
 }
 
 export function buildOfferingPlans(offering: PurchasesOffering | null): OfferingPlan[] {

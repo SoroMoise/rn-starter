@@ -48,7 +48,7 @@ export function planCtaLabel({ plan, t }: { plan: OfferingPlan; t: TFunction }):
   }
 }
 
-function planPrice({ plan, t }: { plan: OfferingPlan; t: TFunction }): string {
+export function planPrice({ plan, t }: { plan: OfferingPlan; t: TFunction }): string {
   const price = plan.pkg.product.priceString
   switch (plan.period) {
     case 'weekly':

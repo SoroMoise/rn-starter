@@ -99,10 +99,7 @@
     },
     "premium": {
       "headline": "Proでさらにその先へ",
-      "timelineHeader": "無料トライアルの流れ",
-      "ctaSkip": "無料版で続ける",
-      "dayUnlock": "0日目：Proがすぐに使えます",
-      "dayBilling": "{{day}}日目：課金開始、いつでも解約できます"
+      "ctaSkip": "無料版で続ける"
     },
     "exitIntent": {
       "title": "その前に、Proを無料で試せます",

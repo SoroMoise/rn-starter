@@ -5,6 +5,7 @@ import Purchases, {
   LOG_LEVEL,
   PURCHASES_ERROR_CODE,
   PurchasesError,
+  PurchasesOffering,
   PurchasesOfferings,
   PurchasesPackage,
 } from 'react-native-purchases'
@@ -80,6 +81,14 @@ export const purchaseService = {
 
   async getOfferings(): Promise<PurchasesOfferings> {
     return Purchases.getOfferings()
+  },
+
+  async getOfferingForPlacement({
+    placementId,
+  }: {
+    placementId: string
+  }): Promise<PurchasesOffering | null> {
+    return Purchases.getCurrentOfferingForPlacement(placementId)
   },
 
   async purchasePackage({ pkg }: { pkg: PurchasesPackage }): Promise<CustomerInfo> {

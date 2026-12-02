@@ -142,6 +142,18 @@ export function pickLifetimeOffer({
   return plans.find((plan) => plan.period === 'lifetime') ?? null
 }
 
+export type PaywallOffer = {
+  plans: OfferingPlan[]
+  defaultPlan: OfferingPlan | null
+  lifetimeOffer: OfferingPlan | null
+}
+
+export function buildPaywallOffer(offering: PurchasesOffering | null): PaywallOffer {
+  const plans = buildOfferingPlans(offering)
+  const defaultPlan = pickDefaultPlan({ offering, plans })
+  return { plans, defaultPlan, lifetimeOffer: pickLifetimeOffer({ offering, plans, defaultPlan }) }
+}
+
 export function findSavingsReference(plans: OfferingPlan[]): OfferingPlan | null {
   return plans.reduce<OfferingPlan | null>((best, plan) => {
     if (plan.monthsPerCycle === null) return best

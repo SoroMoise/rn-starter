@@ -11,6 +11,8 @@ export const REVENUECAT_API_KEY: string =
 
 export const ENTITLEMENT_PREMIUM = 'premium'
 
+export const ONBOARDING_PLACEMENT = 'onboarding_paywall'
+
 export type PurchaseSurface =
   | 'paywall'
   | 'lifetime_offer'

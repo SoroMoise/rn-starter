@@ -177,6 +177,12 @@ does:
   with every product attached, and a current offering. The public SDK keys go in `.env`. A
   one-time product in the offering is offered when the paywall closes rather than in its plan
   list; the offering's metadata `{ "lifetimePlacement": "inline" }` lists it with the others.
+  Optionally, a placement whose identifier is `onboarding_paywall` (`ONBOARDING_PLACEMENT`): the
+  onboarding's premium step and exit sheet sell the offering RevenueCat serves to it, so the
+  onboarding can carry its own trial or introductory price, changed from the dashboard without a
+  release. With no placement, or one whose offering has no package, they sell the current offering
+  like the paywall. Only that fallback has run on a phone (in Noise Remover, where this comes
+  from): check a placement's own offering on a device before relying on it.
 - [ ] **AdMob**: the app and one unit per placement, with the app ids in `app.config.js` and the unit ids
   in `constants/admob.ts` (`apps/mobile/ADS.md`); for a health or other sensitive audience,
   `AD_NON_PERSONALIZED_ONLY` and its privacy-policy wording (`ADS.md` §1).
@@ -490,7 +496,7 @@ Left open because no fix fits the parent:
 
 See `apps/mobile/.env.example` for all keys with comments. Key groups:
 
-- **REVENUECAT_***: the two public SDK keys; the entitlement id is a constant in `constants/purchases.ts`, and the plans come from the store's current offering
+- **REVENUECAT_***: the two public SDK keys; the entitlement id is a constant in `constants/purchases.ts`, and the plans come from the store's current offering (the onboarding's from the `onboarding_paywall` placement when it serves one)
 - **FORCE_FREE / FORCE_PRO**: development overrides of the subscription tier, never written to the offline cache; a release build refuses them, local or CI
 - **UMP_DEBUG_GEOGRAPHY / UMP_TEST_DEVICE_IDS**: show Google's consent form from outside the EEA on a development build (`apps/mobile/ADS.md` §10); a release build refuses them, local or CI
 - **BACKEND_URL / BACKEND_API_KEY**: points to your deployed Cloudflare Worker

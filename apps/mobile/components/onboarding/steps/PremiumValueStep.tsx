@@ -29,9 +29,9 @@ export function PremiumValueStep({ onTriggerSkip }: PremiumValueStepProps) {
   const { t } = useTranslation()
   const isDark = useThemedColor()
   const insets = useSafeAreaInsets()
-  const { isLoadingPrices } = usePremium()
+  const { isLoadingPrices, onboardingOffer } = usePremium()
   const { selectedPlan, ctaLabel, legalNote, isLoadingPurchase, purchaseSelected } =
-    usePaywallPlans(ONBOARDING_PREMIUM_ORIGIN)
+    usePaywallPlans({ ...ONBOARDING_PREMIUM_ORIGIN, offer: onboardingOffer })
 
   const handleStart = useCallback(() => {
     triggerLight()

@@ -1,5 +1,10 @@
 import { PaywallModal } from '@/components/paywall/PaywallModal'
-import { ENTITLEMENT_PREMIUM, type PaywallSource, type PurchaseOrigin } from '@/constants/purchases'
+import {
+  ENTITLEMENT_PREMIUM,
+  ONBOARDING_PLACEMENT,
+  type PaywallSource,
+  type PurchaseOrigin,
+} from '@/constants/purchases'
 import { PaywallVisibilityContext } from '@/contexts/PaywallVisibilityContext'
 import {
   SubscriptionContext,
@@ -16,13 +21,7 @@ import { promoCoordinator } from '@/services/promo/promoCoordinator'
 import { sessionSignals } from '@/services/promo/sessionSignals'
 import { subscriptionStorage } from '@/services/storage/domains/subscription'
 import { useOnboardingStore } from '@/stores/onboardingStore'
-import {
-  buildOfferingPlans,
-  pickDefaultPlan,
-  pickLifetimeOffer,
-  type OfferingPlan,
-  type PlanPeriod,
-} from '@/utils/offerings'
+import { buildPaywallOffer, type OfferingPlan, type PlanPeriod } from '@/utils/offerings'
 import Constants from 'expo-constants'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -119,6 +118,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const [isLoadingPurchase, setIsLoadingPurchase] = useState(false)
   const [activeSubscription, setActiveSubscription] = useState<PlanPeriod | null>(null)
   const [offering, setOffering] = useState<PurchasesOffering | null>(null)
+  const [onboardingOffering, setOnboardingOffering] = useState<PurchasesOffering | null>(null)
   const [isLoadingPrices, setIsLoadingPrices] = useState(true)
   const [paywallVisible, setPaywallVisible] = useState(false)
 
@@ -128,12 +128,12 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const paywallSourceRef = useRef<PaywallSource>('settings')
   const plansRef = useRef<OfferingPlan[]>([])
 
-  const plans = useMemo(() => buildOfferingPlans(offering), [offering])
-  const defaultPlan = useMemo(() => pickDefaultPlan({ offering, plans }), [offering, plans])
-  const lifetimeOffer = useMemo(
-    () => pickLifetimeOffer({ offering, plans, defaultPlan }),
-    [offering, plans, defaultPlan]
-  )
+  const offer = useMemo(() => buildPaywallOffer(offering), [offering])
+  const { plans, defaultPlan, lifetimeOffer } = offer
+  const onboardingOffer = useMemo(() => {
+    const placed = onboardingOffering ? buildPaywallOffer(onboardingOffering) : null
+    return placed && placed.plans.length > 0 ? placed : offer
+  }, [onboardingOffering, offer])
 
   useEffect(() => {
     plansRef.current = plans
@@ -198,19 +198,35 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
     }
   }, [applyCustomerInfo])
 
+  const loadOnboardingOffering = useCallback(async (): Promise<PurchasesOffering | null> => {
+    if (useOnboardingStore.getState().isCompleted) return null
+    try {
+      return await purchaseService.getOfferingForPlacement({ placementId: ONBOARDING_PLACEMENT })
+    } catch (err) {
+      purchaseService.reportFailure({ error: err, source: 'placement_load' })
+      return null
+    }
+  }, [])
+
   const loadOfferings = useCallback(async () => {
     if (plansRef.current.length === 0) setIsLoadingPrices(true)
     try {
-      const offerings = await purchaseService.getOfferings()
+      const [offerings, placed] = await Promise.all([
+        purchaseService.getOfferings(),
+        loadOnboardingOffering(),
+      ])
       setOffering((current) =>
         isSameOffering({ current, next: offerings.current }) ? current : offerings.current
+      )
+      setOnboardingOffering((current) =>
+        isSameOffering({ current, next: placed }) ? current : placed
       )
     } catch (err) {
       purchaseService.reportFailure({ error: err, source: 'offerings_load' })
     } finally {
       setIsLoadingPrices(false)
     }
-  }, [])
+  }, [loadOnboardingOffering])
 
   const startStore = useCallback(async () => {
     try {
@@ -419,6 +435,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       plans,
       defaultPlan,
       lifetimeOffer,
+      onboardingOffer,
       hasPrices: plans.length > 0,
       isLoadingPrices,
       retryPrices,
@@ -437,6 +454,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       plans,
       defaultPlan,
       lifetimeOffer,
+      onboardingOffer,
       isLoadingPrices,
       retryPrices,
       purchasePlan,

@@ -4,6 +4,7 @@ import { ThemedText } from '@/components/ui/ThemedText'
 import { ONBOARDING_EXIT_INTENT_ORIGIN } from '@/constants/purchases'
 import { GRADIENTS, UI_COLORS } from '@/constants/uiColors'
 import { usePaywallPlans } from '@/hooks/usePaywallPlans'
+import { usePremium } from '@/hooks/usePremium'
 import { triggerLight } from '@/utils/haptics'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useCallback } from 'react'
@@ -24,8 +25,9 @@ export function ExitIntentSheet({
 }: ExitIntentSheetProps) {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
+  const { onboardingOffer } = usePremium()
   const { selectedPlan, selectedPrice, legalNote, isLoadingPurchase, purchaseSelected } =
-    usePaywallPlans(ONBOARDING_EXIT_INTENT_ORIGIN)
+    usePaywallPlans({ ...ONBOARDING_EXIT_INTENT_ORIGIN, offer: onboardingOffer })
 
   const copy = (() => {
     if (selectedPlan?.hasTrial) {

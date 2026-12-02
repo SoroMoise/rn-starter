@@ -41,7 +41,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 - **A screen that covers the tabs is a stack route beside `(tabs)`, never a tab.**
 - **What owns the screen without being a route handles the back key** (`BackHandler`); a route uses `useHardwareBack`.
 - **What navigates with no screen asking (a notification tap, a link or shortcut read at mount, `<ExitToHome />`) waits for `useNavigationReady()`, never `useRootNavigationState()?.key`** (keyed from the first render): the root layout's effects, and a screen's first effect on a cold start, run before the root navigator registers, and a `router.push`, `setParams` or `resetToHome` from one throws "Attempted to navigate before mounting the Root Layout", which blanks a release build.
-- **A flow that ends resets the stack with `resetToHome()`** (`utils/navigation.ts`) or `<ExitToHome />`, never `router.replace('/')` or `<Redirect href="/" />`.
+- **A flow that ends resets the stack with `resetToHome()`** (`utils/navigation.ts`) or `<ExitToHome />`, never `router.replace('/')` or `<Redirect href="/" />`: it pops to `(tabs)` and `navigate`s to the tab, since a `replace` over a stack route gives `(tabs)` a new key and rebuilds every tab.
 - **The onboarding moves by step name, never index**; a swipe does what the step's button does, never more (a purchase is never a swipe); neighbour steps mount ahead, so nothing visit-only runs on mount.
 - **The onboarding ends on the entitlement, never a purchase call** (`purchasePlan()` resolves before React commits the tier).
 

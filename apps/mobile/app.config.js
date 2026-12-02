@@ -116,7 +116,8 @@ export default () => {
           'react-native-google-mobile-ads',
           {
             // Google's sample app ids: the SDK crashes at launch without one. Replace both with
-            // the app's own before the first release; unit ids live in constants/admob.ts.
+            // the app's own before the first release, their publisher id in
+            // apps/web/public/app-ads.txt; unit ids live in constants/admob.ts.
             androidAppId: 'ca-app-pub-3940256099942544~3347511713',
             iosAppId: 'ca-app-pub-3940256099942544~1458002511',
           },

@@ -79,6 +79,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 ## Monetization
 
 - **AdMob ids are literals, never `.env`; a pending unit resolves to `null` and requests nothing**; never lend a placement another's unit; `__DEV__` uses `TestIds`.
+- **The app ids' publisher id is `apps/web/public/app-ads.txt`'s** (AdMob verifies the app at the developer website on its Play listing): they change together.
 - **Nothing requests an ad on a Firebase Test Lab device** (invalid traffic) **or before consent**: `consentService` is the only caller of `mobileAds().initialize()`, never for a subscriber.
 - **A sensitive audience (health) gets non-personalized ads only**: `AD_NON_PERSONALIZED_ONLY`, an `apps/mobile/firebase.json` turning off Analytics ad-personalization and adid collection, and the privacy policy rewritten.
 - **An action is counted, then offered to one promo, in fixed order**: `recordAction()` → contextual paywall → interstitial → rating ask; the first that takes it ends the chain. Don't flip it.

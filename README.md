@@ -187,8 +187,9 @@ does:
   release. With no placement, or one whose offering has no package, they sell the current offering
   like the paywall. Only that fallback has run on a phone (in Noise Remover, where this comes
   from): check a placement's own offering on a device before relying on it.
-- [ ] **AdMob**: the app and one unit per placement, with the app ids in `app.config.js` and the unit ids
-  in `constants/admob.ts` (`apps/mobile/ADS.md`); for a health or other sensitive audience,
+- [ ] **AdMob**: the app and one unit per placement, with the app ids in `app.config.js`, their
+  publisher id in `apps/web/public/app-ads.txt` and the unit ids in `constants/admob.ts`
+  (`apps/mobile/ADS.md`); for a health or other sensitive audience,
   `AD_NON_PERSONALIZED_ONLY` and its privacy-policy wording (`ADS.md` §1).
 - [ ] **The website**: `apps/web` live with its legal pages filled in (Website). The Play listing
   asks for the privacy policy's URL, and the data safety form must say what the policy says.
@@ -379,10 +380,10 @@ pnpm build:web    # writes apps/web/out/
 What it ships, every page in both languages: home, features, pricing, FAQ, about, a use-case hub
 and a guide hub (one example page each), privacy, terms; a share image per page, an RSS feed of the
 guides, `sitemap.xml` with hreflang, `robots.txt` naming the AI crawlers, `/llms.txt` and
-`/llms-full.txt`, one JSON-LD graph per page (app, publisher, FAQ, breadcrumbs, article, how-to),
-and an IndexNow submission of the pages that changed after each deployment (Hosting). The header
-carries a language switcher and a Light / Dark / System theme switcher (System by default, a forced
-choice remembered in the browser).
+`/llms-full.txt`, `/app-ads.txt` for AdMob, one JSON-LD graph per page (app, publisher, FAQ,
+breadcrumbs, article, how-to), and an IndexNow submission of the pages that changed after each
+deployment (Hosting). The header carries a language switcher and a Light / Dark / System theme
+switcher (System by default, a forced choice remembered in the browser).
 
 ### A starting point, not a frame
 
@@ -424,6 +425,11 @@ own, guides opening on the short answer: that first sentence is what an assistan
   have it reviewed. The pages show a template notice for as long as a placeholder remains.
 - Replace the bracketed copy of the other pages in `apps/web/content/*/`, rename the example
   use case and guide (key, slugs, content) and add the ones your app's searches call for.
+- Put the AdMob publisher id in `apps/web/public/app-ads.txt`, in place of
+  `pub-[AdMob publisher id]`: `pub-` and the 16 digits between `ca-app-pub-` and `~` in the app ids
+  of `apps/mobile/app.config.js` (`apps/mobile/ADS.md`, *Before the first release*). AdMob verifies
+  the app against it at the developer website the Play listing names, so list this site there. An
+  app with no ads deletes the file.
 
 ### Hosting
 
@@ -474,6 +480,9 @@ precede the domain, and the live site is unreachable until it points at the host
 - [ ] **IndexNow**: run the IndexNow workflow once by hand with **all** ticked, check that Bing
   Webmaster Tools › IndexNow lists the submissions, and that the next Production deployment starts
   the workflow on its own.
+- [ ] **AdMob**: `/app-ads.txt` answers 200 with the publisher line, and the app's *app-ads.txt*
+  status in AdMob says it is verified (it can take a day). Where the developer website is a
+  subdomain, publish the same file at the root of the parent domain too.
 
 ### The URLs are a contract
 

@@ -48,10 +48,17 @@ are testable without a real unit.
    The app id is the AdMob app **linked to the Play listing** (AdMob, *Apps › App settings › Add
    app store details*): the units of an AdMob app with no store listing only get limited serving
    and are not matched to the site's `app-ads.txt`.
-2. Create one unit per placement in the AdMob console and paste each into `constants/admob.ts`.
+2. Put the publisher id of those app ids in `apps/web/public/app-ads.txt`, in place of
+   `pub-[AdMob publisher id]`: `pub-` and the 16 digits between `ca-app-pub-` and `~` (AdMob shows
+   the whole line under *Apps › View all apps › app-ads.txt*). AdMob reads `/app-ads.txt` at the root
+   of the developer website the Play listing names to verify that the app's inventory is yours:
+   the site serves it once live. Where that website is a subdomain (`app.example.com`), publish the
+   same file at the root of the parent domain too, which AdMob may read instead. An app with no ads
+   deletes the file.
+3. Create one unit per placement in the AdMob console and paste each into `constants/admob.ts`.
    A placement with no unit stays `UNIT_PENDING`; never lend it another placement's unit.
-3. Update the inventory above.
-4. An app whose audience a health or other sensitive condition defines sets `AD_NON_PERSONALIZED_ONLY`
+4. Update the inventory above.
+5. An app whose audience a health or other sensitive condition defines sets `AD_NON_PERSONALIZED_ONLY`
    to `true`, adds the `apps/mobile/firebase.json` CLAUDE.md names (Monetization) and rewrites the
    site's privacy policy to match (§9).
 
@@ -255,6 +262,7 @@ reset at every launch.
 |------|----------------|
 | `constants/admob.ts` | unit ids, kill switches, reward constants, the interstitial's cadence, the request options every ad carries (`AD_REQUEST_OPTIONS`, from `AD_NON_PERSONALIZED_ONLY`); the only place any of them appear |
 | `app.config.js` | the AdMob app ids (plugin block); the consent test aid (`extra.consentDebug`) |
+| `apps/web/public/app-ads.txt` | the publisher line AdMob verifies on the developer website; its `pub-` id is the app ids' |
 | `.github/workflows/release-android.yml` | refuses a release that still carries Google's sample app id, warns when no unit is configured |
 | `plugins/withReleaseEnvGuard.js` | a release build, local or CI, refuses a consent test aid (`scripts/check-release-env.js`) |
 | `services/api/consentService.ts` | the UMP gate; the only caller of `mobileAds().initialize()`; under `__DEV__` it reads the consent test aid (§10) |

@@ -22,7 +22,7 @@
       ]
     },
     {
-      "source": "/(manifest\\.webmanifest|llms\\.txt|llms-full\\.txt)",
+      "source": "/(manifest\\.webmanifest|llms\\.txt|llms-full\\.txt|[0-9a-f]{32}\\.txt)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     },
     {

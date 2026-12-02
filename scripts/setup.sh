@@ -249,6 +249,26 @@ if [[ "$WEBSITE_URL" == "https://yourapp.example.com" || "$SUPPORT_EMAIL" == "su
   warn "release, which refuses them."
 fi
 
+header "IndexNow key"
+
+WEB_PUBLIC="$REPO_ROOT/apps/web/public"
+INDEXNOW_KEY=""
+for key_file in "$WEB_PUBLIC"/*.txt; do
+  key_name="$(basename "$key_file" .txt)"
+  if [[ "$key_name" =~ ^[0-9a-f]{32}$ ]]; then INDEXNOW_KEY="$key_name"; fi
+done
+
+if [[ ! -d "$REPO_ROOT/apps/web" ]]; then
+  info "apps/web is gone: no IndexNow key to write."
+elif [[ -n "$INDEXNOW_KEY" ]]; then
+  warn "apps/web/public/$INDEXNOW_KEY.txt already exists, kept."
+else
+  INDEXNOW_KEY="$(node -e "process.stdout.write(require('crypto').randomBytes(16).toString('hex'))")"
+  mkdir -p "$WEB_PUBLIC"
+  printf '%s\n' "$INDEXNOW_KEY" > "$WEB_PUBLIC/$INDEXNOW_KEY.txt"
+  success "Wrote apps/web/public/$INDEXNOW_KEY.txt, the site's own IndexNow key; commit it."
+fi
+
 header "Release marker"
 
 if ! git -C "$REPO_ROOT" rev-parse --verify -q HEAD > /dev/null 2>&1; then

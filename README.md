@@ -379,9 +379,10 @@ pnpm build:web    # writes apps/web/out/
 What it ships, every page in both languages: home, features, pricing, FAQ, about, a use-case hub
 and a guide hub (one example page each), privacy, terms; a share image per page, an RSS feed of the
 guides, `sitemap.xml` with hreflang, `robots.txt` naming the AI crawlers, `/llms.txt` and
-`/llms-full.txt`, and one JSON-LD graph per page (app, publisher, FAQ, breadcrumbs, article, how-to).
-The header carries a language switcher and a Light / Dark / System theme switcher (System by
-default, a forced choice remembered in the browser).
+`/llms-full.txt`, one JSON-LD graph per page (app, publisher, FAQ, breadcrumbs, article, how-to),
+and an IndexNow submission of the pages that changed after each deployment (Hosting). The header
+carries a language switcher and a Light / Dark / System theme switcher (System by default, a forced
+choice remembered in the browser).
 
 ### A starting point, not a frame
 
@@ -431,6 +432,8 @@ with **Root Directory** `apps/web` and **Include files outside the Root Director
 domain, and leave the rest to the file (install, build, clean URLs, security headers, caching, and
 `scripts/vercel-ignore-build.sh`, which skips a deployment unless the site or a root install input
 changed since the last one, or since the commit it left `main` from (the last one GitHub made in its history) on a branch's first push).
+In the project's **Settings › Git**, leave **deployment_status Events** on: without them Vercel
+reports no deployment to GitHub and IndexNow (below) never runs.
 
 Vercel's **Hobby** plan is for non-commercial use only, and a site that promotes an app earning from
 ads or subscriptions is commercial: it needs a Pro plan, or Vercel may pause every deployment of the
@@ -446,6 +449,31 @@ Elsewhere `out/` is plain files, and the host must:
 `Strict-Transport-Security` in `vercel.json` carries `includeSubDomains` for two years: before the
 first deploy, make sure every subdomain of the site's domain is served over HTTPS for good, or drop
 `includeSubDomains` (or the header) until it is.
+
+**IndexNow** tells Bing (and the assistants that search with it), Yandex, Naver and Seznam which
+pages changed, instead of waiting for a crawl. The key is the app's own: `scripts/setup.sh` writes
+it as `apps/web/public/<key>.txt`, 32 hexadecimal characters in a file named after them, and the
+template ships none, so no two apps share one. To make one by hand:
+
+```bash
+key=$(openssl rand -hex 16) && echo "$key" > "apps/web/public/$key.txt"
+```
+
+After every successful Production deployment Vercel reports to GitHub, `.github/workflows/indexnow.yml` runs `apps/web/scripts/indexnow.mjs`: it checks that the key
+file answers on `SITE.url`, reads the live `sitemap.xml` and submits the URLs whose `lastmod` is less
+than 7 days old. Only the guides and the legal pages carry a `lastmod` (the others have no honest
+date), so the rest go through a run by hand from the Actions tab with **all** ticked, which submits
+every URL. It submits nothing while no key exists or `SITE` holds a placeholder (every page is
+`noindex` then), and a failed submission never fails the deployment's check: a first deployment can
+precede the domain, and the live site is unreachable until it points at the host.
+
+### After it goes live
+
+- [ ] **Google Search Console** and **Bing Webmaster Tools**: verify the domain and submit
+  `/sitemap.xml`. Bing's index also feeds several assistants' web search.
+- [ ] **IndexNow**: run the IndexNow workflow once by hand with **all** ticked, check that Bing
+  Webmaster Tools › IndexNow lists the submissions, and that the next Production deployment starts
+  the workflow on its own.
 
 ### The URLs are a contract
 

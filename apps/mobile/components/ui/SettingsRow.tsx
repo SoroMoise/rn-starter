@@ -1,3 +1,4 @@
+import { useThemeColor } from '@/components/Themed'
 import { AppSwitch } from '@/components/ui/AppSwitch'
 import { DirectionalIcon } from '@/components/ui/DirectionalIcon'
 import { ProBadge } from '@/components/ui/ProBadge'
@@ -26,7 +27,7 @@ export function SettingsRow({
   icon,
   title,
   iconBgClassName = 'bg-accent-50 dark:bg-accent-500/20',
-  iconColor = UI_COLORS.accent[500],
+  iconColor,
   description,
   value,
   pro = false,
@@ -36,12 +37,18 @@ export function SettingsRow({
   onPress,
   disabled = false,
 }: SettingsRowProps) {
+  const colors = useThemeColor()
   const isSwitch = toggle !== undefined
 
   const content = (
     <>
       <View className={`h-9 w-9 items-center justify-center rounded-xl ${iconBgClassName}`}>
-        <Ionicons name={icon} size={18} color={iconColor} importantForAccessibility="no" />
+        <Ionicons
+          name={icon}
+          size={18}
+          color={iconColor ?? colors.primary}
+          importantForAccessibility="no"
+        />
       </View>
 
       <View className="flex-1">

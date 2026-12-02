@@ -1,3 +1,4 @@
+import { useThemeColor } from '@/components/Themed'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { UI_COLORS } from '@/constants/uiColors'
 import { triggerError, triggerSuccess, triggerWarning } from '@/utils/haptics'
@@ -29,6 +30,7 @@ const SPRING_CONFIG = { damping: 25, stiffness: 300 }
 
 export function Toast({ message, type = 'success', visible, onHide, duration = 3000 }: ToastProps) {
   const insets = useSafeAreaInsets()
+  const colors = useThemeColor()
   const { width: screenWidth } = useWindowDimensions()
 
   const translateY = useSharedValue(100)
@@ -153,7 +155,7 @@ export function Toast({ message, type = 'success', visible, onHide, duration = 3
       case 'warning':
         return { name: 'warning', color: '#d97706' }
       case 'info':
-        return { name: 'information-circle', color: UI_COLORS.accent[500] }
+        return { name: 'information-circle', color: colors.primary }
       default:
         return { name: 'checkmark-circle', color: UI_COLORS.success[600] }
     }

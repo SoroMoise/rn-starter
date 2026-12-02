@@ -1,3 +1,4 @@
+import { useThemeColor } from '@/components/Themed'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { RTL_RESTART_BANNER_ENABLED } from '@/constants/config'
 import { UI_COLORS } from '@/constants/uiColors'
@@ -55,7 +56,7 @@ export function RTLRestartBanner() {
   const restartScale = useSharedValue(1)
   const dismissScale = useSharedValue(1)
 
-  const primary = isDark ? UI_COLORS.accent[400] : UI_COLORS.accent[500]
+  const { primary } = useThemeColor()
 
   const startProgressAnim = useCallback(
     (containerWidth: number, startedAt: number) => {

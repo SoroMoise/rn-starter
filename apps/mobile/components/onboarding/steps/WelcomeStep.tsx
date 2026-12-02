@@ -4,8 +4,6 @@ import { DirectionalIcon } from '@/components/ui/DirectionalIcon'
 import { GradientButton } from '@/components/ui/GradientButton'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { GRADIENTS } from '@/constants/uiColors'
-import { useThemedColor } from '@hooks/useThemedColor'
-import { LinearGradient } from 'expo-linear-gradient'
 import { MotiView } from 'moti'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -18,19 +16,11 @@ type WelcomeStepProps = {
 
 export function WelcomeStep({ onStart, onOpenLanguagePicker }: WelcomeStepProps) {
   const { t } = useTranslation()
-  const isDark = useThemedColor()
   const insets = useSafeAreaInsets()
   useOnboardingForward(onStart)
 
   return (
     <View className="flex-1">
-      <LinearGradient
-        colors={isDark ? GRADIENTS.onboardingStepDark : GRADIENTS.onboardingStepLight}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        className="absolute inset-0"
-      />
-
       <View className="absolute inset-0 items-center justify-center px-8">
         <MotiView
           from={{ opacity: 0, scale: 0.5 }}

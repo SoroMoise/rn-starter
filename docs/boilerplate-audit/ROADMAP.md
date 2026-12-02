@@ -147,12 +147,12 @@ outside the audit: Settings' Pro banner sold "Premium features · Priority suppo
 exists (§14).
 
 The off-audit fixes are the five things §8 to §10 found along the way and left out, bar the
-onboarding's large-screen cap (a design pass) and bg-remover's `slotOf` (another repository). §8
-blamed Expo Go for the configure that throws: react-native-purchases 10 runs in browser mode there
-(`shouldUseBrowserMode`), so what reaches that catch is a build without the native module, or a key
-that is not a string. Whoever stubs `@revenuecat/purchases-js-hybrid-mappings` in lot 11 should
-know that browser mode is what the stub removes, harmless while MMKV, Firebase and AdMob already
-keep the app out of Expo Go.
+onboarding's large-screen cap (a design pass, ported later from noise-remover, §4) and bg-remover's
+`slotOf` (another repository). §8 blamed Expo Go for the configure that throws:
+react-native-purchases 10 runs in browser mode there (`shouldUseBrowserMode`), so what reaches that
+catch is a build without the native module, or a key that is not a string. Whoever stubs
+`@revenuecat/purchases-js-hybrid-mappings` in lot 11 should know that browser mode is what the stub
+removes, harmless while MMKV, Firebase and AdMob already keep the app out of Expo Go.
 
 The 84 "later" items were judged useful but never blocking. Until 2026-09-26 none was scheduled;
 the 42 then open became planned work, lots 14 to 22 (lot 19's three deferred to the Firebase
@@ -344,8 +344,12 @@ default, so that anchor starts on the right (§10).
 
 **The column caps content, not chrome.** `ScreenContainer`'s column holds what a screen draws; the
 tab bar and the bottom sheets span the window, and a native modal with content of its own caps
-itself (`PaywallModal`, `ModalDialog`). The onboarding is not capped yet: a design pass, not a
-structural one.
+itself (`PaywallModal`, `ModalDialog`). The onboarding, ported from noise-remover, caps its own
+column the same way; its progress row, back button and pinned buttons belong to the step under
+them and sit inside. `OnboardingScreen` draws the gradient on the whole window behind it, and a
+step draws no background of its own, which in a column would leave the window's sides bare. Its
+pager clips at the column, or the neighbour steps it mounts ahead would show beside it, so a swipe
+in a tablet's margins does nothing.
 
 **The persist flush is documented, not shipped as a helper.** No starter store has a `merge` that
 changes what was on disk; a helper would have no caller, and the four lines are in CLAUDE.md.
@@ -807,8 +811,8 @@ above the navigation bar (`ReactRootView`: `ime.bottom − systemBars.bottom`) w
 dialog window spans under it, so a dialog at its height cap can reach under the keyboard by up to a
 navigation bar (not verifiable without a device); `withRetry` throws a new `Error` carrying only the
 message, so a caller cannot read the status it gave up on; the onboarding is not capped on large
-screens; `ModalBottomSheet`'s close button has no accessibility label (the later a11y pass); and
-bg-remover's `slotOf`, above.
+screens (it is since, §4); `ModalBottomSheet`'s close button has no accessibility label (the later
+a11y pass); and bg-remover's `slotOf`, above.
 
 ---
 

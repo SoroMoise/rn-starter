@@ -13,7 +13,6 @@ import { usePremium } from '@/hooks/usePremium'
 import { triggerLight } from '@/utils/haptics'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useThemedColor } from '@hooks/useThemedColor'
-import { LinearGradient } from 'expo-linear-gradient'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, ScrollView, View } from 'react-native'
@@ -40,12 +39,6 @@ export function PremiumValueStep({ onTriggerSkip }: PremiumValueStepProps) {
 
   return (
     <View className="flex-1">
-      <LinearGradient
-        colors={isDark ? GRADIENTS.onboardingStepDark : GRADIENTS.onboardingStepLight}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        className="absolute inset-0"
-      />
       <ScrollView
         contentContainerClassName="grow"
         contentContainerStyle={{

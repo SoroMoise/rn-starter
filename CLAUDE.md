@@ -116,7 +116,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 ## Layout and styling
 
 - **One surface owns the bottom inset**: on a tab the floating tab bar (`useTabBarPadding()`, its clearance from `tabBarClearance`); a stack route adds `insets.bottom` itself; sheets add none.
-- **A large screen gets a centred column (`UI_CONFIG.MAX_CONTENT_WIDTH`), never a second one**; nothing in it is sized from the window width; never `Dimensions.get()` at module scope.
+- **A large screen gets a centred column (`UI_CONFIG.MAX_CONTENT_WIDTH`), never a second one**: `ScreenContainer`'s, or the onboarding's own, its progress row and pinned buttons inside, over the gradient `OnboardingScreen` draws on the whole window (a step draws no background of its own, or the window's sides stay bare); nothing in it is sized from the window width; never `Dimensions.get()` at module scope.
 - **A rem is 15 dp** (`inlineRem: 15`); don't change it without a device check.
 - **A style that can be a class is one** (else the size ignores the rem); px only for touch targets, borders and JS positions. **Never wrap an animated component in `cssInterop`.**
 - **Read the colour scheme with `useThemedColor()`, never `settings.theme`** (it stores `'auto'`).

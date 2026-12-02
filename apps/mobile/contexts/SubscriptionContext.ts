@@ -10,7 +10,6 @@ export type SubscriptionContextValue = {
   isLoadingPurchase: boolean
   billingIssue: BillingIssue | null
   managementUrl: string | null
-  isPaywallVisible: boolean
   activeSubscription: PlanPeriod | null
   plans: OfferingPlan[]
   defaultPlan: OfferingPlan | null
@@ -30,7 +29,6 @@ const initial: SubscriptionContextValue = {
   isLoadingPurchase: false,
   billingIssue: null,
   managementUrl: null,
-  isPaywallVisible: false,
   activeSubscription: null,
   plans: [],
   defaultPlan: null,

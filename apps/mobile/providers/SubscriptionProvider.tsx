@@ -1,5 +1,6 @@
 import { PaywallModal } from '@/components/paywall/PaywallModal'
 import { ENTITLEMENT_PREMIUM, type PaywallSource, type PurchaseOrigin } from '@/constants/purchases'
+import { PaywallVisibilityContext } from '@/contexts/PaywallVisibilityContext'
 import {
   SubscriptionContext,
   type BillingIssue,
@@ -79,6 +80,19 @@ function readBillingIssue(customerInfo: CustomerInfo): BillingIssue | null {
   return { accessEndsAtMs: entitlement.expirationDateMillis }
 }
 
+function isSameOffering({
+  current,
+  next,
+}: {
+  current: PurchasesOffering | null
+  next: PurchasesOffering | null
+}): boolean {
+  return (
+    current === next ||
+    (current !== null && next !== null && JSON.stringify(current) === JSON.stringify(next))
+  )
+}
+
 function readTierOverride(): { isPremium: boolean } | null {
   const purchases = Constants.expoConfig?.extra?.purchases
   if (purchases?.forceFree === true) return { isPremium: false }
@@ -150,7 +164,10 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       })
 
       setIsPremium(isActive)
-      setBillingIssue(readBillingIssue(customerInfo))
+      const issue = readBillingIssue(customerInfo)
+      setBillingIssue((current) =>
+        current?.accessEndsAtMs === issue?.accessEndsAtMs ? current : issue
+      )
       setManagementUrl(purchaseService.managementUrl({ customerInfo }))
       setActiveSubscription(plan)
       analyticsService.updateContext({ isPremium: isActive })
@@ -175,10 +192,12 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   }, [applyCustomerInfo])
 
   const loadOfferings = useCallback(async () => {
-    setIsLoadingPrices(true)
+    if (plansRef.current.length === 0) setIsLoadingPrices(true)
     try {
       const offerings = await purchaseService.getOfferings()
-      setOffering(offerings.current)
+      setOffering((current) =>
+        isSameOffering({ current, next: offerings.current }) ? current : offerings.current
+      )
     } catch (err) {
       purchaseService.reportFailure({ error: err, source: 'offerings_load' })
     } finally {
@@ -380,7 +399,6 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       isLoadingPurchase,
       billingIssue,
       managementUrl,
-      isPaywallVisible: paywallVisible,
       activeSubscription,
       plans,
       defaultPlan,
@@ -399,7 +417,6 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       isLoadingPurchase,
       billingIssue,
       managementUrl,
-      paywallVisible,
       activeSubscription,
       plans,
       defaultPlan,
@@ -415,7 +432,9 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
 
   return (
     <SubscriptionContext.Provider value={contextValue}>
-      {children}
+      <PaywallVisibilityContext.Provider value={paywallVisible}>
+        {children}
+      </PaywallVisibilityContext.Provider>
       <PaywallModal
         visible={paywallVisible}
         source={paywallSourceRef.current}

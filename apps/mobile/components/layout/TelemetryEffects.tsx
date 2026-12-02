@@ -2,6 +2,7 @@ import { analyticsService } from '@/services/api/analyticsService'
 import { crashlyticsService } from '@/services/api/crashlyticsService'
 import { useOnboardingStore } from '@/stores/onboardingStore'
 import { useSettingsStore } from '@/stores/settingsStore'
+import { rememberPathname } from '@/utils/navigation'
 import { usePathname, useSegments } from 'expo-router'
 import { useEffect } from 'react'
 
@@ -19,6 +20,10 @@ export function TelemetryEffects() {
   const theme = useSettingsStore((s) => s.settings.theme)
 
   useEffect(() => analyticsService.markTestLab(), [])
+
+  useEffect(() => {
+    rememberPathname(pathname)
+  }, [pathname])
 
   useEffect(() => {
     analyticsService.logScreenView(screen)

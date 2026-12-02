@@ -46,6 +46,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 - **What owns the screen without being a route handles the back key** (`BackHandler`); a route uses `useHardwareBack`.
 - **What navigates with no screen asking (a notification tap, a link or shortcut read at mount, `<ExitToHome />`) waits for `useNavigationReady()`, never `useRootNavigationState()?.key`** (keyed from the first render): the root layout's effects, and a screen's first effect on a cold start, run before the root navigator registers, and a `router.push`, `setParams` or `resetToHome` from one throws "Attempted to navigate before mounting the Root Layout", which blanks a release build.
 - **A flow that ends resets the stack with `resetToHome()`** (`utils/navigation.ts`) or `<ExitToHome />`, never `router.replace('/')` or `<Redirect href="/" />`: it pops to `(tabs)` and `navigate`s to the tab, since a `replace` over a stack route gives `(tabs)` a new key and rebuilds every tab.
+- **What a screen needs only when something happens is read then** (`currentPath()`, never `usePathname()`, which renders the reader again at every navigation); **what it read at mount is read again with `useRefocusEffect`**, which skips the focus that comes with the mount (expo-router's `useFocusEffect` tells that focus one render late, after every mount effect has run).
 - **The onboarding moves by step name, never index**; a swipe does what the step's button does, never more (a purchase is never a swipe); neighbour steps mount ahead, so nothing visit-only runs on mount.
 - **On the selling step the back key does what its skip does** (the exit intent, then Home), never steps back, and nothing while a purchase is in flight; the arrow and the swipe still step back. Stepping back led to a second back that left the app with the onboarding unfinished.
 - **The onboarding ends on the entitlement, never a purchase call** (`purchasePlan()` resolves before React commits the tier).
@@ -158,7 +159,7 @@ Static export (README, *Website*); an app may reshape it freely, keeping `/priva
 
 - `react-native-worklets` is 0.6.1 where SDK 54 expects 0.5.1, on purpose (`expo.install.exclude`).
 - **`pnpm.overrides` patch within the major the parent asks for**; `tar` 7, `image-size` 1 and `decode-uri-component` 0.2 stay flagged on purpose (`tar` 8 breaks every prebuild): README, *Dependency advisories*.
-- Shipped with no caller yet: `AppRatingModal`, `useCappedByTier`, `useDebounce`, `usePaywallVisible`, `OfflineBanner`, `exampleService`, `notificationService.openSystemSettings()`. Remote push isn't wired.
+- Shipped with no caller yet: `AppRatingModal`, `useCappedByTier`, `useDebounce`, `usePaywallVisible`, `OfflineBanner`, `exampleService`, `notificationService.openSystemSettings()`, `useRefocusEffect`, `currentPath()`. Remote push isn't wired.
 - The committed licences list says `pending` for Android libraries until a local `build:aab`; never fill it by hand.
 - No data migration ships: an app changing storage on a released build owes its users one.
 

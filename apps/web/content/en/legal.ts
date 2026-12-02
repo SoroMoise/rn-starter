@@ -35,7 +35,7 @@ export const enLegal: LegalContent = {
         ],
         list: [
           'Device or other identifiers: the advertising identifier of your device, read by Google AdMob; a Firebase installation identifier that groups events and crash reports by installation; and an anonymous identifier generated on your device for RevenueCat. None of them is your name or your e-mail address, and the advertising identifier can be reset.',
-          'App activity: the screens you open, the features you use, the offers shown to you and the plan you buy with its price (never a payment identifier), collected by Firebase Analytics.',
+          'App activity: the screens you open, the features you use, the offers shown to you and the plan you buy with its price (never a payment identifier), collected by Firebase Analytics. Events also carry how many times you have opened the app and how many days ago you installed it.',
           'App information and performance: crash logs and diagnostics (the state of the app and of the device when something failed), collected by Firebase Crashlytics, with your app language and theme.',
           'Technical information: device model, operating system and app version, system language, and an approximate location inferred from your IP address, which AdMob uses to select ads.',
           'Purchase history: if you buy Pro, the product bought and the receipt issued by the store, received by RevenueCat.',

@@ -35,7 +35,7 @@ export const frLegal: LegalContent = {
         ],
         list: [
           'Identifiants de l’appareil ou autres : l’identifiant publicitaire de votre appareil, lu par Google AdMob ; un identifiant d’installation Firebase, qui regroupe les événements et les rapports de plantage par installation ; et un identifiant anonyme généré sur votre appareil pour RevenueCat. Aucun n’est votre nom ni votre adresse e-mail, et l’identifiant publicitaire peut être réinitialisé.',
-          'Activité dans l’application : les écrans ouverts, les fonctionnalités utilisées, les offres qui vous sont présentées et la formule achetée avec son prix (jamais un identifiant de paiement), collectés par Firebase Analytics.',
+          'Activité dans l’application : les écrans ouverts, les fonctionnalités utilisées, les offres qui vous sont présentées et la formule achetée avec son prix (jamais un identifiant de paiement), collectés par Firebase Analytics. Les événements indiquent aussi combien de fois vous avez ouvert l’application et depuis combien de jours vous l’avez installée.',
           'Informations sur l’application et performances : journaux de plantage et diagnostics (l’état de l’application et de l’appareil au moment d’une erreur), collectés par Firebase Crashlytics, avec la langue et le thème de l’application.',
           'Informations techniques : modèle de l’appareil, versions du système et de l’application, langue du système, et une localisation approximative déduite de votre adresse IP, qu’AdMob utilise pour choisir les publicités.',
           'Historique d’achats : si vous achetez Pro, le produit acheté et le reçu émis par la boutique, reçus par RevenueCat.',

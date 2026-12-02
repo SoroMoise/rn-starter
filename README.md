@@ -204,8 +204,8 @@ report.
 |---|---|---|---|
 | `is_premium` | User | user property | `true` while the install holds the Pro entitlement |
 | `preferred_language` | User | user property | The app's language |
-| `session_count` | Event | `app_session_started`, `paywall_shown`, `purchase_completed`, `rating_ask_*` | The app's cold-start count when the event was sent, 1 on the first launch |
-| `days_since_install` | Event | `app_session_started`, `purchase_completed`, `rating_ask_*` | Whole days since the first launch when the event was sent |
+| `session_count` | Event | the funnel events, `app_session_started`, `rating_ask_*` | The app's cold-start count when the event was sent, 1 on the first launch |
+| `days_since_install` | Event | the funnel events, `app_session_started`, `rating_ask_*` | Whole days since the first launch when the event was sent |
 | `step_name` | Event | `onboarding_step_viewed` | Onboarding step viewed |
 | `from_step_name` | Event | `onboarding_back_pressed` | Onboarding step the user went back from |
 | `step` | Event | `onboarding_pro_detected` | Onboarding step where an existing subscription was found |
@@ -235,8 +235,19 @@ version*), `currency` (read with the revenue), and the numbers measured rather t
 (`duration_s`, `time_on_paywall_s`, `revenue`, `price`, counts), each a custom metric the day a
 report needs one. A standard property holds 50 event-scoped and 25 user-scoped dimensions.
 
+The funnel events (`SESSION_STAMPED_EVENTS`: `onboarding_completed`, `action_performed`,
+`paywall_shown`, `paywall_dismissed` and every `purchase_*`) carry `session_count` and
+`days_since_install`, added by `analyticsService.track` itself, so a funnel can be cut on the app's
+first launch (`session_count` = 1), which GA4's own 30-minute session cannot tell apart. The user
+properties of the same names are overwritten at every launch and cut no funnel: they are not
+registered. Two explorations to save once data arrives: activation, `first_open` then
+`onboarding_completed` then `action_performed`, the last two on `session_count` = 1; purchase,
+`paywall_shown` then `purchase_started` then `purchase_completed`, broken down by `source`.
+
 Also in the property, before the first release: *Data retention* set to the period the privacy
-policy states, and `purchase_completed` marked as a key event.
+policy states, and `purchase_completed` marked as a key event. Then, on a release build (a
+development build sends nothing), `adb shell setprop debug.firebase.analytics.app <package id>`
+and check in *DebugView* that the funnel events carry `session_count` and `days_since_install`.
 
 ---
 

@@ -61,6 +61,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 ## Services and analytics
 
 - **A screen view is the route's pattern (`useSegments()`), never its pathname** (a dynamic value would reach Analytics); a route whose name is sensitive takes a dynamic segment (`add/[kind]`).
+- **What a funnel reads is stamped inside `analyticsService.track`, never by its caller** (`SESSION_STAMPED_EVENTS`): `session_count` is the app's cold-start count from `engagementService.currentSession()`, never GA4's 30-minute session, beside `days_since_install`; an event a funnel starts reading joins the list.
 - **A parameter shows in GA4's reports only once registered as a custom dimension, and never for the events before**: a new one joins README, *Analytics*, in the same change, with its scope and meaning.
 - **Notifications**: the feature that needs the permission asks, where the user sees what it buys; whether to ask is the OS's answer, never an app flag (it rides backup). The scheduler never asks. A channel's sound is frozen at creation (new sound, new id). The foreground handler always asks for the sound (else no heads-up banner).
 - **`patches/expo-notifications@0.32.17.patch` must survive every bump** (re-cut it). It declares `aps-environment`: the iOS App ID needs Push Notifications or signing fails.

@@ -400,7 +400,7 @@ Pages are data. You fill content and tables; you write no page code.
 
 | To change | Edit |
 |---|---|
-| Identity: publisher, store title, legal date, schema.org category | `lib/site.ts` |
+| Identity: publisher, its site and Play developer page, store title, legal date, schema.org category | `lib/site.ts` |
 | Figures the site states (minimum Android, languages, free limits) | `lib/facts.ts`, mirrored from the app |
 | The features, their tier and whether they ship | `lib/features.ts`, copy in `content/*/features.ts` |
 | The words on every page | `content/en/` and `content/fr/` (a key missing in French fails the typecheck) |
@@ -416,7 +416,10 @@ own, guides opening on the short answer: that first sentence is what an assistan
 
 - `scripts/setup.sh` has written the app's name, domain, package and support address into
   `apps/web/lib/site.ts`. Fill in the rest there. **Until no placeholder is left in `SITE`, every
-  page carries `noindex`**, so a half-filled site is never indexed.
+  page carries `noindex`**, so a half-filled site is never indexed. `publisherPlayPage` alone may
+  stay empty: once the publisher's developer page is published on Play (Play Console, *Developer
+  page*), its address (`https://play.google.com/store/apps/dev?id=…`) joins the publisher's
+  `sameAs` in the structured data; empty, it is left out rather than a dead link.
 - Replace every bracketed passage in `apps/web/content/en/legal.ts` and `fr/legal.ts`, and make
   both documents say what your app does: remove a section it does not need (notifications, for an
   app that sends none), add one for every SDK, permission or server it adds. The text is written

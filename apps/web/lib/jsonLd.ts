@@ -32,7 +32,7 @@ function isoDateTime(date: string): string {
 }
 
 function known(values: string[]): string[] {
-  return values.filter((value) => !isPlaceholder(value))
+  return values.filter((value) => value && !isPlaceholder(value))
 }
 
 export function pageGraph(graph: PageGraph): Node {
@@ -50,7 +50,7 @@ export function pageGraph(graph: PageGraph): Node {
       name: SITE.publisher,
       url: known([SITE.publisherSite])[0] ?? SITE.url,
       logo: absoluteUrl('/icon.png'),
-      sameAs: known([SITE.publisherSite]),
+      sameAs: known([SITE.publisherSite, SITE.publisherPlayPage]),
       email: SITE.supportEmail,
       contactPoint: {
         '@type': 'ContactPoint',

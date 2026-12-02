@@ -6,6 +6,7 @@ export const SITE = {
   supportEmail: 'support@example.com',
   publisher: '[Publisher name]',
   publisherSite: '[https://publisher.example.com]',
+  publisherPlayPage: '',
   legalUpdated: '[YYYY-MM-DD]',
   applicationCategory: 'UtilitiesApplication',
 } as const

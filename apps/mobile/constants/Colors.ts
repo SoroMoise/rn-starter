@@ -1,43 +1,27 @@
 import palette from './palette'
 
+type Scheme = 'light' | 'dark'
+
+const neutralsOf = (scheme: Scheme) =>
+  Object.fromEntries(
+    Object.entries(palette.neutral).map(([role, pair]) => [role, pair[scheme]])
+  ) as {
+    [Role in keyof typeof palette.neutral]: string
+  }
+
 const tintColorLight = palette.accent[700]
 const tintColorDark = palette.accent[400]
 
-export const SCREEN_BACKGROUND = {
-  light: '#f9fafb',
-  dark: '#111827',
-} as const
-
 export default {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    screenBackground: SCREEN_BACKGROUND.light,
-    tint: tintColorLight,
-    tabIcon: '#64748b',
-    tabIconFocused: tintColorLight,
-    card: '#f2f2f2',
-    border: '#e5e5e5',
+    ...neutralsOf('light'),
     primary: tintColorLight,
     primaryMuted: `${tintColorLight}20`,
-    textMuted: '#6b7280',
-    tabBarBackground: '#ffffffee',
-    tabBarBorder: '#e2e8f0',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    screenBackground: SCREEN_BACKGROUND.dark,
-    tint: tintColorDark,
-    tabIcon: '#94a3b8',
-    tabIconFocused: tintColorDark,
-    card: '#1f2937',
-    border: '#333',
+    ...neutralsOf('dark'),
     primary: tintColorDark,
     primaryMuted: `${tintColorDark}18`,
-    textMuted: '#9ca3af',
-    tabBarBackground: '#0a0a0aee',
-    tabBarBorder: '#1e293b',
   },
 }
 

@@ -66,7 +66,7 @@ export function PaywallTrialTimeline({
   if (!steps) return null
 
   return (
-    <View className={`rounded-2xl bg-white px-4 py-3.5 dark:bg-white/5 ${className ?? ''}`}>
+    <View className={`rounded-2xl bg-surface-light px-4 py-3.5 dark:bg-white/5 ${className ?? ''}`}>
       {steps.map((step, index) => {
         const isLast = index === steps.length - 1
         const isCharge = step.key === 'charge'
@@ -85,7 +85,7 @@ export function PaywallTrialTimeline({
                 />
               </View>
               {isLast ? null : (
-                <View className="my-1 w-0.5 flex-1 rounded-full bg-gray-200 dark:bg-gray-700" />
+                <View className="my-1 w-0.5 flex-1 rounded-full bg-line-light dark:bg-line-dark" />
               )}
             </View>
             <View className={`flex-1 pt-1 ${isLast ? '' : 'pb-4'}`}>

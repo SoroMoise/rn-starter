@@ -1,8 +1,8 @@
+import { useThemeColor } from '@/components/Themed'
 import { ThemedText } from '@/components/ui/ThemedText'
 import type { Language } from '@/types'
 import { LANGUAGES, type LanguageConfig } from '@constants/languages'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { useThemedColor } from '@hooks/useThemedColor'
 import { triggerLight, triggerSelection, triggerSuccess } from '@utils/haptics'
 import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -32,10 +32,9 @@ export function LanguagePicker({
   selectedLanguage,
 }: LanguagePickerProps) {
   const { t } = useTranslation()
-  const isDark = useThemedColor()
+  const colors = useThemeColor()
   const [searchQuery, setSearchQuery] = useState('')
   const [isSearchFocused, setIsSearchFocused] = useState(false)
-  const mutedColor = isDark ? '#9ca3af' : '#6b7280'
 
   const filteredLanguages = useMemo(() => {
     const query = searchable(searchQuery.trim())
@@ -109,10 +108,10 @@ export function LanguagePicker({
             className={`mb-2 flex-row items-center justify-between rounded-2xl px-3 py-2 shadow-sm ${
               isSelected
                 ? 'bg-accent-50 shadow-accent-100 dark:bg-accent-900/30 dark:shadow-none'
-                : 'bg-white shadow-gray-200 dark:bg-gray-800 dark:shadow-none'
+                : 'bg-surface-light shadow-line-light dark:bg-surface-dark dark:shadow-none'
             } active:scale-[0.98]`}>
             <View className="flex-1 flex-row items-center gap-4">
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-gray-50 dark:bg-gray-700/50">
+              <View className="h-10 w-10 items-center justify-center rounded-full bg-fill-light/50 dark:bg-fill-dark/50">
                 <ThemedText color="inherit" className="text-2xl">
                   {item.flag}
                 </ThemedText>
@@ -152,8 +151,8 @@ export function LanguagePicker({
           <Animated.View
             className={`flex-row items-center rounded-2xl px-4 py-2 ${
               isSearchFocused
-                ? 'border-2 border-accent-500 bg-white shadow-md shadow-accent-200 dark:bg-gray-800 dark:shadow-accent-900/50'
-                : 'border-2 border-transparent bg-white shadow-sm shadow-gray-200 dark:bg-gray-800 dark:shadow-gray-900'
+                ? 'border-2 border-accent-500 bg-surface-light shadow-md shadow-accent-200 dark:bg-surface-dark dark:shadow-accent-900/50'
+                : 'border-2 border-transparent bg-surface-light shadow-sm shadow-line-light dark:bg-surface-dark dark:shadow-screen-dark'
             }`}
             style={{
               shadowOffset: { width: 0, height: 2 },
@@ -161,7 +160,7 @@ export function LanguagePicker({
               shadowRadius: isSearchFocused ? 8 : 4,
               elevation: isSearchFocused ? 4 : 2,
             }}>
-            <Ionicons name="search" size={20} color={mutedColor} importantForAccessibility="no" />
+            <Ionicons name="search" size={20} color={colors.muted} importantForAccessibility="no" />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -169,8 +168,8 @@ export function LanguagePicker({
               onBlur={handleSearchBlur}
               placeholder={t('settings.searchLanguage')}
               accessibilityLabel={t('common.search')}
-              placeholderTextColor={mutedColor}
-              className="ms-2 flex-1 py-2 text-base text-gray-900 dark:text-white"
+              placeholderTextColor={colors.muted}
+              className="ms-2 flex-1 py-2 text-base text-ink-light dark:text-ink-dark"
               autoCapitalize="none"
               autoCorrect={false}
             />
@@ -180,12 +179,12 @@ export function LanguagePicker({
                   onPress={clearSearch}
                   accessibilityRole="button"
                   accessibilityLabel={t('common.clear')}
-                  className="h-8 w-8 items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700"
+                  className="h-8 w-8 items-center justify-center rounded-full bg-fill-light dark:bg-fill-dark"
                   activeOpacity={0.7}>
                   <Ionicons
                     name="close"
                     size={18}
-                    color={isDark ? '#d1d5db' : '#4b5563'}
+                    color={colors.secondary}
                     importantForAccessibility="no"
                   />
                 </TouchableOpacity>

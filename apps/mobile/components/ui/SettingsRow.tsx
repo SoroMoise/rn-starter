@@ -3,7 +3,6 @@ import { AppSwitch } from '@/components/ui/AppSwitch'
 import { DirectionalIcon } from '@/components/ui/DirectionalIcon'
 import { ProBadge } from '@/components/ui/ProBadge'
 import { ThemedText } from '@/components/ui/ThemedText'
-import { UI_COLORS } from '@/constants/uiColors'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { ComponentProps, ReactNode } from 'react'
 import { TouchableOpacity, View } from 'react-native'
@@ -70,9 +69,7 @@ export function SettingsRow({
       ) : null}
       {accessory}
       {isSwitch ? <AppSwitch value={toggle} /> : null}
-      {chevron ? (
-        <DirectionalIcon name="chevron-forward" size={16} color={UI_COLORS.chevron} />
-      ) : null}
+      {chevron ? <DirectionalIcon name="chevron-forward" size={16} color={colors.faint} /> : null}
     </>
   )
 

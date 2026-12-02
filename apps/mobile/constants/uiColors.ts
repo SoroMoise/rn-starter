@@ -4,7 +4,6 @@ export const UI_COLORS = {
   accent: palette.accent,
   pro: palette.pro,
   success: palette.success,
-  chevron: '#9ca3af',
   offline: '#9a3412',
   offlineDark: '#fdba74',
 } as const

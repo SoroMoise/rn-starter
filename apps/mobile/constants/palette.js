@@ -40,4 +40,16 @@ const success = {
   950: '#022c22',
 }
 
-module.exports = { accent, pro, success }
+const neutral = {
+  screen: { light: '#f9fafb', dark: '#111827' },
+  surface: { light: '#ffffff', dark: '#1f2937' },
+  fill: { light: '#e5e7eb', dark: '#374151' },
+  line: { light: '#e5e7eb', dark: '#374151' },
+  ink: { light: '#111827', dark: '#ffffff' },
+  secondary: { light: '#4b5563', dark: '#e5e7eb' },
+  muted: { light: '#4b5563', dark: '#9ca3af' },
+  control: { light: '#6b7280', dark: '#9ca3af' },
+  faint: { light: '#9ca3af', dark: '#6b7280' },
+}
+
+module.exports = { accent, pro, success, neutral }

@@ -215,10 +215,10 @@ export function PaywallModal({ visible, source, onClose }: PaywallModalProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.light.screenBackground,
+    backgroundColor: Colors.light.screen,
   },
   containerDark: {
-    backgroundColor: Colors.dark.screenBackground,
+    backgroundColor: Colors.dark.screen,
   },
   header: {
     paddingHorizontal: CONTENT_HORIZONTAL_PADDING,

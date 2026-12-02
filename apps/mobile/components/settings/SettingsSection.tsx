@@ -17,7 +17,7 @@ export function SectionContent({
 }: SectionContentProps) {
   return (
     <View
-      className={`${overflowHidden ? 'overflow-hidden' : ''} rounded-2xl bg-white dark:bg-gray-800 ${className ?? ''}`}
+      className={`${overflowHidden ? 'overflow-hidden' : ''} rounded-2xl bg-surface-light dark:bg-surface-dark ${className ?? ''}`}
       {...props}>
       {children}
     </View>
@@ -25,5 +25,5 @@ export function SectionContent({
 }
 
 export function Divider() {
-  return <View className="mx-4 h-px bg-gray-100 dark:bg-gray-700" />
+  return <View className="mx-4 h-px bg-line-light dark:bg-line-dark" />
 }

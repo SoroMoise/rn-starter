@@ -115,7 +115,7 @@ export function PremiumValueStep({ onTriggerSkip }: PremiumValueStepProps) {
             disabled={isLoadingPurchase}
             className="mt-4 items-center py-2"
             accessibilityRole="button">
-            <ThemedText variant="body" weight="semibold" color="dimmed" className="underline">
+            <ThemedText variant="body" weight="semibold" color="secondary" className="underline">
               {t('onboarding.premium.ctaSkip')}
             </ThemedText>
           </Pressable>

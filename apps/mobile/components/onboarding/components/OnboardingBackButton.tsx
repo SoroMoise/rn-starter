@@ -1,6 +1,6 @@
+import { useThemeColor } from '@/components/Themed'
 import { DirectionalIcon } from '@/components/ui/DirectionalIcon'
 import { triggerLight } from '@/utils/haptics'
-import { useThemedColor } from '@hooks/useThemedColor'
 import { useTranslation } from 'react-i18next'
 import { Pressable } from 'react-native'
 import Animated, { FadeIn } from 'react-native-reanimated'
@@ -11,7 +11,7 @@ interface OnboardingBackButtonProps {
 
 export function OnboardingBackButton({ onPress }: OnboardingBackButtonProps) {
   const { t } = useTranslation()
-  const isDark = useThemedColor()
+  const colors = useThemeColor()
 
   const handlePress = () => {
     triggerLight()
@@ -28,7 +28,7 @@ export function OnboardingBackButton({ onPress }: OnboardingBackButtonProps) {
         <DirectionalIcon
           name="chevron-back"
           size={24}
-          color={isDark ? 'white' : '#374151'}
+          color={colors.ink}
           style={{ opacity: 0.7 }}
         />
       </Pressable>

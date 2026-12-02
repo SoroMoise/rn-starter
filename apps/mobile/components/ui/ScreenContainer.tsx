@@ -14,7 +14,7 @@ export function ScreenContainer({ children, className }: ScreenContainerProps) {
   return (
     <SafeAreaView
       edges={EDGES}
-      className={`flex-1 bg-gray-50 dark:bg-gray-900${className ? ` ${className}` : ''}`}>
+      className={`flex-1 bg-screen-light dark:bg-screen-dark${className ? ` ${className}` : ''}`}>
       <View className="w-full flex-1 self-center" style={styles.content}>
         {children}
       </View>

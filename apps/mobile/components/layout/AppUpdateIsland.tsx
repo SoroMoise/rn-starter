@@ -62,7 +62,7 @@ export function AppUpdateIsland() {
           style={{ top: insets.top + ISLAND_GAP }}>
           <View
             style={styles.island}
-            className="flex-row items-center rounded-[1.375rem] bg-gray-900 dark:bg-white">
+            className="flex-row items-center rounded-[1.375rem] bg-ink-light dark:bg-ink-dark">
             <Pressable
               onPress={open}
               accessibilityRole="button"
@@ -79,13 +79,13 @@ export function AppUpdateIsland() {
                 variant="label"
                 weight="semibold"
                 color="inherit"
-                className="shrink text-white dark:text-gray-900">
+                className="shrink text-surface-light dark:text-surface-dark">
                 {title}
               </ThemedText>
             </Pressable>
             <View
               importantForAccessibility="no"
-              className="h-4 w-px bg-white/30 dark:bg-gray-900/20"
+              className="h-4 w-px bg-surface-light/30 dark:bg-surface-dark/20"
             />
             <Pressable
               onPress={restart}

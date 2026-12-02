@@ -14,13 +14,13 @@ const VARIANT_CLASSES = {
   inherit: 'text-inherit',
 } as const
 
-const MUTED_CLASS = 'text-gray-600 dark:text-gray-400'
+const MUTED_CLASS = 'text-muted-light dark:text-muted-dark'
 
 const COLOR_CLASSES = {
-  default: 'text-gray-900 dark:text-white',
+  default: 'text-ink-light dark:text-ink-dark',
   muted: MUTED_CLASS,
   subtle: MUTED_CLASS,
-  dimmed: 'text-gray-600 dark:text-gray-200',
+  secondary: 'text-secondary-light dark:text-secondary-dark',
   primary: 'text-accent-700 dark:text-accent-400',
   error: 'text-red-700 dark:text-red-400',
   success: 'text-success-700 dark:text-success-400',

@@ -103,7 +103,7 @@ export function OnboardingStepLayout({
               }}
               className="mt-2 items-center py-2.5"
               accessibilityRole="button">
-              <ThemedText variant="body" color="dimmed" weight="semibold">
+              <ThemedText variant="body" color="secondary" weight="semibold">
                 {secondary.label}
               </ThemedText>
             </Pressable>

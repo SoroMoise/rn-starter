@@ -1,6 +1,6 @@
+import { useThemeColor } from '@/components/Themed'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { STORE_NAME } from '@/constants/purchases'
-import { useThemedColor } from '@/hooks/useThemedColor'
 import type { OfferingPlan } from '@/utils/offerings'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { ComponentProps } from 'react'
@@ -11,7 +11,7 @@ type TrustItem = { icon: ComponentProps<typeof Ionicons>['name']; text: string }
 
 export function PaywallTrustRow({ plan }: { plan: OfferingPlan | null }) {
   const { t } = useTranslation()
-  const isDark = useThemedColor()
+  const colors = useThemeColor()
 
   if (!plan) return null
 
@@ -34,7 +34,7 @@ export function PaywallTrustRow({ plan }: { plan: OfferingPlan | null }) {
           <Ionicons
             name={item.icon}
             size={14}
-            color={isDark ? '#9ca3af' : '#6b7280'}
+            color={colors.muted}
             importantForAccessibility="no"
           />
           <ThemedText variant="caption" color="muted" weight="medium" className="shrink">

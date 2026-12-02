@@ -102,9 +102,9 @@ export const ModalBottomSheet = forwardRef<ModalBottomSheetRef, ModalBottomSheet
                 style={[sheet.sheetStyle, compact ? null : { marginTop: SHEET_TOP_OFFSET }]}
                 className={compact ? '' : 'flex-1'}>
                 <View
-                  className={`overflow-hidden rounded-t-3xl bg-gray-50 dark:bg-gray-900 ${compact ? '' : 'flex-1'}`}>
+                  className={`overflow-hidden rounded-t-3xl bg-screen-light dark:bg-screen-dark ${compact ? '' : 'flex-1'}`}>
                   <View className="items-center py-2">
-                    <View className="h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-600" />
+                    <View className="h-1.5 w-12 rounded-full bg-faint-light dark:bg-faint-dark" />
                   </View>
 
                   {title.length > 0 || subtitle ? (
@@ -123,12 +123,12 @@ export const ModalBottomSheet = forwardRef<ModalBottomSheetRef, ModalBottomSheet
                           onPress={close}
                           accessibilityRole="button"
                           accessibilityLabel={t('common.close')}
-                          className="h-8 w-8 items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700"
+                          className="h-8 w-8 items-center justify-center rounded-full bg-fill-light dark:bg-fill-dark"
                           activeOpacity={0.7}>
                           <ThemedText
                             color="inherit"
                             importantForAccessibility="no"
-                            className="text-lg text-gray-600 dark:text-gray-300">
+                            className="text-lg text-secondary-light dark:text-secondary-dark">
                             ✕
                           </ThemedText>
                         </TouchableOpacity>
@@ -151,14 +151,14 @@ export const ModalBottomSheet = forwardRef<ModalBottomSheetRef, ModalBottomSheet
                       accessibilityLabel={t('common.close')}
                       className="absolute end-3 top-2.5 z-10 h-11 w-11 items-center justify-center rounded-xl"
                       activeOpacity={0.6}>
-                      <Ionicons name="close" size={22} color={colors.textMuted} />
+                      <Ionicons name="close" size={22} color={colors.muted} />
                     </TouchableOpacity>
                   ) : null}
                 </View>
 
                 <View
                   pointerEvents="none"
-                  className="absolute left-0 right-0 top-full bg-white dark:bg-gray-800"
+                  className="absolute left-0 right-0 top-full bg-screen-light dark:bg-screen-dark"
                   style={{ height: OVERSHOOT_BUFFER }}
                 />
               </Animated.View>

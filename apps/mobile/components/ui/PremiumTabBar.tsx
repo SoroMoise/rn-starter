@@ -78,7 +78,7 @@ function TabItem({
   if (!config) return null
 
   const iconName = isFocused ? config.focused : config.unfocused
-  const iconColor = isFocused ? colors.tabIconFocused : colors.tabIcon
+  const iconColor = isFocused ? colors.primary : colors.muted
 
   return (
     <AnimatedPressable
@@ -186,7 +186,7 @@ export function PremiumTabBar({ state, navigation }: BottomTabBarProps) {
           <View
             pointerEvents="none"
             className="absolute inset-0 rounded-3xl"
-            style={[styles.outline, { borderColor: colors.tabBarBorder }]}
+            style={[styles.outline, { borderColor: colors.line }]}
           />
         </View>
       </View>

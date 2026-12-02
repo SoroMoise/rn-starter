@@ -42,7 +42,7 @@ function RootStack() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: colors.screenBackground },
+        contentStyle: { backgroundColor: colors.screen },
       }}
     />
   )
@@ -135,7 +135,7 @@ function RootLayoutContent() {
   const colors = useThemeColor()
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.screenBackground }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.screen }}>
       <TelemetryEffects />
       <QueryProvider>
         <ThemeProvider>

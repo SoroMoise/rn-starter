@@ -12,12 +12,12 @@ export function PaywallPerks({ focus = null }: { focus?: ProBenefitKey | null })
   const benefits = benefitsLedBy(focus)
 
   return (
-    <View className="rounded-2xl bg-white px-4 dark:bg-white/5">
+    <View className="rounded-2xl bg-surface-light px-4 dark:bg-white/5">
       {benefits.map((benefit, index) => (
         <View
           key={benefit.key}
           accessible
-          className="flex-row items-center gap-3 border-gray-200 py-3 dark:border-gray-700"
+          className="flex-row items-center gap-3 border-line-light py-3 dark:border-line-dark"
           style={index < benefits.length - 1 && styles.rowBorder}>
           <Ionicons
             name={benefit.icon}

@@ -41,7 +41,7 @@ export function LifetimeOfferCard({ plan, source, onDecline }: LifetimeOfferCard
         accessibilityViewIsModal
         className="w-full shrink self-center"
         style={{ maxWidth: UI_CONFIG.MAX_CONTENT_WIDTH }}>
-        <View className="shrink overflow-hidden rounded-t-3xl bg-gray-50 dark:bg-gray-900">
+        <View className="shrink overflow-hidden rounded-t-3xl bg-screen-light dark:bg-screen-dark">
           <ScrollView
             className="grow-0"
             contentContainerClassName="px-6 pt-6"

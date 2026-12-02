@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react'
 import { useCallback, useEffect, useRef } from 'react'
 import { I18nManager, TouchableOpacity, View } from 'react-native'
 
+import { useThemeColor } from '@/components/Themed'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { UI_COLORS } from '@/constants/uiColors'
 import { useThemedColor } from '@/hooks/useThemedColor'
@@ -30,24 +31,23 @@ const STRETCH_RATIO = 7
 
 const INLINE_DIRECTION = I18nManager.isRTL ? -1 : 1
 
+const INACTIVE_TEXT = 'text-muted-light dark:text-muted-dark'
+
 const STYLES = {
   accent: {
-    container: 'flex-row rounded-2xl bg-white p-1.5 dark:bg-gray-800',
+    container: 'flex-row rounded-2xl bg-surface-light p-1.5 dark:bg-surface-dark',
     indicator: 'rounded-xl bg-accent-600 dark:border dark:border-accent-400',
     itemPadding: 'py-3',
     activeText: 'text-white',
-    inactiveText: 'text-gray-500 dark:text-gray-400',
     activeIconColor: { dark: '#ffffff', light: '#ffffff' },
-    inactiveIconColor: { dark: '#9ca3af', light: '#6b7280' },
   },
   white: {
-    container: 'flex-row rounded-xl bg-gray-100 p-1 dark:bg-gray-900',
-    indicator: 'rounded-lg border border-gray-500 bg-white dark:border-gray-400 dark:bg-gray-700',
+    container: 'flex-row rounded-xl bg-screen-light p-1 dark:bg-screen-dark',
+    indicator:
+      'rounded-lg border border-control-light bg-surface-light dark:border-control-dark dark:bg-surface-dark',
     itemPadding: 'py-2',
     activeText: 'text-accent-700 dark:text-accent-300',
-    inactiveText: 'text-gray-600 dark:text-gray-400',
     activeIconColor: { dark: UI_COLORS.accent[300], light: UI_COLORS.accent[700] },
-    inactiveIconColor: { dark: '#9ca3af', light: '#4b5563' },
   },
 } as const
 
@@ -58,6 +58,7 @@ export function SlidingSelector<T extends string | number>({
   variant,
 }: SlidingSelectorProps<T>) {
   const isDark = useThemedColor()
+  const colors = useThemeColor()
   const selectedIndex = Math.max(
     0,
     options.findIndex((o) => o.value === value)
@@ -188,11 +189,7 @@ export function SlidingSelector<T extends string | number>({
                   name={isSelected ? option.activeIcon : option.icon}
                   importantForAccessibility="no"
                   size={17}
-                  color={
-                    (isSelected ? s.activeIconColor : s.inactiveIconColor)[
-                      isDark ? 'dark' : 'light'
-                    ]
-                  }
+                  color={isSelected ? s.activeIconColor[isDark ? 'dark' : 'light'] : colors.muted}
                 />
               )}
               <ThemedText
@@ -200,7 +197,7 @@ export function SlidingSelector<T extends string | number>({
                 weight="semibold"
                 color="inherit"
                 align="center"
-                className={`shrink ${isSelected ? s.activeText : s.inactiveText}`}>
+                className={`shrink ${isSelected ? s.activeText : INACTIVE_TEXT}`}>
                 {option.label}
               </ThemedText>
             </TouchableOpacity>

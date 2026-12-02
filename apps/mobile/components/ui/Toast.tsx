@@ -171,7 +171,7 @@ export function Toast({ message, type = 'success', visible, onHide, duration = 3
         <View
           accessible
           accessibilityRole="alert"
-          className="flex-row items-center rounded-2xl border border-gray-200 bg-white/95 px-5 py-4 shadow-2xl dark:border-gray-700 dark:bg-gray-800/95"
+          className="flex-row items-center rounded-2xl border border-line-light bg-surface-light/95 px-5 py-4 shadow-2xl dark:border-line-dark dark:bg-surface-dark/95"
           style={{
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 8 },

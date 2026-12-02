@@ -52,7 +52,7 @@ export function PaywallPurchaseFooter({ purchase, pinned }: PaywallPurchaseFoote
 
   return (
     <View
-      className="border-t border-gray-200 bg-gray-50 pt-3 dark:border-gray-700 dark:bg-gray-900"
+      className="border-t border-line-light bg-screen-light pt-3 dark:border-line-dark dark:bg-screen-dark"
       style={{ paddingBottom: Math.max(insets.bottom, 12) + 4 }}>
       <View className="w-full self-center px-4" style={styles.column}>
         {content}

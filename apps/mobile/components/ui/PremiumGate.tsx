@@ -45,7 +45,7 @@ export function PremiumGate({
         pointerEvents="none"
       />
       <Pressable
-        className="absolute inset-0 items-center justify-center rounded-xl bg-white/[0.55] dark:bg-[#0f0f14]/[0.55]"
+        className="absolute inset-0 items-center justify-center rounded-xl bg-surface-light/[0.55] dark:bg-surface-dark/[0.55]"
         onPress={() => {
           onUnlockPress?.()
           void openPaywall({ source })

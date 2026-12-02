@@ -148,6 +148,7 @@ Static export (README, *Website*); an app may reshape it freely, keeping `/priva
 ## Known gaps: do not "fix" blindly
 
 - `react-native-worklets` is 0.6.1 where SDK 54 expects 0.5.1, on purpose (`expo.install.exclude`).
+- **`pnpm.overrides` patch within the major the parent asks for**; `tar` 7, `image-size` 1 and `decode-uri-component` 0.2 stay flagged on purpose (`tar` 8 breaks every prebuild): README, *Dependency advisories*.
 - Shipped with no caller yet: `AppRatingModal`, `useCappedByTier`, `useDebounce`, `usePaywallVisible`, `OfflineBanner`, `exampleService`. Remote push isn't wired.
 - The committed licences list says `pending` for Android libraries until a local `build:aab`; never fill it by hand.
 - No data migration ships: an app changing storage on a released build owes its users one.

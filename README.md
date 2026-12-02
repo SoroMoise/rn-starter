@@ -392,6 +392,17 @@ All commands run from the repo root unless noted.
 | `pnpm --filter mobile licences` | Rewrite the in-app open-source licences list (`licences:android` adds the Android libraries, on a prebuilt tree; `build:aab` and `build:install` run it) |
 | `pnpm --filter mobile analyze` | Android bundle broken down by package, in `apps/mobile/report.html`; run it before and after a dependency change |
 
+### Dependency advisories
+
+`pnpm.overrides` in the root `package.json` lifts transitive dependencies flagged by `pnpm audit` (or Dependabot) to a patched release **within the major their parent asks for** (`pkg@^N`), never across it, except where the parent accepts the next major (`zod`, which `eslint-plugin-react-hooks` takes at `^4`; `websocket-driver`, which `faye-websocket` takes at `>=0.5.1`; `uuid`, which `xcode` reads through `require('uuid').v4`). A direct dependency is bumped in its own `package.json` instead. Drop an entry once every parent asks for a patched version itself, and after any change run `pnpm typecheck`, `pnpm lint`, `pnpm build:web` and an Android export (`npx expo export --platform android` in `apps/mobile`).
+
+Left open because no fix fits the parent:
+
+- `tar` 7: fixed only in 8, a rewrite whose `extract` no longer returns a stream, which Expo CLI 54 pipes the native template through at every prebuild. It only unpacks Expo's own template and the project's archives.
+- `image-size` 1.x: Metro calls its default export, which 2.x removed; it only sizes the project's own images at build time.
+- `decode-uri-component` 0.2.x: `query-string` 7, under React Navigation, `require`s it, and 0.5 is ESM only. At worst a crafted link stalls the phone that opens it.
+- The moderate `glob` 10/13 and `minimatch` 9/10 advisories, fixed only in later majors (build tools reading the project's own files), and the low `esbuild` one, under `tsup` 8 in `packages/shared` (a dev server never started there).
+
 ---
 
 ## Configuration

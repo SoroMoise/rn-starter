@@ -1,0 +1,24 @@
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+group = 'com.yourcompany.visiblerendering'
+version = '1.0.0'
+
+android {
+  namespace 'com.yourcompany.visiblerendering'
+  compileSdk 36
+  defaultConfig { minSdk 26 }
+  kotlinOptions { jvmTarget = '17' }
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+}
+
+repositories { mavenCentral(); google() }
+
+dependencies {
+  implementation project(':expo-modules-core')
+  implementation 'com.facebook.react:react-android'
+  implementation 'org.jetbrains.kotlin:kotlin-stdlib'
+}

@@ -304,7 +304,10 @@ Deliberate and load-bearing. Don't undo them without a reason written down here:
   invalid traffic. It cost bg-remover's AdMob account a 29-day suspension on 2026-08-26.
 - **A banner the user cannot see is unmounted, not hidden.** `useStageActive()` (focus +
   foreground) gates every one: a stack keeps the screens under the top one mounted, and a
-  zero-height or covered `AdView` keeps requesting; only unmounting stops it.
+  zero-height or covered `AdView` keeps requesting; only unmounting stops it. Android's
+  notification dialog counts as background, and `drawBehindSystemDialog` keeps the screen drawing
+  behind it: a banner under that dialog empties and loads again on return, as after any trip to the
+  background.
 - **A native `Modal` over a screen leaves its banner mounted and covered** (`PaywallModal`,
   `ModalBottomSheet`, `ModalDialog`), the one exception to the rule above: unmounting it would
   rebuild it, a new request, at every close (the impression inflation the once-per-visit rule

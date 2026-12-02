@@ -51,6 +51,7 @@ apps/mobile/
 ├── hooks/               # usePremium, useCappedByTier, useHardwareBack, useKeyboardHeight,
 │                        #   useResponsiveLayout, useSheetSnap, useTabBarPadding, ...
 ├── i18n/                # service.ts + languages/ (20 JSON files)
+├── modules/             # local native modules: app-environment, in-app-updates, visible-rendering
 ├── providers/           # AdFreeProvider, QueryProvider,
 │                        #   SubscriptionProvider, ThemeProvider, ToastProvider
 ├── services/

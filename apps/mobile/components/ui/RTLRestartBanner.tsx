@@ -212,6 +212,7 @@ export function RTLRestartBanner() {
                   accessibilityRole="button"
                   onPressIn={() => pressIn(restartScale)}
                   onPressOut={() => pressOut(restartScale)}
+                  className="min-h-[44px] flex-1 items-center justify-center rounded-[0.875rem] border py-[0.6875rem]"
                   style={[
                     styles.btnPrimary,
                     {
@@ -232,8 +233,8 @@ export function RTLRestartBanner() {
                   accessibilityRole="button"
                   onPressIn={() => pressIn(dismissScale)}
                   onPressOut={() => pressOut(dismissScale)}
+                  className="min-h-[44px] flex-1 items-center justify-center rounded-[0.875rem] border py-[0.6875rem]"
                   style={[
-                    styles.btnSecondary,
                     {
                       backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
                       borderColor: isDark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.1)',
@@ -260,20 +261,8 @@ const styles = StyleSheet.create({
     elevation: 14,
   },
   btnPrimary: {
-    flex: 1,
-    borderRadius: 14,
-    paddingVertical: 11,
-    alignItems: 'center',
-    borderWidth: 1,
     shadowOffset: { width: 0, height: 4 },
     shadowRadius: 10,
     elevation: 4,
-  },
-  btnSecondary: {
-    flex: 1,
-    borderRadius: 14,
-    paddingVertical: 11,
-    alignItems: 'center',
-    borderWidth: 1,
   },
 })

@@ -9,6 +9,7 @@ import {
   shouldOfferTrialReminder,
   trialReminderAt,
 } from '@/services/notifications/trialReminder'
+import { promoCoordinator } from '@/services/promo/promoCoordinator'
 import { trialReminderStorage } from '@/services/storage/domains/trialReminder'
 import { useOverlayStore } from '@/stores/overlayStore'
 import type { Language } from '@/types'
@@ -65,6 +66,7 @@ function TrialReminder({ trial }: { trial: TrialPeriod }) {
     const shouldOffer = shouldOfferTrialReminder({
       reminderAt,
       isAskable,
+      canInterrupt: promoCoordinator.canPresentAutoPromo(),
       isPaywallVisible,
       isOverlayUp,
       wasOffered: trialReminderStorage.wasOfferedFor(endsAtMs),
@@ -72,6 +74,8 @@ function TrialReminder({ trial }: { trial: TrialPeriod }) {
     })
     if (!shouldOffer) return
     const timer = setTimeout(() => {
+      if (!promoCoordinator.canPresentAutoPromo()) return
+      promoCoordinator.markAutoPromoShown()
       trialReminderStorage.markOfferedFor(endsAtMs)
       setIsSheetOpen(true)
     }, TRIAL_REMINDER.askSettleMs)

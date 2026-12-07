@@ -18,6 +18,7 @@ export const trialReminderAt = ({ startedAtMs, endsAtMs }: TrialPeriod): number 
 export const shouldOfferTrialReminder = ({
   reminderAt,
   isAskable,
+  canInterrupt,
   isPaywallVisible,
   isOverlayUp,
   wasOffered,
@@ -25,6 +26,7 @@ export const shouldOfferTrialReminder = ({
 }: {
   reminderAt: number | null
   isAskable: boolean
+  canInterrupt: boolean
   isPaywallVisible: boolean
   isOverlayUp: boolean
   wasOffered: boolean
@@ -33,6 +35,7 @@ export const shouldOfferTrialReminder = ({
   reminderAt !== null &&
   reminderAt > now &&
   isAskable &&
+  canInterrupt &&
   !isPaywallVisible &&
   !isOverlayUp &&
   !wasOffered

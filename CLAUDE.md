@@ -35,7 +35,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 `.github/workflows/release-android.yml` releases a PR merged into `main` with the `release` label to Play's internal track. README, *Android release*, is its human half: update both.
 
 - **`const version` and the `versionCode` formula in `app.config.js` stay in step** with `compute-android-version.sh`.
-- **The PR title becomes the Play release name** (`<version> - <title>`, cut at 50 chars) **and the GitHub release's** (`vX.Y.Z: <title>`, whole): lead with subject and action.
+- **The PR title becomes the Play release name** (`<version>: <title>`, cut at 50 chars) **and the GitHub release's** (`vX.Y.Z: <title>`, whole): lead with subject and action.
 - **The tag `vX.Y.Z` sits on the bump commit**: a release that never reached Play, or whose bump was refused, gets no tag and no GitHub release; re-running a release whose bump landed publishes a new, empty patch.
 - If all 3 publish attempts fail, read the **first** before re-running (an attempt can land and still report failure).
 - The version bump and the tag push with `GITHUB_TOKEN`: a `main` or tags closed to direct pushes refuse them after the build reached Play.

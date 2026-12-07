@@ -116,7 +116,7 @@ jobs:
         run: |
           title="$(printf '%s' "${PR_TITLE:-}" | tr -d '\r\n' | sed 's/  */ /g; s/^ //; s/ $//')"
           if [ -n "$title" ]; then
-            name="$NEW_VERSION - $title"
+            name="$NEW_VERSION: $title"
           else
             name="$NEW_VERSION"
           fi

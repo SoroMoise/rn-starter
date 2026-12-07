@@ -25,8 +25,8 @@
     "format": "eslint \"**/*.{js,jsx,ts,tsx}\" --fix && prettier \"**/*.{js,jsx,ts,tsx,json}\" --write",
     "licences": "node ../../scripts/generate-licences.mjs",
     "licences:android": "node ../../scripts/generate-licences.mjs --android",
-    "build:install": "node ../../scripts/generate-licences.mjs --android && cd android/ && ./gradlew assembleRelease && cd .. && adb uninstall com.yourcompany.rnstarter; adb install android/app/build/outputs/apk/release/app-release.apk",
-    "build:aab": "node ../../scripts/generate-licences.mjs --android && cd android/ && ./gradlew bundleRelease && echo 'AAB: android/app/build/outputs/bundle/release/app-release.aab'",
+    "build:install": "node plugins/withAndroidFontFilter.js && node ../../scripts/generate-licences.mjs --android && cd android/ && ./gradlew assembleRelease && cd .. && adb uninstall com.yourcompany.rnstarter; adb install android/app/build/outputs/apk/release/app-release.apk",
+    "build:aab": "node plugins/withAndroidFontFilter.js && node ../../scripts/generate-licences.mjs --android && cd android/ && ./gradlew bundleRelease && echo 'AAB: android/app/build/outputs/bundle/release/app-release.aab'",
     "analyze": "rm -rf dist && expo export --platform android --no-bytecode --source-maps && sh -c 'JS=$(ls dist/_expo/static/js/android/*.js | head -1) && cp \"$JS\" dist/index.android.bundle && cp \"${JS}.map\" dist/index.android.bundle.map' && source-map-explorer dist/index.android.bundle dist/index.android.bundle.map --html report.html --no-border-checks"
   },
   "dependencies": {

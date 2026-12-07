@@ -129,11 +129,12 @@ export const remoteTuning = {
     }),
   }),
 
-  freeTier: (): FreeTier => ({
+  activatedFreeTier: (): FreeTier => ({
     adFreeMinutes: remoteConfigService.number({
       key: REMOTE_KEYS.freeAdFreeMinutes,
       fallback: DEFAULT_FREE_TIER.adFreeMinutes,
       ...FREE_TIER_BOUNDS.adFreeMinutes,
+      live: true,
     }),
   }),
 }

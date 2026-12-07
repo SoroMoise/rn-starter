@@ -113,6 +113,14 @@ export type AnalyticsEventMap = {
     session_count: number
     days_since_install: number
   }
+  rating_ask_unseen: {
+    moment: RatingMoment
+    request_index: number
+    result: 'unseen' | 'app_backgrounded' | 'failed'
+    action_count: number
+    session_count: number
+    days_since_install: number
+  }
   rating_ask_suppressed: {
     moment: RatingMoment
     reason: ReviewSuppressionReason

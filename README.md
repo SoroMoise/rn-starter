@@ -239,11 +239,11 @@ report.
 | `how` | Event | `paywall_dismissed` | How the paywall was left unbought: close_button (its ✕), back (Android's back key), swipe (iOS's swipe down), lifetime_declined |
 | `lifetime_offer_shown` | Event | `paywall_dismissed` | Whether the paywall closed after offering the lifetime purchase |
 | `error_code` | Event | `purchase_failed`, `restore_purchases_failed`, `review_flow_failed` | Store or review failure code |
-| `moment` | Event | `rating_ask_shown`, `rating_ask_suppressed` | Where the rating ask was considered |
+| `moment` | Event | `rating_ask_shown`, `rating_ask_unseen`, `rating_ask_suppressed` | Where the rating ask was considered |
 | `reason` | Event | `rating_ask_suppressed`, `store_listing_opened` | Why the rating ask was held back, or why the store listing opened |
 | `friction_reason` | Event | `rating_ask_suppressed` | Failure that muted the automatic promos |
 | `likely_displayed` | Event | `review_flow_launched` | Whether Play probably showed its review card |
-| `result` | Event | `rewarded_ad_result`, `app_update_answered` | How a rewarded video or the in-app update offer ended |
+| `result` | Event | `rewarded_ad_result`, `app_update_answered`, `rating_ask_unseen` | How a rewarded video, the in-app update offer or an unseen rating ask ended |
 | `link_type` | Event | `external_link_opened` | External link opened from Settings |
 | `theme` | Event | `app_session_started`, `settings_theme_changed` | Theme chosen: light, dark or auto |
 | `is_ad_free_active` | Event | `app_session_started` | Whether a rewarded ad-free window was running at launch |
@@ -302,7 +302,8 @@ Nothing under `android/` is edited by hand: the next prebuild rewrites it; what 
 needs is a config plugin in `apps/mobile/plugins/`. `pnpm android` prebuilds only when `android/` is
 missing and `build:aab` calls Gradle directly, so a build from a tree generated before a change to
 `app.config.js`, `package.json`, a plugin or a file the config names stops in `preBuild`, naming the
-files: regenerate it with the clean prebuild below. And when a native build breaks, never reach for
+files: regenerate it with the clean prebuild below. An icon family imported since stops `build:aab`
+and `build:install` before Gradle, until it joins `KEEP_FONTS`. And when a native build breaks, never reach for
 `./gradlew clean`: it wipes the `build/` folders of the React Native modules in `node_modules/`,
 codegen included, which the new architecture's CMake build points at, and the build fails further
 on, somewhere that looks unrelated. Start over with a clean prebuild instead:
@@ -329,7 +330,7 @@ The next version comes from the Conventional Commits since `.last_release_commit
 | at least one `feat:` | minor (`1.1.0`) |
 | anything else | patch (`1.0.1`) |
 
-The base is `const version` in `apps/mobile/app.config.js`, and `versionCode` follows that file's formula. Once the build is on Play, the workflow pushes `chore(release): vX.Y.Z [skip ci]` to `main` with the new version and marker; the git history is the changelog. It then tags that commit `vX.Y.Z` and publishes a GitHub release titled `vX.Y.Z: <pull request title>` (the whole title), naming the pull request; a release that never reached Play, or whose bump was refused, gets neither. The pull request's title becomes the release's name in the Play Console, cut at 50 characters, so lead with what the release does.
+The base is `const version` in `apps/mobile/app.config.js`, and `versionCode` follows that file's formula. Once the build is on Play, the workflow pushes `chore(release): vX.Y.Z [skip ci]` to `main` with the new version and marker; the git history is the changelog. It then tags that commit `vX.Y.Z` and publishes a GitHub release titled `vX.Y.Z: <pull request title>` (the whole title), naming the pull request; a release that never reached Play, or whose bump was refused, gets neither. The pull request's title becomes the release's name in the Play Console (`X.Y.Z: <title>`, cut at 50 characters), so lead with what the release does.
 
 ### First release
 
@@ -676,13 +677,14 @@ to exist**: a parameter that is absent, malformed or out of bounds leaves the co
 in force, which is also its default below. Create one in the Firebase Console (*Run › Remote
 Config*) only to change a value: an integer, or `false` for a switch. A launch fetches at most
 every 12 hours (every launch in a development build), and what it fetches applies from the next
-launch (a new install excepted, below). Nothing there decides who is Pro.
+launch: every value is read from what that launch activated, so nothing changes in a session (a new
+install's free tier excepted, below). Nothing there decides who is Pro.
 
 | Parameter | Default | Bounds | What it tunes |
 |---|---|---|---|
-| `ads_banners_enabled` | on | `false` or `0` turns it off | both banners (`apps/mobile/ADS.md` §1) |
-| `ads_interstitial_enabled` | on | `false` or `0` turns it off | the interstitial |
-| `ads_rewarded_enabled` | on | `false` or `0` turns it off | the rewarded offer in Settings |
+| `ads_banners_enabled` | on | any value but `true`, `1`, `yes`, `on` (`t`, `y`) turns it off; empty keeps it on | both banners (`apps/mobile/ADS.md` §1) |
+| `ads_interstitial_enabled` | on | any value but `true`, `1`, `yes`, `on` (`t`, `y`) turns it off; empty keeps it on | the interstitial |
+| `ads_rewarded_enabled` | on | any value but `true`, `1`, `yes`, `on` (`t`, `y`) turns it off; empty keeps it on | the rewarded offer in Settings |
 | `interstitial_initial_threshold` | 4 | 1 to 20 | actions between two interstitials in the first days |
 | `interstitial_progressive_threshold` | 2 | 1 to 20 | actions between two interstitials after them |
 | `interstitial_ramp_up_days` | 7 | 0 to 60 | days after install before the second threshold |

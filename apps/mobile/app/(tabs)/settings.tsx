@@ -4,9 +4,8 @@ import { BillingIssueBanner } from '@/components/settings/BillingIssueBanner'
 import { DisplaySection } from '@/components/settings/DisplaySection'
 import { LegalSupportSection } from '@/components/settings/LegalSupportSection'
 import { PremiumBanner } from '@/components/settings/PremiumBanner'
-import { Section, SectionContent } from '@/components/settings/SettingsSection'
+import { SettingsFooter } from '@/components/settings/SettingsFooter'
 import { ScreenContainer } from '@/components/ui/ScreenContainer'
-import { ThemedText } from '@/components/ui/ThemedText'
 import { ADMOB_SETTINGS_BANNER_ID, AD_BANNER_SETTINGS_ENABLED } from '@/constants/admob'
 import { useAdBannerReserve } from '@/hooks/useAdBannerReserve'
 import { useAdPlacementActive } from '@/hooks/useAdPlacementActive'
@@ -15,17 +14,14 @@ import { useToast } from '@/providers/ToastProvider'
 import { analyticsService } from '@/services/api/analyticsService'
 import { useSettingsStore } from '@/stores/settingsStore'
 import type { Language } from '@/types'
-import { openExternalLink } from '@/utils/linking'
 import { isRTLLanguage } from '@/utils/rtl'
 import { LanguagePicker } from '@components/ui/LanguagePicker'
 import { ScreenHeading } from '@components/ui/ScreenHeading'
 import { RTL_RESTART_BANNER_ENABLED, UI_CONFIG } from '@constants/config'
-import { APP_WEBSITE_URL } from '@constants/legal'
 import { useTabBarPadding } from '@hooks/useTabBarPadding'
-import Constants from 'expo-constants'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ScrollView, TouchableOpacity } from 'react-native'
+import { ScrollView } from 'react-native'
 
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation()
@@ -90,21 +86,7 @@ export default function SettingsScreen() {
 
         <LegalSupportSection />
 
-        <Section className="mb-0">
-          <SectionContent overflowHidden={false}>
-            <TouchableOpacity
-              onPress={() => void openExternalLink({ url: APP_WEBSITE_URL })}
-              activeOpacity={0.6}
-              className="items-center py-3">
-              <ThemedText variant="body" color="muted" weight="medium">
-                {Constants.expoConfig?.name}
-              </ThemedText>
-              <ThemedText variant="label" color="muted" weight="normal" className="mt-1">
-                {t('settings.version')} {Constants.expoConfig?.version}
-              </ThemedText>
-            </TouchableOpacity>
-          </SectionContent>
-        </Section>
+        <SettingsFooter />
       </ScrollView>
 
       <LanguagePicker

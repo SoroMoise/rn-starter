@@ -162,4 +162,16 @@ function withAndroidFontFilter(config) {
   })
 }
 
+// The imports it checks are every source file, which withPrebuildStamp cannot hash without asking
+// for a prebuild at each edit: build:aab and build:install run this check before Gradle instead.
+if (require.main === module) {
+  const projectRoot = path.dirname(require.resolve('../package.json'))
+  try {
+    assertKeepListCoversImports({ projectRoot, families: readFamilyFonts(projectRoot) })
+  } catch (error) {
+    console.error(error.message)
+    process.exit(1)
+  }
+}
+
 module.exports = withAndroidFontFilter

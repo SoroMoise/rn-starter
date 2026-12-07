@@ -215,9 +215,9 @@ decides; the banners and the rewarded section when they render, which is never b
 
 | Parameter | Default | Bounds | Replaces |
 |-----------|---------|--------|----------|
-| `ads_banners_enabled` | on | `false` or `0` turns it off | both banners, on top of `AD_BANNER_*_ENABLED` |
-| `ads_interstitial_enabled` | on | `false` or `0` turns it off | on top of `AD_INTERSTITIAL_ENABLED` |
-| `ads_rewarded_enabled` | on | `false` or `0` turns it off | on top of `AD_REWARDED_ENABLED` |
+| `ads_banners_enabled` | on | any value but `true`, `1`, `yes`, `on` (`t`, `y`) turns it off | both banners, on top of `AD_BANNER_*_ENABLED` |
+| `ads_interstitial_enabled` | on | any value but `true`, `1`, `yes`, `on` (`t`, `y`) turns it off | on top of `AD_INTERSTITIAL_ENABLED` |
+| `ads_rewarded_enabled` | on | any value but `true`, `1`, `yes`, `on` (`t`, `y`) turns it off | on top of `AD_REWARDED_ENABLED` |
 | `interstitial_initial_threshold` | 4 | 1 to 20 | `INTERSTITIAL_CADENCE.initialThreshold` |
 | `interstitial_progressive_threshold` | 2 | 1 to 20 | `INTERSTITIAL_CADENCE.progressiveThreshold` |
 | `interstitial_ramp_up_days` | 7 | 0 to 60 | `INTERSTITIAL_CADENCE.rampUpDays` |

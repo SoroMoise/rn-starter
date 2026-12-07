@@ -676,13 +676,14 @@ to exist**: a parameter that is absent, malformed or out of bounds leaves the co
 in force, which is also its default below. Create one in the Firebase Console (*Run › Remote
 Config*) only to change a value: an integer, or `false` for a switch. A launch fetches at most
 every 12 hours (every launch in a development build), and what it fetches applies from the next
-launch (a new install excepted, below). Nothing there decides who is Pro.
+launch: every value is read from what that launch activated, so nothing changes in a session (a new
+install's free tier excepted, below). Nothing there decides who is Pro.
 
 | Parameter | Default | Bounds | What it tunes |
 |---|---|---|---|
-| `ads_banners_enabled` | on | `false` or `0` turns it off | both banners (`apps/mobile/ADS.md` §1) |
-| `ads_interstitial_enabled` | on | `false` or `0` turns it off | the interstitial |
-| `ads_rewarded_enabled` | on | `false` or `0` turns it off | the rewarded offer in Settings |
+| `ads_banners_enabled` | on | any value but `true`, `1`, `yes`, `on` (`t`, `y`) turns it off; empty keeps it on | both banners (`apps/mobile/ADS.md` §1) |
+| `ads_interstitial_enabled` | on | any value but `true`, `1`, `yes`, `on` (`t`, `y`) turns it off; empty keeps it on | the interstitial |
+| `ads_rewarded_enabled` | on | any value but `true`, `1`, `yes`, `on` (`t`, `y`) turns it off; empty keeps it on | the rewarded offer in Settings |
 | `interstitial_initial_threshold` | 4 | 1 to 20 | actions between two interstitials in the first days |
 | `interstitial_progressive_threshold` | 2 | 1 to 20 | actions between two interstitials after them |
 | `interstitial_ramp_up_days` | 7 | 0 to 60 | days after install before the second threshold |

@@ -31,6 +31,6 @@ export const syncFreeTier = async (): Promise<void> => {
   const isFirstSync = freeTierStorage.read() === null
   if (isFirstSync && !(await remoteConfigService.activateFetched())) return
   if (!remoteConfigService.isActivated()) return
-  const activated = remoteTuning.freeTier()
+  const activated = remoteTuning.activatedFreeTier()
   freeTierStorage.write(isValidFreeTier(activated) ? activated : DEFAULT_FREE_TIER)
 }

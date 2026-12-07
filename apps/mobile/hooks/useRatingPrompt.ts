@@ -64,15 +64,20 @@ export function useRatingPrompt() {
 
         promoCoordinator.markAutoPromoShown()
         reviewStorage.setArmed(false)
-        analyticsService.track('rating_ask_shown', {
-          ...context,
-          request_index: decision.requestIndex,
-        })
         const result = await requestNativeReview()
         if (result === 'displayed') {
+          analyticsService.track('rating_ask_shown', {
+            ...context,
+            request_index: decision.requestIndex,
+          })
           reviewStorage.recordRequest({ index: decision.requestIndex, at: now })
           return decision
         }
+        analyticsService.track('rating_ask_unseen', {
+          ...context,
+          request_index: decision.requestIndex,
+          result,
+        })
         promoCoordinator.releaseAutoPromo()
         if (result === 'app_backgrounded') reviewStorage.setArmed(true)
         else reviewStorage.recordUnseen({ at: now })

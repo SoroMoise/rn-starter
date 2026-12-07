@@ -239,11 +239,11 @@ report.
 | `how` | Event | `paywall_dismissed` | How the paywall was left unbought: close_button (its ✕), back (Android's back key), swipe (iOS's swipe down), lifetime_declined |
 | `lifetime_offer_shown` | Event | `paywall_dismissed` | Whether the paywall closed after offering the lifetime purchase |
 | `error_code` | Event | `purchase_failed`, `restore_purchases_failed`, `review_flow_failed` | Store or review failure code |
-| `moment` | Event | `rating_ask_shown`, `rating_ask_suppressed` | Where the rating ask was considered |
+| `moment` | Event | `rating_ask_shown`, `rating_ask_unseen`, `rating_ask_suppressed` | Where the rating ask was considered |
 | `reason` | Event | `rating_ask_suppressed`, `store_listing_opened` | Why the rating ask was held back, or why the store listing opened |
 | `friction_reason` | Event | `rating_ask_suppressed` | Failure that muted the automatic promos |
 | `likely_displayed` | Event | `review_flow_launched` | Whether Play probably showed its review card |
-| `result` | Event | `rewarded_ad_result`, `app_update_answered` | How a rewarded video or the in-app update offer ended |
+| `result` | Event | `rewarded_ad_result`, `app_update_answered`, `rating_ask_unseen` | How a rewarded video, the in-app update offer or an unseen rating ask ended |
 | `link_type` | Event | `external_link_opened` | External link opened from Settings |
 | `theme` | Event | `app_session_started`, `settings_theme_changed` | Theme chosen: light, dark or auto |
 | `is_ad_free_active` | Event | `app_session_started` | Whether a rewarded ad-free window was running at launch |

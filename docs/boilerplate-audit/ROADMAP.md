@@ -474,6 +474,11 @@ resolved purchase is not a granted one, and a cap would keep the claim and drop 
 **CLAUDE.md holds the rules, their reasons and a short map of what exists** (the separate
 `PROJECT_CONTEXT.md` was folded into it). It stays in English.
 
+**Settings ends on its version, not a card** (2026-12-07, at the owner's request, as Noise Remover
+does). Lot 12's About row, a card with the app's name and version, gives way to one muted line under
+the last card, `Version x.y.z` in tabular figures (`SettingsFooter`), which still opens the site:
+the name is already the screen's and the launcher's, and a card for one line lengthened the page.
+
 ---
 
 ## 5. What adversarial verification caught on lot 4

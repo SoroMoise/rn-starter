@@ -137,6 +137,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 - **One register per language, whole app.** Formal: fr `vous`, ru, tr, id, hi, bn, ar, zh `您`, ja, ko. Informal: es, de, it, nl, pl, pt-BR, sv, vi.
 - No "successfully", no "Please" before a recovery action, no "Are you sure you want to…"; errors in the user's terms; EN labels sentence case; ellipsis `…`.
 - **Dashes follow the language**: em/en dashes only where a language uses them as ordinary punctuation (Russian, Polish, Chinese; spaced en dash in German, Dutch, Swedish). Everywhere else, code, comments, docs and commits included: a period, comma, colon or parentheses, never a spaced hyphen.
+- **A string is written for its language and its screen the first time, never dashed off**: any key added or changed, in `en.json` or in any other language, is read where it will be shown and written as a native copywriter of that language would write it (its register, its UI conventions, the room the layout gives, one word per concept with the rest of the file, a value per plural category, the wording and dash rules of this file), never word for word from another language, so that no later pass has to correct it.
 - **A translation reads as if a native copywriter wrote it for that screen**: one agent per language, each key read where it is shown; meaning, keys and placeholders never change, nor any element of a sentence about money, permissions or store policy; every change comes back with a back-translation.
 
 ## API (`apps/api`)

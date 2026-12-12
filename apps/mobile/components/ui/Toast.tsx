@@ -1,10 +1,12 @@
 import { useThemeColor } from '@/components/Themed'
 import { ThemedText } from '@/components/ui/ThemedText'
 import { UI_COLORS } from '@/constants/uiColors'
+import { useScreenReaderEnabled } from '@/hooks/useScreenReaderEnabled'
 import { triggerError, triggerSuccess, triggerWarning } from '@/utils/haptics'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import React, { ComponentProps, useCallback, useEffect, useMemo, useRef } from 'react'
-import { AccessibilityInfo, useWindowDimensions, View } from 'react-native'
+import { useTranslation } from 'react-i18next'
+import { AccessibilityInfo, Pressable, useWindowDimensions, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
   runOnJS,
@@ -18,18 +20,36 @@ import { scheduleOnRN } from 'react-native-worklets'
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning'
 
+export interface ToastAction {
+  label: string
+  onPress: () => void
+}
+
 interface ToastProps {
   message: string
   type?: ToastType
   visible: boolean
   onHide: () => void
   duration?: number
+  action?: ToastAction
 }
 
 const SPRING_CONFIG = { damping: 25, stiffness: 300 }
 
-export function Toast({ message, type = 'success', visible, onHide, duration = 3000 }: ToastProps) {
+export function Toast({
+  message,
+  type = 'success',
+  visible,
+  onHide,
+  duration = 3000,
+  action,
+}: ToastProps) {
+  const { t } = useTranslation()
   const insets = useSafeAreaInsets()
+  const isScreenReaderOn = useScreenReaderEnabled()
+  const waitsForUser = Boolean(action) && isScreenReaderOn
+  const waitsForUserRef = useRef(waitsForUser)
+  waitsForUserRef.current = waitsForUser
   const colors = useThemeColor()
   const { width: screenWidth } = useWindowDimensions()
 
@@ -51,6 +71,7 @@ export function Toast({ message, type = 'success', visible, onHide, duration = 3
 
   const startTimer = useCallback(() => {
     const generation = ++timerGenerationRef.current
+    if (waitsForUserRef.current) return
     void AccessibilityInfo.getRecommendedTimeoutMillis(duration)
       .catch(() => duration)
       .then((visibleMs) => {
@@ -63,6 +84,23 @@ export function Toast({ message, type = 'success', visible, onHide, duration = 3
         }, visibleMs)
       })
   }, [duration, onHide, opacity, translateY])
+
+  useEffect(() => {
+    if (waitsForUser) cancelTimer()
+  }, [waitsForUser, cancelTimer])
+
+  const dismiss = useCallback(() => {
+    cancelTimer()
+    translateY.value = withSpring(100, { damping: 20, stiffness: 300 })
+    opacity.value = withTiming(0, { duration: 200 }, (finished) => {
+      if (finished) scheduleOnRN(onHide)
+    })
+  }, [cancelTimer, onHide, opacity, translateY])
+
+  const onActionPress = useCallback(() => {
+    action?.onPress()
+    dismiss()
+  }, [action, dismiss])
 
   useEffect(() => {
     if (!visible) return
@@ -169,8 +207,6 @@ export function Toast({ message, type = 'success', visible, onHide, duration = 3
         className="absolute inset-x-4 z-[9999]"
         style={[animatedStyle, { bottom: insets.bottom + 20 }]}>
         <View
-          accessible
-          accessibilityRole="alert"
           className="flex-row items-center rounded-2xl border border-line-light bg-surface-light/95 px-5 py-4 shadow-2xl dark:border-line-dark dark:bg-surface-dark/95"
           style={{
             shadowColor: '#000',
@@ -179,17 +215,41 @@ export function Toast({ message, type = 'success', visible, onHide, duration = 3
             shadowRadius: 16,
             elevation: 12,
           }}>
-          <View>
+          <View accessible accessibilityRole="alert" className="flex-1 flex-row items-center">
             <Ionicons
               name={iconConfig.name}
               size={28}
               color={iconConfig.color}
               importantForAccessibility="no"
             />
+            <ThemedText variant="body" weight="medium" className="ml-3 flex-1">
+              {message}
+            </ThemedText>
           </View>
-          <ThemedText variant="body" weight="medium" className="ml-3 flex-1">
-            {message}
-          </ThemedText>
+          {action ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={action.label}
+              onPress={onActionPress}
+              hitSlop={8}
+              className="ml-3 min-h-[44px] justify-center rounded-xl px-3 active:opacity-60">
+              <ThemedText
+                variant="body"
+                weight="semibold"
+                className="text-accent-700 dark:text-accent-400">
+                {action.label}
+              </ThemedText>
+            </Pressable>
+          ) : null}
+          {waitsForUser ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('common.close')}
+              onPress={dismiss}
+              className="ml-1 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl active:opacity-60">
+              <Ionicons name="close" size={22} color={colors.ink} importantForAccessibility="no" />
+            </Pressable>
+          ) : null}
         </View>
       </Animated.View>
     </GestureDetector>

@@ -2,6 +2,7 @@ import { RATING_ASK_MIN_AWAY_MS, RATING_ASK_SETTLE_MS } from '@/constants/rating
 import { useRatingPrompt } from '@/hooks/useRatingPrompt'
 import { refusalOutlivesSession } from '@/services/api/reviewPolicy'
 import { reviewStorage } from '@/services/storage/domains/review'
+import { useOverlayStore } from '@/stores/overlayStore'
 import { useEffect } from 'react'
 import { AppState } from 'react-native'
 
@@ -11,10 +12,13 @@ export function RatingAskHost() {
   useEffect(() => {
     let settleTimer: ReturnType<typeof setTimeout> | null = null
     let leftAt: number | null = null
+    let stopWaitingForOverlays: (() => void) | null = null
 
     const cancel = () => {
       if (settleTimer) clearTimeout(settleTimer)
       settleTimer = null
+      stopWaitingForOverlays?.()
+      stopWaitingForOverlays = null
     }
 
     const askIfArmed = () => {
@@ -23,6 +27,15 @@ export function RatingAskHost() {
       settleTimer = setTimeout(() => {
         settleTimer = null
         if (!reviewStorage.getArmed()) return
+        if (useOverlayStore.getState().count > 0) {
+          stopWaitingForOverlays = useOverlayStore.subscribe((state) => {
+            if (state.count > 0) return
+            stopWaitingForOverlays?.()
+            stopWaitingForOverlays = null
+            askIfArmed()
+          })
+          return
+        }
         void maybeAskForRating({ moment: 'action_completed' }).then((decision) => {
           if (decision === null || (!decision.show && refusalOutlivesSession(decision.reason))) {
             reviewStorage.setArmed(false)

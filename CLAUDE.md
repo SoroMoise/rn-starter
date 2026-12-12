@@ -71,7 +71,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 - **Remote Config tunes, it never decides the entitlement** (`remoteConfigService`, keys in `constants/remoteConfig.ts`, typed readers in `remoteTuning`, every parameter in README, *Firebase Remote Config*): the constant in the code is the default and the fallback for a missing, malformed or out-of-bounds value (`number({ key, fallback, min, max })`), and a switch only turns off what the code enables. A pure policy is handed its tuning in its state, never reads the service. **It fetches with `fetch()`, never `fetchConfig()`**: RNFB 24.0.0's modular `fetchConfig` throws before any request, so nothing ever fetched. What a launch fetches is activated at the next, and every reader reads what its launch activated, frozen at `init()` (`launchValues`), so nothing changes mid-session; an install's first sync of the free tier activates early and stores the live values (`activatedFreeTier`) for `freeTier()`, below; ads wait for `init()` (local) before the consent form.
 - **`promoCoordinator` decides every interruptive surface**: no stacking, one automatic interruption per session; a user-opened paywall spends none. A failure not the user's own mutes automatic promos for 10 min (`markFriction`).
 - **Reminders are inexact**: Play grants `USE_EXACT_ALARM` only to alarm, timer and calendar apps.
-- **In-app updates: nothing installs on its own** (only the user's *Restart* calls `completeUpdate`). A downloaded update is `AppUpdateIsland`, a pill under the status bar on the tabs (clear of every banner without measuring one) that unfolds into a `ModalDialog`; *Later* hides both for the launch. **Play's sheet waits while a sheet or dialog is up** (`overlayStore`'s count, raised by `useOverlayHold` in `ModalBottomSheet` and `ModalDialog`; tried again every 2 s): a new modal shell holds it too.
+- **In-app updates: nothing installs on its own** (only the user's *Restart* calls `completeUpdate`). A downloaded update is `AppUpdateIsland`, a pill under the status bar on the tabs (clear of every banner without measuring one) that unfolds into a `ModalDialog`; *Later* hides both for the launch. **Play's sheet and the automatic rating ask wait while a sheet or dialog is up** (`overlayStore`'s count, raised by `useOverlayHold` in `ModalBottomSheet` and `ModalDialog`; the update tried again every 2 s, the ask settled again once the count is back to 0): a new modal shell holds it too.
 
 ## Data fetching
 
@@ -128,6 +128,7 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 
 - **Every control states its role, name and state; nothing else is a stop.**
 - **Nothing acts on a timer while a screen reader is on**; progress is announced each quarter, never per tick.
+- **A toast with an action is two stops** (the alert, then its button), and with a screen reader on it never hides on its own: it offers Close (`showToast({ action })`).
 - **No font-scale cap, ever** (no `maxFontSizeMultiplier`, no `allowFontScaling={false}`): heights around text are minimums, labels wrap.
 
 ## Internationalization

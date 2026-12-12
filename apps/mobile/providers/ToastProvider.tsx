@@ -1,10 +1,11 @@
-import { Toast, ToastType } from '@/components/ui/Toast'
+import { Toast, ToastAction, ToastType } from '@/components/ui/Toast'
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 interface ToastParams {
   message: string
   type?: ToastType
   duration?: number
+  action?: ToastAction
 }
 
 interface ToastState {
@@ -12,6 +13,7 @@ interface ToastState {
   message: string
   type: ToastType
   duration: number
+  action?: ToastAction
 }
 
 interface ToastContextType {
@@ -41,9 +43,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   })
   const [hostStack, setHostStack] = useState<number[]>([])
 
-  const showToast = useCallback(({ message, type = 'success', duration = 3000 }: ToastParams) => {
-    setToast({ visible: true, message, type, duration })
-  }, [])
+  const showToast = useCallback(
+    ({ message, type = 'success', duration = 3000, action }: ToastParams) => {
+      setToast({ visible: true, message, type, duration, action })
+    },
+    []
+  )
 
   const hideToast = useCallback(() => {
     setToast((prev) => ({ ...prev, visible: false }))
@@ -88,6 +93,7 @@ function ToastViewport({ hostId }: { hostId: number }) {
       visible={toastState.visible}
       onHide={hideToast}
       duration={toastState.duration}
+      action={toastState.action}
     />
   )
 }

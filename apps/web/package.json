@@ -9,6 +9,7 @@
     "dev": "next dev --port 3000",
     "build": "next build",
     "start": "npx serve out",
+    "deploy": "npx wrangler@4 deploy && { node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.mjs || echo 'IndexNow submission failed: the deployment stands'; }",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0 && prettier -c \"**/*.{ts,tsx,css,json}\"",
     "format": "prettier \"**/*.{ts,tsx,css,json}\" --write"

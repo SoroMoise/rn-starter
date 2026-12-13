@@ -316,6 +316,14 @@ never enters it.
 
 ## 4. Decisions already taken: do not re-open
 
+**The site is hosted on Cloudflare Workers, never Vercel.** Since 2026-12-13, the user's decision:
+the template ships `apps/web/wrangler.jsonc` and `apps/web/public/_headers`, and `setup.sh` names
+the Worker `<app-slug>-web` and writes the IndexNow key's `noindex` rule. Vercel's Hobby plan
+forbids a site promoting an app that earns from ads or subscriptions, and paused every deployment
+of the account on 2026-11-24; every app moved by hand (README, *Hosting*), and Recipe Binder, the
+first app bootstrapped after, had to move again. The settings of Workers Builds are in README,
+*Hosting*.
+
 **Keep Continuous Native Generation.** `android/` and `ios/` stay uncommitted. bg-remover commits
 `android/` (45 files, 2.3 MB, touched by 12 of its last 60 commits) and pays for it: it must
 `prebuild --clean` and restore the tree in CI. A committed `android/` would also bake

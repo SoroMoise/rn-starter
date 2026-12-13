@@ -149,8 +149,8 @@ Root: `pnpm dev | dev:mobile | dev:api | dev:web`, `build:web`, `android | ios`,
 
 Static export (README, *Website*); an app may reshape it freely, keeping `/privacy` and `/terms`.
 
-- **`apps/web/vercel.json` is the one copy of what the export can't carry; `lib/routes.ts` the only list of pages.** README, *Website*, translates `vercel.json` for Cloudflare Workers: a rule changed in one changes in the other.
-- **Its `ignoreCommand` (`scripts/vercel-ignore-build.sh`) deploys only when `apps/web` or a root install input changed** (Vercel's skip and `turbo-ignore` count any root file): a file above `apps/web` the site starts reading joins its list.
+- **`apps/web/public/_headers` and `apps/web/wrangler.jsonc` are the one copy of what the export can't carry** (headers, cache rules, clean URLs, the 404); **`lib/routes.ts` the only list of pages.** The site is a Cloudflare Worker's static assets (`<app-slug>-web`, named by `setup.sh`), deployed by Workers Builds from `main` (README, *Hosting*); never a `vercel.json` again (Vercel's Hobby plan paused every site of the account).
+- **A file above `apps/web` the site starts reading joins the Workers Builds watch paths** (README, *Hosting*): a push touching none of them builds nothing.
 - **The IndexNow key is the app's own** (`setup.sh` writes `public/<key>.txt`; the template ships none), and a submission never fails a deployment (the live site can be unreachable yet).
 - **Figures and features are constants, never typed into copy** (`lib/facts.ts`, `lib/features.ts`).
 - **The site never names a competitor, quotes a price or shows a rating; no `aggregateRating` or `offers` in JSON-LD.**

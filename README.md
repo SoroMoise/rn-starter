@@ -353,6 +353,21 @@ The Play Developer API only publishes to an app that already holds a build, so t
 | `ANDROID_KEY_PASSWORD` | the key's password | `KEY_PASSWORD` (the store's own, with a PKCS12 keystore) |
 | `PLAY_SERVICE_ACCOUNT_JSON` | the Play Developer API key | the service account's JSON key |
 
+From the repository's root, with `gh` signed in, the files already on your machine set them; nothing is typed or echoed. `prop` reads a value as written, so a password holding a space, `$` or a quote reaches the secret whole (sourcing the file as shell would break on it):
+
+```bash
+gh secret set GOOGLE_SERVICES_JSON < apps/mobile/google-services.json
+gh secret set MOBILE_DOTENV < apps/mobile/.env
+base64 -w0 apps/mobile/release.keystore | gh secret set ANDROID_KEYSTORE_BASE64
+prop() { printf %s "$(sed -n "s/^$1=//p" apps/mobile/keystore.properties | tr -d '\r')"; }
+prop KEY_ALIAS      | gh secret set ANDROID_KEY_ALIAS
+prop STORE_PASSWORD | gh secret set ANDROID_KEYSTORE_PASSWORD
+prop KEY_PASSWORD   | gh secret set ANDROID_KEY_PASSWORD
+gh secret set PLAY_SERVICE_ACCOUNT_JSON < path/to/service-account-key.json
+```
+
+The signing values stay three secrets rather than `keystore.properties` as one: GitHub masks a secret's exact value in the logs, so a password printed alone (a Gradle signing error) is masked only when it is a secret of its own, and the workflow writes its own `keystore.properties` with the keystore's CI path anyway. `MOBILE_DOTENV` is set again whenever `.env` changes (the RevenueCat key, the backend URL).
+
 The workflow also refuses to publish with Google's sample AdMob app id still in `app.config.js`, with the template's placeholder site or support address still in `apps/mobile/constants/legal.ts`, or with a bundle whose 64-bit native libraries (`arm64-v8a`; `armeabi-v7a` is outside Play's rule) are not aligned to 16 KB. It only **warns** when `REVENUECAT_ANDROID_API_KEY` is missing, empty or still `goog_XXXX`: that build's paywall sells nothing, but Play lets the Pro products be created only once a build is on a track. It regenerates the licences list before the bundle only when a file the list is generated from changed (the lockfile, the app's config and plugins, the in-house modules, the fonts, the generator), reusing the last release's otherwise, then checks the list names every package of the bundle it built, generating the list from that bundle and building again if not: each release ships the notices of what it carries. That file is a build input and is not committed back.
 
 A release build made on your machine (`build:aab`, `build:install`) refuses the same development overrides as the workflow, wherever they are set: `.env`, `.env.local` or the shell: it stops before compiling and names the variable. Set it back to empty (or `false` for `FORCE_*`) and build again.

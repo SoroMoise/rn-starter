@@ -1,7 +1,6 @@
 name: IndexNow
 
 on:
-  deployment_status:
   workflow_dispatch:
     inputs:
       all:
@@ -14,10 +13,6 @@ permissions:
 
 jobs:
   submit:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' &&
-      startsWith(github.event.deployment.environment, 'Production'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -29,8 +24,7 @@ jobs:
         with:
           node-version: '22'
 
-      # The submission reads the live site, which a deployment can precede (the domain not yet
-      # pointed at it): a failure after a deployment is reported, never a failed check on its commit.
+      # The deploy command submits after each deployment (apps/web/package.json, deploy): this run
+      # by hand resubmits, every URL with all ticked.
       - name: Submit the sitemap's URLs to IndexNow
-        continue-on-error: ${{ github.event_name == 'deployment_status' }}
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON apps/web/scripts/indexnow.mjs ${{ inputs.all && '--all' || '' }}

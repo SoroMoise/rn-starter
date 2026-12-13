@@ -162,6 +162,7 @@ patch('apps/mobile/google-services.json.example', (src) => all(src, OLD_BUNDLE, 
 // A Worker is addressed by its name on the Cloudflare account, so a second app deployed
 // under the template's name replaces the first one's.
 patch('apps/api/wrangler.toml', (src) => all(src, OLD_SLUG, appSlug))
+patch('apps/web/wrangler.jsonc', (src) => all(src, `"name": "${OLD_SLUG}-web"`, `"name": "${appSlug}-web"`))
 patch('package.json', (src) => all(src, `"name": "${OLD_SLUG}"`, `"name": "${appSlug}"`))
 // Every installed build opens these links, and the release workflow refuses the placeholders.
 patch('apps/mobile/constants/legal.ts', (src) =>
@@ -267,6 +268,17 @@ else
   mkdir -p "$WEB_PUBLIC"
   printf '%s\n' "$INDEXNOW_KEY" > "$WEB_PUBLIC/$INDEXNOW_KEY.txt"
   success "Wrote apps/web/public/$INDEXNOW_KEY.txt, the site's own IndexNow key; commit it."
+fi
+
+# The key file is no page: its noindex rule in _headers names it.
+HEADERS_FILE="$WEB_PUBLIC/_headers"
+if [[ -n "$INDEXNOW_KEY" && -f "$HEADERS_FILE" ]] && grep -qF '/[IndexNow key].txt' "$HEADERS_FILE"; then
+  KEY="$INDEXNOW_KEY" FILE="$HEADERS_FILE" node -e "
+    const fs = require('fs')
+    const file = process.env.FILE
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').split('/[IndexNow key].txt').join('/' + process.env.KEY + '.txt'))
+  "
+  success "Named the key in apps/web/public/_headers (noindex)."
 fi
 
 header "Release marker"

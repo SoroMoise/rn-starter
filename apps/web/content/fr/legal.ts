@@ -34,7 +34,7 @@ export const frLegal: LegalContent = {
           'Les données suivantes sont collectées lorsque vous utilisez l’application, sans que vous ayez rien à saisir, par des kits de développement de Google et de RevenueCat intégrés à celle-ci. Elles sont décrites dans les termes qu’emploie Google, pour que vous puissiez les comparer à la section « Sécurité des données » de la fiche Google Play de l’application.',
         ],
         list: [
-          'Identifiants de l’appareil ou autres : l’identifiant publicitaire de votre appareil, lu par Google AdMob ; un identifiant d’installation Firebase, qui regroupe les événements et les rapports de plantage par installation, et que l’application envoie aussi quand elle demande ses réglages à Firebase Remote Config ; et un identifiant anonyme généré sur votre appareil pour RevenueCat. Aucun n’est votre nom ni votre adresse e-mail, et l’identifiant publicitaire peut être réinitialisé.',
+          'Identifiants de l’appareil ou autres : l’identifiant publicitaire de votre appareil, lu par Google AdMob ; un identifiant d’installation Firebase, qui regroupe les événements et les rapports de plantage par installation, et que l’application envoie aussi quand elle demande ses réglages à Firebase Remote Config ; et un identifiant anonyme généré sur votre appareil pour RevenueCat, à qui l’application transmet aussi l’identifiant d’installation Firebase. Aucun n’est votre nom ni votre adresse e-mail, et l’identifiant publicitaire peut être réinitialisé.',
           'Activité dans l’application : les écrans ouverts, les fonctionnalités utilisées, les offres qui vous sont présentées et la façon dont vous y avez répondu, la formule achetée avec son prix (jamais un identifiant de paiement) et si votre accès Pro est en période d’essai gratuite, à prix de lancement ou payant, collectés par Firebase Analytics. Les événements indiquent aussi combien de fois vous avez ouvert l’application et depuis combien de jours vous l’avez installée. Un achat fait avec un compte de test de la boutique, qui n’est jamais débité, est signalé comme tel, tout comme l’application lorsqu’elle tourne sur l’un des appareils dont Google se sert pour tester les applications automatiquement.',
           'Informations sur l’application et performances : journaux de plantage et diagnostics (l’état de l’application et de l’appareil au moment d’une erreur), collectés par Firebase Crashlytics, avec la langue et le thème de l’application.',
           'Informations techniques : modèle de l’appareil, versions du système et de l’application, langue du système, et une localisation approximative déduite de votre adresse IP, qu’AdMob utilise pour choisir les publicités.',
@@ -80,7 +80,7 @@ export const frLegal: LegalContent = {
         title: 'L’offre Pro et les paiements',
         paragraphs: [
           'Pro est vendu par votre boutique d’applications, qui encaisse le paiement et conserve votre moyen de paiement. Nous ne voyons jamais votre numéro de carte, vos coordonnées bancaires ni votre adresse de facturation.',
-          'RevenueCat enregistre qu’un achat a eu lieu et indique à l’application si Pro est actif. Il reçoit l’identifiant anonyme généré sur votre appareil, le reçu de la boutique, le produit acheté et des informations de base sur l’appareil, et les traite pour notre compte, selon sa propre politique de confidentialité (revenuecat.com/privacy).',
+          'RevenueCat enregistre qu’un achat a eu lieu et indique à l’application si Pro est actif. Il reçoit l’identifiant anonyme généré sur votre appareil, l’identifiant d’installation Firebase, le reçu de la boutique, le produit acheté et des informations de base sur l’appareil, et les traite pour notre compte, selon sa propre politique de confidentialité (revenuecat.com/privacy). Il signale ensuite ce qui arrive à votre abonnement (un essai gratuit commencé, un paiement, une résiliation, une expiration, un paiement refusé) à Firebase Analytics sous cet identifiant d’installation, pour que nous le mesurions avec les autres événements de l’application, jamais avec votre nom ni votre adresse e-mail.',
         ],
       },
       {
@@ -117,7 +117,7 @@ export const frLegal: LegalContent = {
           'Google (AdMob) : choix et mesure des publicités de la version gratuite.',
           'Google (Firebase Analytics, Crashlytics et Remote Config) : mesure d’audience, rapports de plantage et réglages ajustables de l’application.',
           'Votre boutique d’applications (Google Play ou l’App Store) : paiement, remboursements et gestion des abonnements. Sur Android, l’application demande aussi à Google Play si une nouvelle version existe, et Google Play la propose et l’installe.',
-          'RevenueCat : validation des achats et gestion du droit d’accès Pro pour notre compte.',
+          'RevenueCat : validation des achats, gestion du droit d’accès Pro et transmission des événements d’abonnement à Firebase Analytics, pour notre compte.',
           'Les autorités publiques : uniquement sur demande légale valable, et dans la seule mesure requise.',
         ],
       },

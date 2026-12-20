@@ -194,6 +194,16 @@ does:
   release. With no placement, or one whose offering has no package, they sell the current offering
   like the paywall. Only that fallback has run on a phone (in Noise Remover, where this comes
   from): check a placement's own offering on a device before relying on it.
+  Then turn on RevenueCat's **Firebase integration**, so a trial's end, a renewal, a cancellation
+  or a failed payment reaches Google Analytics the day it happens rather than when the user next
+  opens the app: in Google Analytics, *Admin*, *Data streams*, the Android stream, *Measurement
+  Protocol API secrets*, *Create*; in RevenueCat, *Integrations*, *Firebase*, with the Android
+  app's Firebase App ID (Firebase, *Project settings*, *Your apps*: `1:…:android:…`) and that
+  secret. The app does its part on its own: at each launch of a release build,
+  `purchaseService.initialize` hands RevenueCat Analytics' app instance id
+  (`setFirebaseAppInstanceID`), without which RevenueCat cannot tell which installation an event
+  belongs to. Check it once on a release build: after a license tester's purchase, the customer's
+  page in RevenueCat lists `$firebaseAppInstanceId`.
 - [ ] **AdMob**: the app and one unit per placement, with the app ids in `app.config.js`, their
   publisher id in `apps/web/public/app-ads.txt` and the unit ids in `constants/admob.ts`
   (`apps/mobile/ADS.md`); for a health or other sensitive audience,
@@ -270,6 +280,15 @@ registered. Two explorations to save once data arrives: activation, `first_open`
 `paywall_shown` then `purchase_started` then `purchase_completed`, broken down by `source`.
 Both leave out the installs whose `store_tester` or `test_lab` is `true`: the team's own phones,
 and the devices Play's pre-launch report installs every uploaded build on and taps through.
+
+RevenueCat's own events arrive once its Firebase integration is on (The accounts, *RevenueCat*):
+`purchase` (a first payment, a renewal, a converted trial or a one-time purchase alike),
+`rc_trial_start`, `rc_cancellation`, `rc_uncancellation`, `rc_expiration`, `rc_billing_issue`,
+`rc_product_change`, `rc_subscription_paused` and `rc_transfer_event`. RevenueCat sends them
+through the Measurement Protocol, sandbox purchases included, so they carry no device, version or
+country: an analysis that reads a missing device model as a test device must leave them out of
+that rule, and none of them is the user opening the app. Revenue is read in RevenueCat, never from
+these events.
 
 Also in the property, before the first release: *Data retention* set to the period the privacy
 policy states, and `purchase_completed` marked as a key event. Then, on a release build (a

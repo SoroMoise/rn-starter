@@ -11,6 +11,7 @@ import {
   logEvent as analyticsLogEvent,
   logScreenView as analyticsLogScreenView,
   getAnalytics,
+  getAppInstanceId as getAnalyticsAppInstanceId,
   setUserId as setAnalyticsUserId,
   setUserProperty as setAnalyticsUserProperty,
 } from '@react-native-firebase/analytics'
@@ -302,6 +303,15 @@ export const analyticsService = {
     try {
       await setAnalyticsUserId(analytics(), id)
     } catch {}
+  },
+
+  async appInstanceId(): Promise<string | null> {
+    if (__DEV__) return null
+    try {
+      return await getAnalyticsAppInstanceId(analytics())
+    } catch {
+      return null
+    }
   },
 
   logOnboardingStepViewed(params: {

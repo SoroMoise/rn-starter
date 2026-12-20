@@ -179,7 +179,13 @@ does:
   Play only lets you create them once a build that uses Play Billing is on a track.
 - [ ] **RevenueCat**: a project connected to the Play app, the products imported, an entitlement
   whose identifier is `ENTITLEMENT_PREMIUM` (`'premium'`, in `apps/mobile/constants/purchases.ts`)
-  with every product attached, and a current offering. The public SDK keys go in `.env`. A
+  with every product attached, and a current offering. Connect Google's real-time developer
+  notifications too, in RevenueCat, on the Pub/Sub topic (Google's
+  `google-play-developer-notifications@system.gserviceaccount.com` as Pub/Sub Publisher) and in
+  the Play Console's monetization setup (subscriptions and all one-time products), then send a
+  test and check RevenueCat's *Last received*: without them, a payment Google recovers after a
+  grace period never reaches RevenueCat, and that revenue and subscriber go uncounted. The
+  public SDK keys go in `.env`. A
   one-time product in the offering is offered when the paywall closes rather than in its plan
   list; the offering's metadata `{ "lifetimePlacement": "inline" }` lists it with the others.
   Optionally, a placement whose identifier is `onboarding_paywall` (`ONBOARDING_PLACEMENT`): the

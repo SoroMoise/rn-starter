@@ -1,4 +1,5 @@
 import { ENTITLEMENT_PREMIUM, REVENUECAT_API_KEY } from '@/constants/purchases'
+import { analyticsService } from '@/services/api/analyticsService'
 import { crashlyticsService } from '@/services/api/crashlyticsService'
 import Purchases, {
   CustomerInfo,
@@ -45,12 +46,23 @@ function classifyError(error: unknown): PurchaseFailure {
   return FAILURE_BY_CODE[String(e?.code ?? '')] ?? 'unknown'
 }
 
+async function shareAnalyticsInstanceId(): Promise<void> {
+  const instanceId = await analyticsService.appInstanceId()
+  if (!instanceId) return
+  try {
+    await Purchases.setFirebaseAppInstanceID(instanceId)
+  } catch {
+    crashlyticsService.log('firebase_app_instance_id not shared with RevenueCat')
+  }
+}
+
 export const purchaseService = {
   async initialize(): Promise<void> {
     Purchases.configure({ apiKey: REVENUECAT_API_KEY })
     if (__DEV__) {
       Purchases.setLogLevel(LOG_LEVEL.DEBUG)
     }
+    void shareAnalyticsInstanceId()
   },
 
   async getCustomerInfo(): Promise<CustomerInfo> {

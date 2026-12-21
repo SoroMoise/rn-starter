@@ -80,7 +80,7 @@ export const frLegal: LegalContent = {
         title: 'L’offre Pro et les paiements',
         paragraphs: [
           'Pro est vendu par votre boutique d’applications, qui encaisse le paiement et conserve votre moyen de paiement. Nous ne voyons jamais votre numéro de carte, vos coordonnées bancaires ni votre adresse de facturation.',
-          'RevenueCat enregistre qu’un achat a eu lieu et indique à l’application si Pro est actif. Il reçoit l’identifiant anonyme généré sur votre appareil, le reçu de la boutique, le produit acheté et des informations de base sur l’appareil, et les traite pour notre compte, selon sa propre politique de confidentialité (revenuecat.com/privacy).',
+          'RevenueCat enregistre qu’un achat a eu lieu et indique à l’application si Pro est actif. Il reçoit l’identifiant anonyme généré sur votre appareil, le reçu de la boutique, le produit acheté et des informations de base sur l’appareil, et les traite pour notre compte, selon sa propre politique de confidentialité (revenuecat.com/privacy). RevenueCat reçoit aussi l’identifiant d’installation Firebase, afin que les événements de votre abonnement (un essai qui commence ou se termine, un renouvellement, une résiliation) parviennent à Firebase Analytics, où nous les analysons avec le reste de l’utilisation de l’application. Ces événements ne sont liés qu’à cet identifiant, jamais à votre nom ni à votre adresse e-mail, et ne nous permettent pas de savoir qui vous êtes.',
         ],
       },
       {

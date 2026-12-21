@@ -80,7 +80,7 @@ export const enLegal: LegalContent = {
         title: 'The Pro upgrade and payments',
         paragraphs: [
           'Pro is sold through your app store, which collects the payment and holds your payment method. We never see your card number, bank details or billing address.',
-          'RevenueCat records that a purchase happened and tells the app whether Pro is active. It receives the anonymous identifier generated on your device, the store receipt, the product bought and basic device information, and processes them on our behalf under its own privacy policy (revenuecat.com/privacy).',
+          'RevenueCat records that a purchase happened and tells the app whether Pro is active. It receives the anonymous identifier generated on your device, the store receipt, the product bought and basic device information, and processes them on our behalf under its own privacy policy (revenuecat.com/privacy). RevenueCat also receives the Firebase installation identifier, so that the events of your subscription (a trial that starts or ends, a renewal, a cancellation) reach Firebase Analytics, where we analyse them with the rest of the app’s usage. These events are linked to that identifier only, never to your name or your e-mail address, and do not tell us who you are.',
         ],
       },
       {

@@ -34,7 +34,7 @@ export const enLegal: LegalContent = {
           'The following is collected when you use the app, without you entering anything, through software development kits from Google and RevenueCat embedded in it. It is described in the same terms Google uses, so you can match it against the data safety section of the app’s Google Play listing.',
         ],
         list: [
-          'Device or other identifiers: the advertising identifier of your device, read by Google AdMob; a Firebase installation identifier that groups events and crash reports by installation, and that the app also sends when it asks Firebase Remote Config for its settings; and an anonymous identifier generated on your device for RevenueCat, to which the app also gives the Firebase installation identifier. None of them is your name or your e-mail address, and the advertising identifier can be reset.',
+          'Device or other identifiers: the advertising identifier of your device, read by Google AdMob; a Firebase installation identifier that groups events and crash reports by installation, and that the app also sends when it asks Firebase Remote Config for its settings; and an anonymous identifier generated on your device for RevenueCat. None of them is your name or your e-mail address, and the advertising identifier can be reset.',
           'App activity: the screens you open, the features you use, the offers shown to you and how you answered them, the plan you buy with its price (never a payment identifier) and whether your Pro access is in a free trial, at an introductory price or paid, collected by Firebase Analytics. Events also carry how many times you have opened the app and how many days ago you installed it. A purchase made with a store test account, which is never charged, is marked as such, as is the app when it runs on one of the devices Google uses to test apps automatically.',
           'App information and performance: crash logs and diagnostics (the state of the app and of the device when something failed), collected by Firebase Crashlytics, with your app language and theme.',
           'Technical information: device model, operating system and app version, system language, and an approximate location inferred from your IP address, which AdMob uses to select ads.',
@@ -80,7 +80,7 @@ export const enLegal: LegalContent = {
         title: 'The Pro upgrade and payments',
         paragraphs: [
           'Pro is sold through your app store, which collects the payment and holds your payment method. We never see your card number, bank details or billing address.',
-          'RevenueCat records that a purchase happened and tells the app whether Pro is active. It receives the anonymous identifier generated on your device, the Firebase installation identifier, the store receipt, the product bought and basic device information, and processes them on our behalf under its own privacy policy (revenuecat.com/privacy). It reports what happens to your subscription afterwards (a free trial started, a payment, a cancellation, an expiry, a failed payment) to Firebase Analytics under that installation identifier, so that we measure it with the rest of the app’s events, never with your name or your e-mail address.',
+          'RevenueCat records that a purchase happened and tells the app whether Pro is active. It receives the anonymous identifier generated on your device, the store receipt, the product bought and basic device information, and processes them on our behalf under its own privacy policy (revenuecat.com/privacy). RevenueCat also receives the Firebase installation identifier, so that the events of your subscription (a trial that starts or ends, a renewal, a cancellation) reach Firebase Analytics, where we analyse them with the rest of the app’s usage. These events are linked to that identifier only, never to your name or your e-mail address, and do not tell us who you are.',
         ],
       },
       {
@@ -117,7 +117,7 @@ export const enLegal: LegalContent = {
           'Google (AdMob): selecting and measuring ads in the free version.',
           'Google (Firebase Analytics, Crashlytics and Remote Config): usage measurement, crash reports and the app’s adjustable settings.',
           'Your app store (Google Play or the App Store): payment, refunds and subscription management. On Android, the app also asks Google Play whether a newer version exists, and Google Play offers and installs it.',
-          'RevenueCat: validating purchases, managing the Pro entitlement and reporting subscription events to Firebase Analytics, on our behalf.',
+          'RevenueCat: validating purchases and managing the Pro entitlement on our behalf.',
           'Public authorities: only when a valid legal request obliges us to, and only to the extent required.',
         ],
       },
